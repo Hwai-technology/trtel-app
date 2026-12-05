@@ -1,0 +1,17 @@
+export type TasbeehOption = {
+  id: string;
+  text: string;
+  target: number; // العدد المطلوب
+  group: string; // اسم المجموعة بقائمة الاختيار
+};
+
+// ⚠️ أذكار وأعداد تجريبية، راجعيها من مصدر موثوق قبل النشر
+export const TASBEEH_PRESETS: TasbeehOption[] = [
+  { id: "preset-subhan-bihamdih", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", target: 33, group: "أذكار شائعة" },
+  { id: "preset-subhan", text: "سُبْحَانَ اللَّهِ", target: 33, group: "أذكار شائعة" },
+  { id: "preset-hamd", text: "الْحَمْدُ لِلَّهِ", target: 33, group: "أذكار شائعة" },
+  { id: "preset-akbar", text: "اللَّهُ أَكْبَرُ", target: 33, group: "أذكار شائعة" },
+  { id: "preset-tahlil", text: "لَا إِلَهَ إِلَّا اللَّهُ", target: 100, group: "أذكار شائعة" },
+  { id: "preset-istighfar", text: "أَسْتَغْفِرُ اللَّهَ", target: 100, group: "أذكار شائعة" },
+  { id: "preset-salat", text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", target: 10, group: "أذكار شائعة" },
+];

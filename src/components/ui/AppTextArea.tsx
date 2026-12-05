@@ -9,7 +9,8 @@ type AppTextAreaProps = {
   onChangeText: (text: string) => void;
   placeholder?: string;
   maxLength?: number;
-  autoFocus?: boolean;
+  autoFocus?: boolean; variant?: "cream" | "white"; // ← جديد
+  minHeight?: number; // ← جديد
 };
 
 export default function AppTextArea({
@@ -17,12 +18,20 @@ export default function AppTextArea({
   onChangeText,
   placeholder,
   maxLength,
-  autoFocus = false,
+  autoFocus = false,variant = "cream",
+minHeight = 120,
 }: AppTextAreaProps) {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <View style={[styles.container, isFocused && styles.focused]}>
+ <View
+  style={[
+    styles.container,
+    variant === "white" && styles.white,
+    { minHeight },
+    isFocused && styles.focused,
+  ]}
+>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -34,7 +43,7 @@ export default function AppTextArea({
         textAlignVertical="top"
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        style={styles.input}
+    style={[styles.input, { minHeight: Math.max(72, minHeight - 48) }]}
       />
 
       {maxLength !== undefined && (
@@ -75,7 +84,10 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
     outlineStyle: "none" as any,
   },
-
+white: {
+  backgroundColor: "#FFFFFF",
+  borderColor: "#E3DFD2",
+},
   counter: {
     alignSelf: "flex-start",
     marginTop: 8,

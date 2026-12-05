@@ -1,7 +1,17 @@
 import { View, Text, Image, ScrollView, StyleSheet } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
-import { Bookmark, Heart, PenLine, History, BookmarkCheck, BookOpen } from "lucide-react-native";
+import {
+  Bookmark,
+  Heart,
+  PenLine,
+  History,
+  BookmarkCheck,
+  BookOpen,
+} from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import { countLabel } from "@/utils/arabic";
@@ -11,8 +21,7 @@ import { useSavedVerses } from "@/context/SavedVersesContext";
 import { useNotes } from "@/context/NotesContext";
 import AppBar from "@/components/ui/AppBar";
 import LibraryCard from "@/components/quran/LibraryCard";
-import LibrarySectionCard from "./(tabs)/quran/LibrarySectionCard";
-
+import LibrarySectionCard from "../components/ui/LibrarySectionCard";
 
 const BROWN = "#8A5A24";
 
@@ -45,7 +54,10 @@ export default function LibraryScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + 24 },
+        ]}
       >
         <LibraryCard
           hideHeader
@@ -80,7 +92,13 @@ export default function LibraryScreen() {
         />
 
         <LibrarySectionCard
-          icon={<Heart size={20} color={THEME.colors.primary} fill={THEME.colors.primary} />}
+          icon={
+            <Heart
+              size={20}
+              color={THEME.colors.primary}
+              fill={THEME.colors.primary}
+            />
+          }
           iconTint="#CDF5EA"
           title="الآيات المحفوظة"
           badge={countLabel(savedVerses.length, {
@@ -92,7 +110,9 @@ export default function LibraryScreen() {
           badgeTint="#D8F3EA"
           badgeColor={THEME.colors.primary}
           subtitle="الآيات التي اخترت الاحتفاظ بها بقلبك"
-          footerIcon={<BookmarkCheck size={14} color={THEME.colors.textSecondary} />}
+          footerIcon={
+            <BookmarkCheck size={14} color={THEME.colors.textSecondary} />
+          }
           footerText={
             lastSaved
               ? `آخر حفظ: سورة ${lastSaved.surahName} · آية ${toArabicDigits(lastSaved.ayahNumber)}`
@@ -130,7 +150,9 @@ export default function LibraryScreen() {
           </View>
 
           <View style={styles.quoteTexts}>
-            <Text style={styles.quoteVerse}>«وَرَتِّلِ ٱلْقُرْآنَ تَرْتِيلًا»</Text>
+            <Text style={styles.quoteVerse}>
+              «وَرَتِّلِ ٱلْقُرْآنَ تَرْتِيلًا»
+            </Text>
             <Text style={styles.quoteSubtitle}>
               مستودعك الهادئ لتدبّر آيات الذكر الحكيم والعيش معها
             </Text>

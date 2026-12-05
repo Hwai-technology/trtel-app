@@ -38,3 +38,40 @@ export function countLabel(count: number, forms: CountForms) {
   if (count <= 10) return `${toArabicDigits(count)} ${forms.few}`;
   return `${toArabicDigits(count)} ${forms.many}`;
 }
+
+const ORDINALS = [
+  "الأول",
+  "الثاني",
+  "الثالث",
+  "الرابع",
+  "الخامس",
+  "السادس",
+  "السابع",
+  "الثامن",
+  "التاسع",
+  "العاشر",
+  "الحادي عشر",
+  "الثاني عشر",
+  "الثالث عشر",
+  "الرابع عشر",
+  "الخامس عشر",
+  "السادس عشر",
+  "السابع عشر",
+  "الثامن عشر",
+  "التاسع عشر",
+];
+
+// ٥ ← "الخامس"،  ٢٣ ← "رقم ٢٣"
+export function ordinalLabel(n: number) {
+  return ORDINALS[n - 1] ?? `رقم ${toArabicDigits(n)}`;
+}
+
+// بيشيل التشكيل والتطويل وبيوحّد الحروف المتشابهة (للبحث)
+export function normalizeArabic(text: string) {
+  return text
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .trim();
+}

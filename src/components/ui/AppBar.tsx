@@ -95,6 +95,7 @@ subtitle: {
   },
    // العنوان والسطر الفرعي فوق بعض
   titleBlock: {
+     flexShrink: 1, 
     marginRight: THEME.spacing.lg,
     alignItems: "flex-end",
   },

@@ -522,6 +522,10 @@ git commit -m "Describe your changes"
 # رفع التغييرات
 git push
 ```
+git add .
+git commit -m "Describe your changes"
+git push origin
+git push second
 
 # تشغيل السيرفر 
 

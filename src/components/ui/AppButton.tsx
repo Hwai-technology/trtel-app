@@ -5,7 +5,7 @@ import { THEME } from "../../constants/theme";
 // أنواع التصاميم والأحجام
 type ButtonVariant = "primary" | "secondary-white" | "secondary-cream" | "danger";
 
-type ButtonSize = "large" | "small";
+type ButtonSize = "large"  | "medium" | "small";
 
 // الخصائص التي يستقبلها الزر
 type AppButtonProps = {
@@ -43,7 +43,7 @@ export default function AppButton({
       disabled={disabled || loading}
       style={[
         styles.button,
-        size === "large" ? styles.large : styles.small,
+        size === "large" ? styles.large : size === "medium" ? styles.medium : styles.small,
         variant === "primary" && styles.primary,
         variant === "secondary-white" && styles.secondaryWhite,
         variant === "secondary-cream" && styles.secondaryCream,
@@ -78,6 +78,10 @@ const styles = StyleSheet.create({
   large: {
     width: "100%",
     height: 48,
+  },
+  medium: {
+    width: "100%",
+    height: 40,
   },
 // وبالـ styles
 danger: {

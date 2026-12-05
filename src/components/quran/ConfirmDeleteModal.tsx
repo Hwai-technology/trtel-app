@@ -8,18 +8,22 @@ type ConfirmDeleteModalProps = {
   visible: boolean;
   onClose: () => void;
   onConfirm: () => void;
+   title?: string; // ← جديد
+  message?: string; 
 };
 
 export default function ConfirmDeleteModal({
   visible,
   onClose,
   onConfirm,
+    title = "حذف الملاحظة؟",
+  message = "لن تتمكن من استرجاع هذه الملاحظة بعد حذفها.",
 }: ConfirmDeleteModalProps) {
   return (
     <AppModal visible={visible} onClose={onClose}>
-      <Text style={styles.title}>حذف الملاحظة؟</Text>
+      <Text style={styles.title}>{title} </Text>
       <Text style={styles.message}>
-        لن تتمكن من استرجاع هذه الملاحظة بعد حذفها.
+       {message}
       </Text>
 
       <View style={styles.buttons}>

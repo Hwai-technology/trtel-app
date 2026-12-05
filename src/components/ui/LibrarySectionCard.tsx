@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
-import { THEME } from "../../../constants/theme";
+import { THEME } from "../../constants/theme";
 
 const FOOTER_BG = "#F8F5EC";
 
@@ -16,6 +16,7 @@ type LibrarySectionCardProps = {
   footerIcon: ReactNode;
   footerText: string;
   onPress: () => void;
+   actionLabel?: string; 
 };
 
 export default function LibrarySectionCard({
@@ -28,7 +29,7 @@ export default function LibrarySectionCard({
   subtitle,
   footerIcon,
   footerText,
-  onPress,
+  onPress,actionLabel = "متابعة",
 }: LibrarySectionCardProps) {
   return (
     <Pressable style={styles.card} onPress={onPress}>
@@ -57,7 +58,7 @@ export default function LibrarySectionCard({
           <Text style={styles.footerText}>{footerText}</Text>
         </View>
 
-        <Text style={styles.more}>متابعة</Text>
+      <Text style={styles.more}>{actionLabel}</Text>
       </View>
     </Pressable>
   );

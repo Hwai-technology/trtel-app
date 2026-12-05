@@ -48,10 +48,16 @@ export default function RootLayout() {
           },
         }}
       >
-        <Stack.Protected guard={isLoggedIn}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="notes" />
-        </Stack.Protected>
+   <Stack.Protected guard={isLoggedIn}>
+  <Stack.Screen name="(tabs)" />
+  <Stack.Screen name="notes" />
+  <Stack.Screen name="bookmarks" />
+  <Stack.Screen name="saved" />
+  <Stack.Screen name="library" />
+  <Stack.Screen name="circle-details/[id]" />
+  <Stack.Screen name="circle-requests" />
+<Stack.Screen name="joined-circle/[id]" />
+</Stack.Protected>
 
         <Stack.Protected guard={!isLoggedIn}>
           <Stack.Screen name="(auth)" />

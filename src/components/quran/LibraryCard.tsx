@@ -27,6 +27,7 @@ type LibraryCardProps = {
   savedVerses: number;
   notes: number;
   onPress?: () => void;
+   actionLabel?: string; 
   onBookmarksPress?: () => void;
   onSavedPress?: () => void; // ← جديد
   onNotesPress?: () => void;
@@ -38,6 +39,7 @@ export default function LibraryCard({
   savedVerses,
   notes,
   onPress,
+  actionLabel = "متابعة",
   onBookmarksPress,
   onSavedPress,
   onNotesPress,
