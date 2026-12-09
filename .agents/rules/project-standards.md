@@ -5,7 +5,9 @@ description: Coding, architecture, design-system, and RTL rules for Tarteel (trt
 # Tarteel Project Standards
 
 ## 1. File & Folder Placement
-- **Routes (`src/app/`)**: Define navigation screens and layouts only. Avoid placing heavy business logic or large subcomponents directly inside route files.
+- **Routes (`src/app/`)**: Keep Expo Router route files thin (1-line re-exports from `src/pages/<page>/` for complex screens).
+- **Pages (`src/pages/<page>/`)**: Each page has its own folder split cleanly into 3 concerns: `index.tsx` (UI), `helpers.ts` (logic/helpers), and `styles.ts` (StyleSheet).
+- **Strict 300-Line Clean Code Rule**: No `.ts` or `.tsx` file under `src/` should exceed **300 lines** — extract subcomponents, helpers, or styles cleanly whenever a file approaches the limit.
 - **Shared UI (`src/components/ui/`)**: Reuse existing primitives (`AppButton`, `AppCard`, `AppBar`, `AppInput`, `AppModal`, `AppBottomSheet`, etc.) before creating new ones.
 - **Domain Components (`src/components/{quran,azkar,circles}/`)**: Group domain-specific UI under its corresponding folder.
 - **State (`src/context/`)**: Use `usePersistedState` (`src/hooks/usePersistedState.ts`) for local state that must survive app restarts.

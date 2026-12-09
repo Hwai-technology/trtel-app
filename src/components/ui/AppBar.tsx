@@ -4,19 +4,32 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import { ArrowRight } from "lucide-react-native";
 import { THEME } from "../../constants/theme";
+import { goBackSafely } from "../../utils/navigation";
 
 type AppBarProps = {
   title?: string;
-   subtitle?: string; 
-  onBack: () => void;
+  subtitle?: string;
+  onBack?: () => void;
   logo?: ReactNode;
   badge?: string;
 };
 
-export default function AppBar({ title, subtitle, onBack, logo, badge }: AppBarProps) {
+export default function AppBar({
+  title,
+  subtitle,
+  onBack,
+  logo,
+  badge,
+}: AppBarProps) {
+  const handleBack = () => {
+    if (!goBackSafely() && onBack) {
+      onBack();
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <Pressable onPress={onBack} style={styles.backButton}>
+      <Pressable onPress={handleBack} style={styles.backButton}>
         <ArrowRight size={22} color={THEME.colors.text} />
       </Pressable>
       {title ? (

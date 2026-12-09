@@ -6,6 +6,7 @@ import {
   type Circle,
   type CircleRequest,
   type CircleStatus,
+  type RequestStatus,
 } from "../constants/circles";
 
 type CircleRequestsValue = {
@@ -13,6 +14,11 @@ type CircleRequestsValue = {
   getStatus: (circle: Circle) => CircleStatus;
   sendRequest: (circleId: string) => void;
   cancelRequest: (circleId: string) => void;
+  updateRequestStatus: (
+    circleId: string,
+    status: RequestStatus,
+    rejectionReason?: string,
+  ) => void;
 };
 
 const CircleRequestsContext = createContext<CircleRequestsValue | null>(null);
@@ -43,9 +49,36 @@ export function CircleRequestsProvider({ children }: { children: ReactNode }) {
     setRequests((current) => current.filter((r) => r.circleId !== circleId));
   };
 
+  const updateRequestStatus = (
+    circleId: string,
+    status: RequestStatus,
+    rejectionReason?: string,
+  ) => {
+    setRequests((current) =>
+      current.map((r) =>
+        r.circleId === circleId
+          ? {
+              ...r,
+              status,
+              rejectionReason:
+                status === "rejected"
+                  ? rejectionReason ?? "تم رفض الطلب من قِبل الإدارة."
+                  : undefined,
+            }
+          : r,
+      ),
+    );
+  };
+
   return (
     <CircleRequestsContext.Provider
-      value={{ requests, getStatus, sendRequest, cancelRequest }}
+      value={{
+        requests,
+        getStatus,
+        sendRequest,
+        cancelRequest,
+        updateRequestStatus,
+      }}
     >
       {children}
     </CircleRequestsContext.Provider>

@@ -2,6 +2,10 @@ import { Stack } from "expo-router";
 
 import { THEME } from "@/constants/theme";
 
+export const unstable_settings = {
+  anchor: "index",
+};
+
 export default function AzkarLayout() {
   return (
     <Stack

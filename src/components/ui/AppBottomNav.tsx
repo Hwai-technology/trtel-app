@@ -1,17 +1,16 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import {
   House,
   BookOpen,
   Sprout,
   Users,
-  MoreHorizontal,
+  LayoutGrid,
 } from "lucide-react-native";
 
 import { THEME } from "../../constants/theme";
+
 export type NavTab = "home" | "quran" | "azkar" | "circles" | "more";
-// type NavTab = "home" | "quran" | "azkar" | "circles" | "more";
 
 type AppBottomNavProps = {
   activeTab: NavTab;
@@ -42,7 +41,7 @@ const NAV_ITEMS = [
   {
     id: "more",
     label: "المزيد",
-    icon: MoreHorizontal,
+    icon: LayoutGrid,
   },
 ] as const;
 
@@ -51,86 +50,94 @@ export default function AppBottomNav({
   onTabPress,
 }: AppBottomNavProps) {
   const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 8);
+
   return (
-    <View
-      style={[
-        styles.container,
-        { height: 64 + insets.bottom, paddingBottom: insets.bottom },
-      ]}
-    >
-      {NAV_ITEMS.map((item) => {
-        const isActive = activeTab === item.id;
-        const Icon = item.icon;
+    <View style={[styles.outer, { paddingBottom: bottomPad }]}>
+      <View style={styles.inner}>
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.id;
+          const Icon = item.icon;
 
-        return (
-          <Pressable
-            key={item.id}
-            onPress={() => onTabPress(item.id)}
-            style={styles.tab}
-          >
-            <View style={[styles.iconContainer, isActive && styles.activeIcon]}>
-              <Icon
-                size={21}
-                color={isActive ? "#FFFFFF" : THEME.colors.textSecondary}
-              />
-            </View>
-
-            <Text
-              style={[styles.label, isActive && styles.activeLabel]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
+          return (
+            <Pressable
+              key={item.id}
+              onPress={() => onTabPress(item.id)}
+              style={styles.tab}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
             >
-              {item.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+              <View
+                style={[styles.iconPill, isActive && styles.iconPillActive]}
+              >
+                <Icon
+                  size={20}
+                  strokeWidth={isActive ? 2.2 : 1.8}
+                  color={isActive ? "#FFFFFF" : THEME.colors.textSecondary}
+                />
+              </View>
+
+              <Text
+                style={[styles.label, isActive && styles.labelActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {item.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  outer: {
     width: "100%",
-    height: 64,
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: "#E8E5DA",
+    paddingTop: 8,
+    paddingHorizontal: THEME.spacing.sm,
+    ...THEME.shadows.medium,
+  },
+  inner: {
+    width: "100%",
+    maxWidth: 600,
+    alignSelf: "center",
     flexDirection: "row-reverse",
     alignItems: "center",
     justifyContent: "space-around",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-    paddingHorizontal: THEME.spacing.sm,
-    ...THEME.shadows.small,
   },
   tab: {
     flex: 1,
-    height: "100%",
     alignItems: "center",
     justifyContent: "center",
-    gap: 2,
+    gap: 4,
+    paddingVertical: 2,
   },
-
-  iconContainer: {
-    width: 48,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
+  iconPill: {
+    width: 50,
+    height: 30,
     borderRadius: THEME.radius.full,
+    alignItems: "center",
+    justifyContent: "center",
   },
-
-  activeIcon: {
+  iconPillActive: {
     backgroundColor: THEME.colors.primary,
+    ...THEME.shadows.small,
   },
-
   label: {
-    fontFamily: THEME.typography.fontFamily.regular,
-    fontSize: THEME.typography.fontSize.xs,
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 11,
     color: THEME.colors.textSecondary,
   },
-
-  activeLabel: {
+  labelActive: {
     fontFamily: THEME.typography.fontFamily.bold,
     color: THEME.colors.primary,
   },

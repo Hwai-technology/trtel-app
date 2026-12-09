@@ -12,6 +12,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
+import { useQuranAudio } from "@/context/QuranAudioContext";
 import { router, type Href } from "expo-router";
 import { Search, List, LayoutGrid } from "lucide-react-native";
 
@@ -37,17 +38,10 @@ const FILTER_OPTIONS = [
   { label: "☆ المفضلة", value: "favorites" },
 ];
 
-// بيانات مؤقتة، لاحقاً بتجي من التخزين أو الـ API
-const LAST_READING = {
-  surahName: "سورة البقرة",
-  details: "آية ٢٥٥ (آية الكرسي) • ص ٤٢ • الجزء ٣",
-  progress: 68,
-  timeAgo: "منذ ساعتين",
-};
-
 export default function QuranScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { reciters, favoriteReciterIds, playSurah } = useQuranAudio();
   const { notes } = useNotes();
   const { bookmarks, removeBookmark } = useBookmarks();
   const [query, setQuery] = useState("");
@@ -72,12 +66,37 @@ export default function QuranScreen() {
     return matchesFilter && matchesQuery;
   });
 
+  const latestBookmark = bookmarks[0];
+  const lastPage = latestBookmark?.page ?? 1;
+  const lastSurahId = latestBookmark?.surahId ?? 1;
+  const lastSurahName = latestBookmark
+    ? latestBookmark.surahName.startsWith("سورة")
+      ? latestBookmark.surahName
+      : `سورة ${latestBookmark.surahName}`
+    : "سورة الفاتحة";
+  const lastDetails = latestBookmark
+    ? `آية ${toArabicDigits(latestBookmark.ayahNumber)} • ص ${toArabicDigits(latestBookmark.page)} • الجزء ${toArabicDigits(latestBookmark.juz)}`
+    : "آية ١ • ص ١ • الجزء ١";
+  const lastProgress = Math.min(100, Math.max(1, Math.round((lastPage / 604) * 100)));
+
   const header = (
     <View style={styles.header}>
       <LastReadingCard
-        {...LAST_READING}
-        onContinue={() => {}}
-        onPlay={() => {}}
+        surahName={lastSurahName}
+        details={lastDetails}
+        progress={lastProgress}
+        timeAgo={`صفحة ${toArabicDigits(lastPage)} من ٦٠٤`}
+        onContinue={() => router.push(`/quran/${lastPage}` as Href)}
+        onPlay={() => {
+          const preferred =
+            reciters.find((r) => favoriteReciterIds.includes(r.id)) ??
+            reciters[0];
+          if (preferred) {
+            void playSurah(preferred, lastSurahId);
+          } else {
+            router.push("/reciters" as Href);
+          }
+        }}
       />
 
       <LibraryCard
@@ -159,7 +178,16 @@ export default function QuranScreen() {
             onPress={() => {
               router.push(`/quran/${item.page}` as Href);
             }}
-            onPlayAudio={() => {}}
+            onPlayAudio={() => {
+              const preferred =
+                reciters.find((r) => favoriteReciterIds.includes(r.id)) ??
+                reciters[0];
+              if (preferred) {
+                void playSurah(preferred, item.id);
+              } else {
+                router.push("/reciters" as Href);
+              }
+            }}
           />
         )}
         ListHeaderComponent={header}

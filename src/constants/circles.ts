@@ -22,6 +22,8 @@ export type Circle = {
   durationMinutes: number;
   sessionMode: string;
   maxStudents: number;
+  enrolledStudents?: number;
+  isActive?: boolean;
   tags: string[];
   meetingPlatform: string;
   meetingUrl?: string; // فاضي = ما انضاف رابط لسا
@@ -161,6 +163,8 @@ export const CIRCLES: Circle[] = [
     startHour: 17,
     startMinute: 0,
     durationMinutes: 90,
+    enrolledStudents: 10,
+    isActive: true,
     tags: ["رواية حفص عن عاصم", "مستويات متقدمة ومتوسطة"],
     meetingUrl: SAMPLE_LINK,
     teacherRole: "المعلم",
@@ -177,6 +181,8 @@ export const CIRCLES: Circle[] = [
     startHour: 18,
     startMinute: 0,
     durationMinutes: 60,
+    enrolledStudents: 8,
+    isActive: true,
     tags: ["رواية حفص عن عاصم", "مستويات متقدمة ومتوسطة"],
     meetingUrl: SAMPLE_LINK,
     teacherRole: "المعلمة",
@@ -193,6 +199,8 @@ export const CIRCLES: Circle[] = [
     startHour: 19,
     startMinute: 30,
     durationMinutes: 90,
+    enrolledStudents: 9,
+    isActive: false,
     tags: ["ضبط المتشابهات", "مستويات متقدمة"],
     teacherRole: "المعلّم",
     teacherName: "د. عبد الرحمن الشنقيطي",
@@ -208,6 +216,8 @@ export const CIRCLES: Circle[] = [
     startHour: 16,
     startMinute: 0,
     durationMinutes: 60,
+    enrolledStudents: 6,
+    isActive: true,
     tags: ["للمبتدئين", "رواية حفص عن عاصم"],
     meetingUrl: SAMPLE_LINK,
     teacherRole: "المعلمة",
@@ -224,6 +234,8 @@ export const CIRCLES: Circle[] = [
     startHour: 20,
     startMinute: 0,
     durationMinutes: 90,
+    enrolledStudents: 12,
+    isActive: true,
     tags: ["إجازة", "مستويات متقدمة"],
     teacherRole: "الشيخ",
     teacherName: "مصطفى إبراهيم الكردي",
