@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Modal, View, Pressable, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { THEME } from "../../constants/theme";
 
 type AppBottomSheetProps = {
@@ -13,17 +14,25 @@ export default function AppBottomSheet({
   onClose,
   children,
 }: AppBottomSheetProps) {
+  const insets = useSafeAreaInsets();
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
         <Pressable style={styles.backdrop} onPress={onClose} />
 
-        <View style={styles.sheet}>
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(THEME.spacing.xxl, insets.bottom + 16) },
+          ]}
+        >
           <View style={styles.handle} />
           {children}
         </View>
@@ -48,18 +57,18 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "transparent",
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
   },
 
   sheet: {
-    width: 400,
-    maxWidth: "100%",
+    width: "100%",
+    maxWidth: 600,
     alignSelf: "center",
     backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: THEME.radius.lg,
+    borderTopRightRadius: THEME.radius.lg,
     padding: THEME.spacing.lg,
-    paddingBottom: THEME.spacing.xxl,
     overflow: "hidden",
+    ...THEME.shadows.medium,
   },
 });

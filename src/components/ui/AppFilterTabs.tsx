@@ -28,7 +28,11 @@ export default function AppFilterTabs({
             onPress={() => onChange(option.value)}
             style={[styles.option, isActive && styles.activeOption]}
           >
-            <Text style={[styles.label, isActive && styles.activeLabel]}>
+            <Text
+              style={[styles.label, isActive && styles.activeLabel]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -40,25 +44,24 @@ export default function AppFilterTabs({
 
 const styles = StyleSheet.create({
   container: {
-    width: 400,
-    maxWidth: "100%",
-    height: 30,
-    alignSelf: "center",
+    width: "100%",
+    minHeight: 38,
     flexDirection: "row-reverse",
     alignItems: "center",
     backgroundColor: THEME.colors.cardInner,
     borderWidth: 1,
     borderColor: THEME.colors.stroke,
-    borderRadius: 6,
+    borderRadius: THEME.radius.sm,
     padding: 3,
   },
 
   option: {
     flex: 1,
-    height: "100%",
+    minHeight: 32,
+    paddingHorizontal: 6,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 5,
+    borderRadius: 6,
   },
 
   activeOption: {

@@ -56,7 +56,9 @@ export default function AppButton({
       ) : (
         <>
           {iconPosition === "left" && icon}
-          <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+          <Text style={[styles.text, { color: textColor }]} numberOfLines={1}>
+            {title}
+          </Text>
           {iconPosition === "right" && icon}
         </>
       )}
@@ -71,25 +73,28 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
+    paddingHorizontal: THEME.spacing.md,
     gap: 8,
   },
 
   // الأحجام
   large: {
     width: "100%",
-    height: 48,
+    minHeight: 48,
   },
   medium: {
     width: "100%",
-    height: 40,
+    minHeight: 40,
   },
-// وبالـ styles
-danger: {
-  backgroundColor: "#D32F2F",
-},
+  // وبالـ styles
+  danger: {
+    backgroundColor: "#D32F2F",
+  },
   small: {
-    width: 196,
-    height: 38,
+    minWidth: 120,
+    maxWidth: "100%",
+    paddingHorizontal: THEME.spacing.lg,
+    minHeight: 38,
   },
 
   // التصميم الأساسي

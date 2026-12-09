@@ -18,6 +18,7 @@ import AppDropdown from "@/components/ui/AppDropdown";
 import { THEME } from "@/constants/theme";
 import AppButton from "@/components/ui/AppButton";
 import { router, type Href } from "expo-router";
+import { useResponsive } from "@/hooks/useResponsive";
 
 const USAGE_OPTIONS = [
   { label: "مستخدم يومي", value: "daily_user" },
@@ -50,6 +51,7 @@ function Field({ label, required, helperText, children }: FieldProps) {
 export default function LoginScreen() {
   const [identifier, setIdentifier] = useState("");
   const [usage, setUsage] = useState("");
+  const { authContainer, isShortScreen } = useResponsive();
 
   const canSubmit = identifier.trim().length > 0 && usage !== "";
 
@@ -66,12 +68,17 @@ export default function LoginScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, authContainer]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {/* الشعار + الجملة */}
-          <View style={styles.header}>
+          <View
+            style={[
+              styles.header,
+              isShortScreen && { marginTop: 32, marginBottom: 32 },
+            ]}
+          >
             <Image
               source={require("../../assets/images/trtel_logo (1).png")}
               style={styles.logo}
@@ -165,8 +172,8 @@ const styles = StyleSheet.create({
 
   header: {
     alignItems: "center",
-    marginTop: 110,
-    marginBottom: 80,
+    marginTop: 64,
+    marginBottom: 48,
     gap: 16,
   },
   logo: {

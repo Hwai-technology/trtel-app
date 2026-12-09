@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type ComponentRef, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -31,7 +31,7 @@ const SCREEN_MARGIN = 12;
 const CLOSE_DELAY = 300;
 
 export default function AppCardMenu({ open, onToggle, items }: AppCardMenuProps) {
-  const buttonRef = useRef<View>(null);
+  const buttonRef = useRef<ComponentRef<typeof Pressable>>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const { width: windowWidth } = useWindowDimensions();
 

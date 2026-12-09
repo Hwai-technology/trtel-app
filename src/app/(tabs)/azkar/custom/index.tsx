@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View, Text, Image, FlatList, StyleSheet } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
 import { Plus, Search } from "lucide-react-native";
 
@@ -20,6 +21,7 @@ const RECENT_MS = 24 * 60 * 60 * 1000; // "أضيف حديثاً" = آخر ٢٤ 
 
 export default function CustomAzkarScreen() {
   const insets = useSafeAreaInsets();
+  const { contentContainer } = useResponsive();
   const { customAzkar, removeCustom } = useCustomAzkar();
 
   const [query, setQuery] = useState("");
@@ -126,6 +128,7 @@ export default function CustomAzkarScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
+          contentContainer,
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       />
@@ -165,7 +168,8 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
   },
   addWrap: {
-    width: 183,
+    minWidth: 168,
+    maxWidth: "100%",
     alignSelf: "flex-start", // عاليسار متل التصميم
     marginTop: 20,
   },

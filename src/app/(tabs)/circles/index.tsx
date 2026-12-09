@@ -4,6 +4,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
 import { BadgeCheck, Search } from "lucide-react-native";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
@@ -25,6 +26,7 @@ const TAB_BAR_HEIGHT = 64;
 
 export default function CirclesHomeScreen() {
   const insets = useSafeAreaInsets();
+  const { contentContainer } = useResponsive();
   const { getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -73,6 +75,7 @@ export default function CirclesHomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
+          contentContainer,
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       >

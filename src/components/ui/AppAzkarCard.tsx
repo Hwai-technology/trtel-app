@@ -45,15 +45,14 @@ export default function AppAzkarCard({ text, repetitions }: AppAzkarCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    width: 400,
-    maxWidth: "100%",
-    alignSelf: "center",
+    width: "100%",
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: THEME.colors.stroke,
-    borderRadius: 6,
+    borderRadius: THEME.radius.md,
     padding: THEME.spacing.lg,
     gap: 16,
+    ...THEME.shadows.small,
   },
 
   completedContainer: {

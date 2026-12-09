@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, Lint & Expo Config
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate scripts syntax
+        run: bash -n scripts/run-android.sh
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Expo config validation
+        run: npx expo config --type public > /dev/null
+
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true

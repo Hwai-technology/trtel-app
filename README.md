@@ -1,539 +1,125 @@
-# React Native Architecture Starter
+# Tarteel (`trtel-app`)
 
-هاد المشروع هو قالب بنستخدمه لننظم مشاريع React Native باستخدام Expo Router وTypeScript.
+<p align="center">
+  <img src="UI/splash-3.png" alt="Tarteel Splash" width="220" />
+</p>
 
-الفكرة منه بسيطة: بدل ما نحط كل ملفات المشروع بمكان واحد، منقسم المشروع لمجلدات، وكل مجلد إله وظيفة محددة.
+<p align="center">
+  <strong>A modern Quran, Azkar, Electronic Tasbeeh, and Maqraa (Quran Circles) mobile application built with Expo, React Native, Expo Router, and TypeScript.</strong>
+</p>
 
-هيك بيصير المشروع أسهل بالفهم والتعديل والتطوير، خصوصاً لما يكبر ويصير فيه شاشات وميزات كتيرة.
+<p align="center">
+  <a href="https://github.com/Hwai-technology/trtel-app/actions/workflows/ci.yml">
+    <img src="https://github.com/Hwai-technology/trtel-app/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+  </a>
+  <img src="https://img.shields.io/badge/Expo-~58.0-000020?logo=expo&logoColor=white" alt="Expo" />
+  <img src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black" alt="React Native" />
+  <img src="https://img.shields.io/badge/TypeScript-~6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-047464" alt="MIT License" />
+  </a>
+</p>
 
 ---
 
-## 1. كيف قسمنا المشروع؟
+## Preview
 
-```text
-src/
-│
-├── app/
-├── assets/
-├── components/
-├── constants/
-├── features/
-├── hooks/
-├── i18n/
-├── providers/
-├── services/
-├── types/
-└── utils/
-```
+| Quran Section | Mushaf Reading | Azkar Home |
+| :---: | :---: | :---: |
+| <img src="UI/quran-section.png" alt="Quran Section" width="240" /> | <img src="UI/surah-page-3.png" alt="Surah Page" width="240" /> | <img src="UI/azkar-home.png" alt="Azkar Home" width="240" /> |
 
-## 2. شرح المجلدات
+| Electronic Tasbeeh | Maqraa Circles | Settings |
+| :---: | :---: | :---: |
+| <img src="UI/electronic-tasbeeh.png" alt="Electronic Tasbeeh" width="240" /> | <img src="UI/maqraa-circles.png" alt="Maqraa Circles" width="240" /> | <img src="UI/settings.png" alt="Settings" width="240" /> |
 
-### 📁 app
-
-هاد المجلد مسؤول عن التنقل بين شاشات التطبيق (Navigation).
-
-نحن عم نستخدم Expo Router، وهو بيعتمد على الملفات الموجودة داخل `app` لتحديد مسارات الصفحات.
-
-- `index.tsx`: الصفحة الرئيسية للمسار `/`.
-- `_layout.tsx`: إعداد التنقل بين الصفحات، مثل Stack أو Tabs، وإعدادات مشتركة للمسارات.
-
-**ليش ما منحط تصميم كل الشاشات هون؟**
-
-لأننا بدنا نفصل بين التنقل وتصميم الشاشة نفسها.
-
-ملفات التنقل بتكون هون، أما تصميم الشاشة ومنطقها فبيكون داخل الـ Feature التابعة إلها.
-
-### 📁 features
-
-هاد أهم مجلد تقريباً بالبنية.
-
-كل Feature معناها ميزة أو قسم من التطبيق.
-
-مثلاً:
-- auth: تسجيل الدخول وإنشاء الحساب.
-- profile: الملف الشخصي.
-- products: المنتجات.
-
-كل ميزة بتحتوي الملفات الخاصة فيها، حتى ما تتداخل مع باقي الميزات.
-
-حالياً عنا:
-
-```text
-features/
-└── auth/
-    ├── components/
-    ├── constants/
-    ├── interfaces/
-    ├── screens/
-    └── utils/
-```
-
-وظيفة كل مجلد:
-
-- `components`: عناصر واجهة خاصة بميزة تسجيل الدخول، مثل LoginForm.
-- `constants`: قيم ثابتة خاصة بالميزة.
-- `interfaces`: تعريف شكل البيانات باستخدام TypeScript، مثل بيانات تسجيل الدخول والمستخدم.
-- `screens`: الشاشات الخاصة بالميزة، مثل LoginScreen وRegisterScreen.
-- `utils`: دوال مساعدة خاصة بالميزة.
-
-**مثال:**
-
-إذا عندنا شاشة تسجيل دخول، تصميمها بيكون داخل `screens`، وإذا فيها نموذج خاص فيها ممكن نحطه داخل `components`.
-
-أما إذا عنا زر عام منستخدمه بكل التطبيق، ما منكرره هون، منحطه داخل `components` الرئيسي.
-
-### 📁 components
-
-هون منحط عناصر الواجهة المشتركة (Shared Components)، يعني العناصر اللي ممكن نستخدمها بأكثر من شاشة أو Feature.
-
-مثلاً:
-- CustomButton
-- CustomInput
-- LoadingIndicator
-- CustomModal
-
-القاعدة بسيطة:
-
-إذا العنصر خاص بميزة واحدة، منحطه داخلها.
-
-إذا مشترك بين عدة ميزات، منحطه هون.
-
-### 📁 constants
-
-هون منحط القيم الثابتة اللي منحتاجها بأكثر من مكان بالتطبيق.
-
-مثلاً:
-- ألوان التطبيق.
-- أحجام الخطوط.
-- المسافات.
-- قيم وإعدادات ثابتة.
-
-الهدف إننا ما نكرر نفس القيم بكل شاشة، وإذا بدنا نغير لون أو قيمة منقدر نعدلها من مكان واحد.
-
-### 📁 services
-
-هون منحط الخدمات اللي بتتعامل مع أشياء خارج واجهة التطبيق.
-
-مثلاً:
-- الاتصال بالـ API.
-- إعداد Axios.
-- التعامل مع التخزين المحلي.
-- إرسال واستقبال البيانات من السيرفر.
-
-إذا العملية خاصة بميزة واحدة، ممكن تكون داخل الـ Feature نفسها.
-
-أما الإعدادات والخدمات المشتركة، فمنحطها هون.
-
-### 📁 assets
-
-هاد المجلد للملفات اللي منستخدمها داخل الواجهات.
-
-قسمناه إلى:
-
-- `fonts`: ملفات الخطوط.
-- `icons`: الأيقونات.
-- `images`: الصور والرسومات.
-
-### 📁 hooks
-
-هون منحط الـ Custom Hooks اللي منكتبها نحن.
-
-طيب شو هو Hook؟
-
-هو دالة خاصة بـ React بتسمح لنا نستخدم ميزات React، مثل إدارة الحالة ومتابعة التغييرات.
-
-في Hooks جاهزة من React، مثل:
-
-- `useState`: لتخزين قيمة ممكن تتغير.
-- `useEffect`: لتنفيذ عملية عند حدوث تغيير معين.
-- `useContext`: للوصول إلى بيانات مشتركة.
-
-أما الـ Custom Hooks فهي دوال منكتبها نحن حتى نعيد استخدام منطق معين بأكثر من مكان.
-
-مثلاً:
-- `useAuth`: للتعامل مع حالة تسجيل الدخول.
-- `useDebounce`: لتأخير تنفيذ البحث.
-- `useNetworkStatus`: لمعرفة حالة الاتصال بالإنترنت.
-
-**ملاحظة:** مو كل Hook لازم يكون هون. إذا كان خاص بميزة معينة، ممكن نحطه داخل الـ Feature نفسها.
-
-### 📁 i18n
-
-اختصار لـ Internationalization، يعني تجهيز التطبيق ليدعم أكثر من لغة.
-
-حالياً جهزنا هالبنية:
-
-```text
-i18n/
-└── locales/
-    ├── ar.json
-    └── en.json
-```
-
-- `ar.json`: النصوص العربية.
-- `en.json`: النصوص الإنجليزية.
-- `locales`: المجلد اللي بيجمع ملفات اللغات.
-
-الفكرة إننا نخلي نصوص التطبيق بملفات منفصلة بدل ما نكتبها مباشرة داخل الشاشات.
-
-هيك منقدر نغير اللغة بدون ما نعدل كل شاشة لحالها.
-
-لسا ما ركبنا نظام الترجمة نفسه، نحن حالياً جهزنا المجلدات والملفات فقط.
-
-وكمان لازم ننتبه إن العربية اتجاهها من اليمين لليسار (RTL)، والإنجليزية من اليسار لليمين (LTR).
-
-### 📁 providers
-
-هون منحط الـ Providers اللي بتوفر بيانات أو إعدادات مشتركة لأجزاء التطبيق.
-
-مثلاً:
-- AuthProvider: لمشاركة حالة تسجيل الدخول.
-- ThemeProvider: لمشاركة إعدادات الثيم.
-- LanguageProvider: لمشاركة اللغة الحالية.
-
-بدل ما نمرر نفس البيانات بين مكونات كتيرة، منقدر نوفرها من مكان مشترك.
-
-### 📁 types
-
-هون منحط تعريفات أنواع البيانات المشتركة باستخدام TypeScript.
-
-مثلاً:
-- نوع بيانات المستخدم.
-- نوع استجابة الـ API.
-- أنواع بيانات مشتركة بين عدة Features.
-
-### 📁 utils
-
-هون منحط الدوال المساعدة العامة اللي ممكن نستخدمها بأكثر من مكان.
-
-مثلاً:
-- تنسيق التاريخ.
-- التحقق من البريد الإلكتروني.
-- تنسيق الأرقام.
-- تحويل النصوص.
-
-الفرق بينها وبين `hooks`:
-
-- `utils`: دوال عادية ما بتحتاج ميزات React.
-- `hooks`: دوال بتستخدم ميزات React Hooks.
+> See all 24 screens in the full [UI Screens Gallery](docs/ui-screens.md).
 
 ---
 
-## 3. كيف منستخدم القالب بمشروع جديد؟
+## Features
 
-### الطريقة الأساسية
+- **Quran & Mushaf**: Browse Surahs, read with the `UthmanicHafs` script, view Tafsir, adjust font settings, and resume from your last reading position.
+- **Personal Library**: Manage Quran bookmarks, saved verses, and personal verse notes persisted locally via `AsyncStorage`.
+- **Azkar, Dua & Electronic Tasbeeh**: Morning/evening and categorized Azkar with progress tracking, custom user-defined dhikr, Dua collections, and an interactive electronic Tasbeeh counter.
+- **Maqraa (Quran Circles)**: Explore memorization circles, inspect circle details, submit/track join requests, and view joined circles.
+- **Authentication & RTL Support**: Login & OTP flows, native Arabic RTL support (`supportsRTL: true`), and `ar`/`en` localization files.
 
-1. إنشاء مشروع Expo جديد:
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Node.js** 20+ (22 LTS recommended) & **npm** 10+
+- **Java 21** (required for Android tooling)
+- **Android SDK & Emulator** (or Xcode for iOS)
+
+### Install & Run
 
 ```bash
-npx create-expo-app@latest my-app
-```
-
-2. نسخ مجلد `src` الموجود بهالقالب إلى المشروع الجديد.
-
-3. التأكد من وجود ملفات إعدادات Expo Router وTypeScript والتبعيات المطلوبة.
-
-4. تثبيت التبعيات:
-
-```bash
+git clone git@github.com:Hwai-technology/trtel-app.git
+cd trtel-app
 npm install
 ```
 
-5. تشغيل المشروع:
+Run on Android (automatically launches the Android Emulator if not already running):
 
 ```bash
-npx expo start
+npm run android
 ```
 
-**ملاحظة:** إذا كان المشروع الجديد مبني مسبقاً على قالب Expo، لازم ننتبه ما نستبدل إعداداته بشكل عشوائي، ونحافظ على بنية `src` الخاصة بالقالب.
+Other targets:
+
+```bash
+npm run web          # Start in browser
+npm run ios          # Start on iOS Simulator (macOS)
+npx expo start -c    # Start Metro with cleared cache
+npm run lint         # Run Expo linter
+npx tsc --noEmit     # TypeScript type-check
+```
+
+For full setup instructions (Java 21, Android SDK, KVM acceleration), see [docs/setup.md](docs/setup.md).
 
 ---
 
-## 4. خطوات تأسيس مشروع Tarteel باستخدام القالب
+## Documentation
 
-بهالمشروع طبقنا طريقة مختلفة شوي، لأننا كان عنا Repository جاهز فيه البنية المعمارية، وبدنا نضيف عليه إعدادات Expo بدون ما نخسر تقسيم الملفات.
-
-### الخطوة 1: إنشاء Repository وتجهيزه
-
-- إنشاء Repository جديد على GitHub باسم `trtel-app`.
-- استنساخ المستودع على الجهاز.
-- فتح مجلد المشروع والتأكد من وجود مجلد `.git`.
-- إضافة البنية المعمارية الخاصة بالقالب داخل المشروع.
-
-### الخطوة 2: إنشاء مشروع Expo مؤقت
-
-من داخل مجلد المشروع الأساسي نفّذنا:
-
-```bash
-npx create-expo-app@latest trtel-temp
-```
-
-- اخترنا إصدار Expo المتاح وقت إنشاء المشروع.
-- وافقنا على تخطي إنشاء Git Repository جديد للمشروع المؤقت، لأن المشروع الأساسي عنده Repository خاص فيه.
-
-**ليش أنشأنا مشروع مؤقت؟**
-
-حتى ناخد منه ملفات إعدادات Expo والتبعيات والمجلدات المطلوبة، وننقلها لمشروعنا الأساسي بدون استبدال البنية المعمارية.
-
-### الخطوة 3: نقل الملفات المطلوبة
-
-نسخنا الملفات والمجلدات التالية من `trtel-temp` إلى جذر المشروع الأساسي:
-
-```text
-assets/
-scripts/
-app.json
-package.json
-package-lock.json
-tsconfig.json
-.gitignore
-```
-
-الأوامر المستخدمة في PowerShell:
-
-```powershell
-Copy-Item .\trtel-temp\assets .\assets -Recurse
-Copy-Item .\trtel-temp\scripts .\scripts -Recurse
-
-Copy-Item .\trtel-temp\app.json, .\trtel-temp\package.json, .\trtel-temp\package-lock.json, .\trtel-temp\tsconfig.json, .\trtel-temp\.gitignore -Destination .
-```
-
-**مهم:** ما نسخنا مجلد `src` من المشروع المؤقت، حتى نحافظ على البنية المعمارية الأصلية.
-
-### الخطوة 4: تعديل إعدادات المشروع
-
-عدّلنا اسم المشروع في `package.json`:
-
-```bash
-npm pkg set name="trtel-app"
-```
-
-وعدّلنا القيم التالية في `app.json`:
-
-```json
-{
-  "expo": {
-    "name": "Tarteel",
-    "slug": "trtel-app",
-    "scheme": "tarteel"
-  }
-}
-```
-
-وتأكدنا من وجود إعداد Expo Router في `package.json`:
-
-```json
-"main": "expo-router/entry"
-```
-
-وكمان راجعنا إعدادات TypeScript في `tsconfig.json`.
-
-### الخطوة 5: تثبيت التبعيات
-
-من داخل مجلد المشروع الأساسي نفّذنا:
-
-```bash
-npm install
-```
-
-هاد الأمر ثبّت المكتبات المطلوبة للمشروع وأنشأ مجلد `node_modules` الخاص فيه.
-
-### الخطوة 6: إعداد Expo Router
-
-تأكدنا من وجود:
-
-```text
-src/
-└── app/
-    ├── index.tsx
-    └── _layout.tsx
-```
-
-وعدّلنا ملف `_layout.tsx` حتى يستخدم Stack من Expo Router:
-
-```tsx
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-
-export default function RootLayout() {
-  return (
-    <>
-      <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-        }}
-      />
-    </>
-  );
-}
-```
-
-- `Stack`: مسؤول عن التنقل بين الشاشات.
-- `headerShown: false`: لإخفاء الهيدر الافتراضي.
-- `StatusBar`: للتحكم بشريط حالة الجهاز.
-
-### الخطوة 7: فحص المشروع وتشغيله
-
-فحصنا إعدادات Expo باستخدام:
-
-```bash
-npx expo-doctor
-```
-
-النتيجة:
-
-```text
-20/20 checks passed.
-No issues detected!
-```
-
-وبعدها شغّلنا المشروع:
-
-```bash
-npx expo start
-```
-
-وتأكدنا من نجاح تشغيل Metro Bundler، وظهور QR Code ورابط الويب:
-
-```text
-http://localhost:8081
-```
-
-كما تأكدنا أن Expo Router يستخدم `src/app` كمجلد أساسي للمسارات.
-
-### الخطوة 8: تنظيف المشروع المؤقت
-
-بعد التأكد من تشغيل المشروع الأساسي، حاولنا حذف مجلد `trtel-temp`:
-
-```powershell
-Remove-Item .\trtel-temp -Recurse -Force
-```
-
-واجهنا مشكلة أثناء حذف بعض الملفات الطويلة داخل `node_modules`، لذلك لم يكتمل الحذف بهذه المحاولة.
-
-جرّبنا طريقة بديلة:
-
-```powershell
-cmd /c "rmdir /s /q trtel-temp"
-```
-
-ثم نتحقق من وجود المجلد:
-
-```powershell
-Test-Path .\trtel-temp
-```
-
-النتيجة المطلوبة:
-
-```text
-False
-```
-
-بعد التأكد من الحذف، بيكون المشروع الأساسي هو النسخة الوحيدة اللي منشتغل عليها.
+| Document | Description |
+| --- | --- |
+| [Architecture Guide](docs/architecture.md) | Directory layout, Expo Router navigation, React Contexts, and i18n |
+| [Local Setup Guide](docs/setup.md) | Environment setup for Android Emulator, Java 21, iOS, and Web |
+| [Design System](docs/design-system.md) | Color palette, typography (`Tajawal`, `UthmanicHafs`), and shared UI primitives |
+| [UI Screens Gallery](docs/ui-screens.md) | Complete visual catalog of all 24 UI reference screens |
+| [Contributing Guide](CONTRIBUTING.md) | How to branch, commit, test, and open Pull Requests |
+| [Code of Conduct](CODE_OF_CONDUCT.md) | Community standards and behavior expectations |
+| [Security Policy](SECURITY.md) | How to responsibly report security vulnerabilities |
+| [Changelog](CHANGELOG.md) | Version history and notable changes |
 
 ---
 
-## 5. كيف أرفع تعديلاتي على GitHub؟
+## Project Structure
 
-كل ما أعمل أي تعديل على المشروع وبدي أرفعه على GitHub، بفتح Terminal داخل مجلد المشروع وبنفّذ الخطوات التالية بالترتيب:
-
-### 1. التأكد من التعديلات
-
-```bash
-git status
-```
-
-بيعرضلي الملفات اللي تعدّلت أو انضافت أو انحذفت.
-
-### 2. تجهيز التعديلات للرفع
-
-```bash
-git add .
-```
-
-بيجهّز كل التعديلات والملفات الجديدة للـ Commit.
-
-### 3. حفظ التعديلات
-
-```bash
-git commit -m "وصف مختصر للتعديل"
-```
-
-بيحفظ التعديلات ضمن نسخة جديدة، ولازم أغيّر الوصف حسب طبيعة التعديل.
-
-### 4. رفع التعديلات على GitHub
-
-```bash
-git push
-```
-
-بيرفع آخر Commit على المستودع الموجود على GitHub.
-
-### الأوامر السريعة
-
-```bash
-git add .
-git commit -m "Describe your changes"
-git push
+```text
+trtel-app/
+├── .agents/        # AI agent rules & skills
+├── .github/        # GitHub Actions CI & issue/PR templates
+├── docs/           # Architecture, setup, design system, and UI gallery
+├── scripts/        # Automation scripts (auto-launching Android emulator)
+├── UI/             # English-named UI reference screenshots
+└── src/
+    ├── app/        # Expo Router screens and layouts
+    ├── assets/     # Custom fonts and images
+    ├── components/ # Shared UI primitives & feature components (quran, azkar, circles)
+    ├── constants/  # Theme tokens & static data
+    ├── context/    # Persisted React Context providers
+    ├── features/   # Feature modules
+    ├── hooks/      # Custom hooks
+    ├── i18n/       # Arabic & English locale dictionaries
+    └── utils/      # Pure helper functions
 ```
 
 ---
 
-## 6. Development Workflow
+## License
 
-بعد الانتهاء من تأسيس المشروع، بيكون ترتيب التطوير كالتالي:
-
-1. إعداد Design System: الألوان، الخطوط، المسافات، أحجام النصوص والثوابت.
-2. إعداد الخطوط والأصول البصرية.
-3. تجهيز المكونات المشتركة.
-4. إعداد التنقل بين الشاشات.
-5. تطوير الميزات والشاشات حسب تقسيم `features`.
-6. ربط الخدمات وواجهات API.
-7. الاختبار ومعالجة الأخطاء.
-8. توثيق التغييرات ورفعها إلى GitHub بشكل مستمر.
-
----
-
-## 7. Useful Commands
-
-```bash
-# تشغيل المشروع
-npx expo start
-
-# فحص إعدادات Expo
-npx expo-doctor
-
-# تثبيت مكتبة متوافقة مع إصدار Expo
-npx expo install package-name
-
-# تثبيت التبعيات
-npm install
-
-# معرفة حالة Git
-git status
-
-# إضافة التغييرات
-git add .
-
-# إنشاء Commit
-git commit -m "Describe your changes"
-
-# رفع التغييرات
-git push
-```
-git add .
-git commit -m "Describe your changes"
-git push origin
-git push second
-
-# تشغيل السيرفر 
-
-تشغيل السيرفر بشكل عادي:
-# npx expo start
-
-
-تشغيل السيرفر مع مسح الكاش (Cache):
-# npx expo start -c
-
-
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.

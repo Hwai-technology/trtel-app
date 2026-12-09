@@ -19,10 +19,16 @@ export default function AppBar({ title, subtitle, onBack, logo, badge }: AppBarP
       <Pressable onPress={onBack} style={styles.backButton}>
         <ArrowRight size={22} color={THEME.colors.text} />
       </Pressable>
-  {title ? (
+      {title ? (
         <View style={styles.titleBlock}>
-          <Text style={styles.title}>{title}</Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
       ) : null}
       {badge ? (
@@ -40,22 +46,13 @@ export default function AppBar({ title, subtitle, onBack, logo, badge }: AppBarP
 
 const styles = StyleSheet.create({
   container: {
-    width: 440,
-    maxWidth: "100%",
-    height: 56,
-    alignSelf: "center",
+    width: "100%",
+    minHeight: 56,
     backgroundColor: THEME.colors.background,
     paddingHorizontal: THEME.spacing.lg,
     flexDirection: "row-reverse",
     alignItems: "center",
-    shadowColor: "#000000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2,
+    ...THEME.shadows.small,
   },
   badge: {
     marginRight: 8,
@@ -85,18 +82,18 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 16,
     color: THEME.colors.text,
-    marginRight: THEME.spacing.lg,
+    textAlign: "right",
   },
-subtitle: {
+  subtitle: {
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 11,
     color: THEME.colors.textSecondary,
     textAlign: "right",
   },
-   // العنوان والسطر الفرعي فوق بعض
+  // العنوان والسطر الفرعي فوق بعض
   titleBlock: {
-     flexShrink: 1, 
-    marginRight: THEME.spacing.lg,
+    flexShrink: 1,
+    marginRight: THEME.spacing.md,
     alignItems: "flex-end",
   },
 

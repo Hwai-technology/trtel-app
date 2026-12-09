@@ -75,7 +75,11 @@ export default function AppBottomNav({
               />
             </View>
 
-            <Text style={[styles.label, isActive && styles.activeLabel]}>
+            <Text
+              style={[styles.label, isActive && styles.activeLabel]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
               {item.label}
             </Text>
           </Pressable>

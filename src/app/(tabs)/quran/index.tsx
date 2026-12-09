@@ -11,6 +11,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
 import { Search, List, LayoutGrid } from "lucide-react-native";
 
@@ -46,6 +47,7 @@ const LAST_READING = {
 
 export default function QuranScreen() {
   const insets = useSafeAreaInsets();
+  const { contentContainer } = useResponsive();
   const { notes } = useNotes();
   const { bookmarks, removeBookmark } = useBookmarks();
   const [query, setQuery] = useState("");
@@ -168,6 +170,7 @@ export default function QuranScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.listContent,
+          contentContainer,
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       />

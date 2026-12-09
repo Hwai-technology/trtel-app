@@ -1,6 +1,5 @@
 import { View } from "react-native";
-import { Tabs } from "expo-router";
-import { router, type Href } from "expo-router";
+import { router, Tabs, type Href } from "expo-router";
 
 import AppBottomNav, { type NavTab } from "@/components/ui/AppBottomNav";
 import { THEME } from "@/constants/theme";
@@ -26,6 +25,7 @@ const TAB_TO_PATH: Record<NavTab, string> = {
 export default function TabsLayout() {
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: THEME.colors.background },
@@ -42,12 +42,16 @@ export default function TabsLayout() {
               left: 0,
               right: 0,
               bottom: 0,
-              paddingHorizontal: THEME.spacing.xxl,
+              paddingHorizontal: THEME.spacing.lg,
             }}
           >
             <AppBottomNav
               activeTab={activeTab}
-              onTabPress={(tab) => router.navigate(TAB_TO_PATH[tab] as Href)}
+              onTabPress={(tab) => {
+                if (activeTab !== tab) {
+                  router.navigate(TAB_TO_PATH[tab] as Href);
+                }
+              }}
             />
           </View>
         );

@@ -17,6 +17,7 @@ import { THEME } from "@/constants/theme";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import AppOtpInput from "@/components/ui/AppOtpInput";
+import { useResponsive } from "@/hooks/useResponsive";
 
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 30;
@@ -47,6 +48,7 @@ export default function OtpScreen() {
 
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
+  const { authContainer } = useResponsive();
 
   const isEmail = identifier.includes("@");
   const canSubmit = code.length === OTP_LENGTH;
@@ -87,7 +89,7 @@ export default function OtpScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[styles.scroll, authContainer]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -210,8 +212,10 @@ const styles = StyleSheet.create({
 
   resendRow: {
     flexDirection: "row-reverse",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     marginTop: 32,
     paddingHorizontal: 12,
     paddingVertical: 12,

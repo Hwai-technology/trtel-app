@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useResponsive } from "@/hooks/useResponsive";
 import { router, useLocalSearchParams } from "expo-router";
 import { Check, Flag, List, Pointer, RotateCcw } from "lucide-react-native";
 
@@ -30,6 +31,10 @@ type TasbeehState = {
 
 export default function TasbeehScreen() {
   const insets = useSafeAreaInsets();
+  const { width, contentContainer, clamp } = useResponsive();
+  const outerSize = Math.round(clamp(width * 0.5, 164, 220));
+  const innerSize = Math.round(outerSize * 0.75);
+  const dialHeight = Math.round(outerSize + 36);
   const { dhikr: dhikrParam } = useLocalSearchParams<{ dhikr?: string }>();
   const { customAzkar } = useCustomAzkar();
 
@@ -105,6 +110,7 @@ export default function TasbeehScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
+          contentContainer,
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       >
@@ -122,9 +128,27 @@ export default function TasbeehScreen() {
             <Text style={styles.stepText}>+1</Text>
           </View>
 
-          <View style={styles.dial}>
-            <View style={styles.outerCircle} />
-            <View style={styles.innerCircle} />
+          <View style={[styles.dial, { height: dialHeight }]}>
+            <View
+              style={[
+                styles.outerCircle,
+                {
+                  width: outerSize,
+                  height: outerSize,
+                  borderRadius: outerSize / 2,
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.innerCircle,
+                {
+                  width: innerSize,
+                  height: innerSize,
+                  borderRadius: innerSize / 2,
+                },
+              ]}
+            />
 
             <View style={styles.dialContent}>
               <View style={styles.numbers}>

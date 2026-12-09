@@ -45,7 +45,12 @@ export default function LastReadingCard({
 
       {/* شريط التقدم: التعبئة بتبدأ من اليمين */}
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${progress}%` }]} />
+        <View
+          style={[
+            styles.fill,
+            { width: `${Math.min(Math.max(progress, 0), 100)}%` },
+          ]}
+        />
       </View>
 
       <View style={styles.row}>
@@ -95,11 +100,14 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     marginTop: 14,
+    gap: 8,
   },
   title: {
+    flexShrink: 1,
     fontFamily: THEME.typography.fontFamily.bold,
-    fontSize: 26,
+    fontSize: 24,
     color: "#FFFFFF",
+    textAlign: "right",
   },
   percent: {
     fontFamily: THEME.typography.fontFamily.medium,

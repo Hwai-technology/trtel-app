@@ -87,7 +87,7 @@ export default function AppQuickActions({
               <Icon
                 size={20}
                 color={action.color}
-                fill={action.filled ? action.color : "none"}
+                fill={filled ? action.color : "none"}
                 style={
                   action.flip
                     ? { transform: [{ rotate: "180deg" }] }
@@ -96,7 +96,7 @@ export default function AppQuickActions({
               />
             </View>
 
-            <Text style={styles.label}>{action.label}</Text>
+            <Text style={styles.label}>{label}</Text>
           </Pressable>
         );
       })}
@@ -106,11 +106,9 @@ export default function AppQuickActions({
 
 const styles = StyleSheet.create({
   container: {
-    width: 400,
-    maxWidth: "100%",
-    alignSelf: "center",
+    width: "100%",
     flexDirection: "row-reverse",
-    gap: 12,
+    gap: 10,
   },
 
   action: {

@@ -1,5 +1,6 @@
 import { View, Text, Image, Pressable, ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
 import {
   ArrowLeft,
@@ -42,6 +43,7 @@ const DUA_FORMS = { one: "دعاء واحد", two: "دعاءان", few: "أدع�
 
 export default function AzkarHomeScreen() {
   const insets = useSafeAreaInsets();
+  const { contentContainer } = useResponsive();
   const { lastCategoryId, getStats } = useAzkarProgress();
   const { customAzkar } = useCustomAzkar();
 
@@ -98,6 +100,7 @@ export default function AzkarHomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
+          contentContainer,
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       >

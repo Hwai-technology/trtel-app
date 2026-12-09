@@ -44,8 +44,7 @@ export default function AppInput({
 
 const styles = StyleSheet.create({
   container: {
-    // width: 400,
-    maxWidth: "100%",
+    width: "100%",
     height: 56,
     backgroundColor: "#FFFFFF",
     borderRadius: THEME.radius.sm,

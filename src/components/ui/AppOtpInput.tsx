@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { View, Text, TextInput, StyleSheet } from "react-native";
+import { View, Text, TextInput, StyleSheet, useWindowDimensions } from "react-native";
 
 import { THEME } from "../../constants/theme";
 
@@ -19,6 +19,8 @@ export default function AppOtpInput({
   autoFocus = false,
 }: AppOtpInputProps) {
   const [isFocused, setIsFocused] = useState(false);
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
 
   // بيحوّل الأرقام العربية لإنجليزية وبيشيل أي شي مو رقم
   const handleChange = (text: string) => {
@@ -35,7 +37,7 @@ export default function AppOtpInput({
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.row}>
+      <View style={[styles.row, { gap: isCompact ? 6 : 10 }]}>
         {Array.from({ length }).map((_, index) => (
           <Fragment key={index}>
             {/* النقطة بين المجموعتين */}
@@ -109,7 +111,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#D9B77A", // بدّليه بلون من الثيم إذا عندك
+    backgroundColor: THEME.colors.gold,
   },
 
   hiddenInput: {
