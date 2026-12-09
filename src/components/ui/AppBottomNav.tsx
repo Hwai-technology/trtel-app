@@ -2,15 +2,16 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
-  House,
+  // House,
   BookOpen,
   Sprout,
   Users,
   MoreHorizontal,
+  Settings,
 } from "lucide-react-native";
 
 import { THEME } from "../../constants/theme";
-export type NavTab = "home" | "quran" | "azkar" | "circles" | "more";
+export type NavTab = "quran" | "azkar" | "circles" | "settings";
 // type NavTab = "home" | "quran" | "azkar" | "circles" | "more";
 
 type AppBottomNavProps = {
@@ -19,11 +20,11 @@ type AppBottomNavProps = {
 };
 
 const NAV_ITEMS = [
-  {
-    id: "home",
-    label: "الرئيسية",
-    icon: House,
-  },
+  // {
+  //   id: "home",
+  //   label: "الرئيسية",
+  //   icon: House,
+  // },
   {
     id: "quran",
     label: "القرآن",
@@ -39,11 +40,7 @@ const NAV_ITEMS = [
     label: "المقرأة",
     icon: Users,
   },
-  {
-    id: "more",
-    label: "المزيد",
-    icon: MoreHorizontal,
-  },
+    { id: "settings", label: "الإعدادات", icon: Settings },
 ] as const;
 
 export default function AppBottomNav({

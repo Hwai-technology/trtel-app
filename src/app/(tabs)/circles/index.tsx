@@ -58,7 +58,7 @@ export default function CirclesHomeScreen() {
       <AppBar
         title="المقرأة"
         subtitle="حلقات القرآن الكريم"
-        onBack={() => router.navigate("/" as Href)}
+        // onBack={() => router.navigate("/" as Href)}
         logo={
           <Image
             source={require("../../../assets/images/trtel_logo (1).png")}

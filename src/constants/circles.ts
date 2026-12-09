@@ -247,3 +247,15 @@ export const SAMPLE_REQUESTS: CircleRequest[] = [
 ];
 
 export const getCircle = (id?: string) => CIRCLES.find((c) => c.id === id);
+
+
+
+// "5:00 - 6:30 مساءً"
+export const timeRangeLong = (c: Circle) => {
+  const s = clock(c.startHour, c.startMinute);
+  const e = endClock(c);
+
+  return s.period === e.period
+    ? `${s.text} - ${e.text} ${e.period}`
+    : `${s.text} ${s.period} - ${e.text} ${e.period}`;
+};

@@ -9,18 +9,41 @@ export const FONT_SIZE_DEFAULT = 24;
 type SettingsContextValue = {
   fontSize: number;
   setFontSize: (size: number) => void;
+  lightMode: boolean; // true = فاتح
+  setLightMode: (value: boolean) => void;
+  notificationsEnabled: boolean;
+  setNotificationsEnabled: (value: boolean) => void;
+  azkarReminders: boolean;
+  setAzkarReminders: (value: boolean) => void;
 };
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [fontSize, setFontSize] = usePersistedState(
-    "tarteel.fontSize",
-    FONT_SIZE_DEFAULT,
+  const [fontSize, setFontSize] = usePersistedState("tarteel.fontSize", FONT_SIZE_DEFAULT);
+  const [lightMode, setLightMode] = usePersistedState("tarteel.lightMode", true);
+  const [notificationsEnabled, setNotificationsEnabled] = usePersistedState(
+    "tarteel.notifications",
+    true,
+  );
+  const [azkarReminders, setAzkarReminders] = usePersistedState(
+    "tarteel.azkarReminders",
+    true,
   );
 
   return (
-    <SettingsContext.Provider value={{ fontSize, setFontSize }}>
+    <SettingsContext.Provider
+      value={{
+        fontSize,
+        setFontSize,
+        lightMode,
+        setLightMode,
+        notificationsEnabled,
+        setNotificationsEnabled,
+        azkarReminders,
+        setAzkarReminders,
+      }}
+    >
       {children}
     </SettingsContext.Provider>
   );

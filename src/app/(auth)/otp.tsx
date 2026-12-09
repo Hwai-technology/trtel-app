@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { AtSign, Phone, Clock, ArrowLeft, BookOpen } from "lucide-react-native";
@@ -66,7 +67,7 @@ export default function OtpScreen() {
   };
 
   const handleVerify = () => {
-    // TODO: استدعاء الـ API للتحقق من الرمز (code)
+      // signIn();
   };
 
   return (

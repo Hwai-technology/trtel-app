@@ -84,7 +84,7 @@ export default function AzkarHomeScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
         title="الأذكار والأدعية"
-        onBack={() => router.navigate("/" as Href)}
+        // onBack={() => router.navigate("/" as Href)}
         logo={
           <Image
             source={require("../../../assets/images/trtel_logo (1).png")}

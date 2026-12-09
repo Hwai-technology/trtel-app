@@ -33,8 +33,9 @@ import { THEME } from "@/constants/theme";
 import {
   CIRCLES_TIMEZONE,
   CIRCLE_CERTIFICATE,
- Circle,
- getCircle,
+  daysLabel,
+  getCircle,
+  timeFromToLabel,
   type CircleStatus,
 } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
@@ -44,6 +45,7 @@ import RouteStub from "@/components/azkar/RouteStub";
 import StatusChip from "@/components/circles/StatusChip";
 import DetailsCard from "@/components/circles/DetailsCard";
 import InfoRow from "@/components/circles/InfoRow";
+import JoinConfirmSheet from "@/components/circles/JoinConfirmSheet";
 
 const BROWN = "#8A5A24";
 const CREAM = "#F7F5EC";
@@ -64,7 +66,7 @@ export default function CircleDetailsScreen() {
   const [copied, setCopied] = useState(false);
 
   const circle = getCircle(id);
-
+  const [confirmOpen, setConfirmOpen] = useState(false);
   if (!circle) return <RouteStub title="الحلقة غير موجودة" />;
 
   const status = getStatus(circle);
@@ -76,21 +78,18 @@ export default function CircleDetailsScreen() {
   };
 
   const handleAction = () => {
-    if (status === "available" || status === "rejected") {
-      sendRequest(circle.id);
-    } else if (status === "pending") {
-      cancelRequest(circle.id);
-    } else router.push(`/joined-circle/${circle.id}` as Href);
+    if (status === "available")
+      setConfirmOpen(true); // كان: sendRequest(circle.id)
+    else if (status === "pending") cancelRequest(circle.id);
+    else router.push(`/joined-circle/${circle.id}` as Href);
   };
 
-    function daysLabel(circle: Circle): string {
-        throw new Error("Function not implemented.");
-    }
+  const handleConfirmJoin = () => {
+    sendRequest(circle.id);
+    setConfirmOpen(false);
+  };
 
-    function timeFromToLabel(circle: Circle): string {
-        throw new Error("Function not implemented.");
-    }
-
+ 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
@@ -238,6 +237,12 @@ export default function CircleDetailsScreen() {
 
         <Text style={styles.bottomNote}>{NOTES[status]}</Text>
       </View>
+      <JoinConfirmSheet
+  visible={confirmOpen}
+  circle={circle}
+  onClose={() => setConfirmOpen(false)}
+  onConfirm={handleConfirmJoin}
+/>
     </SafeAreaView>
   );
 }

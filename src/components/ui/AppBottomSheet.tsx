@@ -6,12 +6,14 @@ type AppBottomSheetProps = {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
+  dim?: boolean; // ← جديد: تعتيم الخلفية
 };
 
 export default function AppBottomSheet({
   visible,
   onClose,
   children,
+  dim = false,
 }: AppBottomSheetProps) {
   return (
     <Modal
@@ -21,7 +23,10 @@ export default function AppBottomSheet({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
+        <Pressable
+          style={[styles.backdrop, dim && styles.backdropDim]}
+          onPress={onClose}
+        />
 
         <View style={styles.sheet}>
           <View style={styles.handle} />
@@ -38,6 +43,11 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     backgroundColor: "transparent",
   },
+
+  backdropDim: {
+    backgroundColor: "rgba(0, 0, 0, 0.35)",
+  },
+
   handle: {
     width: 40,
     height: 4,

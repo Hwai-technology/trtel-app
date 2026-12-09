@@ -7,20 +7,28 @@ import { THEME } from "../../constants/theme";
 
 type AppBarProps = {
   title?: string;
-   subtitle?: string; 
-  onBack: () => void;
+  subtitle?: string;
   logo?: ReactNode;
   badge?: string;
+  onBack?: () => void;
 };
 
-export default function AppBar({ title, subtitle, onBack, logo, badge }: AppBarProps) {
+export default function AppBar({
+  title,
+  subtitle,
+  onBack,
+  logo,
+  badge,
+}: AppBarProps) {
   return (
     <View style={styles.container}>
-      <Pressable onPress={onBack} style={styles.backButton}>
-        <ArrowRight size={22} color={THEME.colors.text} />
-      </Pressable>
-  {title ? (
-        <View style={styles.titleBlock}>
+      {onBack ? (
+        <Pressable onPress={onBack} style={styles.backButton}>
+          <ArrowRight size={22} color={THEME.colors.text} />
+        </Pressable>
+      ) : null}
+      {title ? (
+        <View style={[styles.titleBlock, !onBack && styles.titleBlockNoBack]}>
           <Text style={styles.title}>{title}</Text>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
@@ -57,6 +65,9 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 2,
   },
+  titleBlockNoBack: {
+    marginRight: 0,
+  },
   badge: {
     marginRight: 8,
     paddingHorizontal: 8,
@@ -87,15 +98,15 @@ const styles = StyleSheet.create({
     color: THEME.colors.text,
     marginRight: THEME.spacing.lg,
   },
-subtitle: {
+  subtitle: {
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 11,
     color: THEME.colors.textSecondary,
     textAlign: "right",
   },
-   // العنوان والسطر الفرعي فوق بعض
+  // العنوان والسطر الفرعي فوق بعض
   titleBlock: {
-     flexShrink: 1, 
+    flexShrink: 1,
     marginRight: THEME.spacing.lg,
     alignItems: "flex-end",
   },

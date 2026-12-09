@@ -1,33 +1,22 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  Image,
-  Pressable,
-  FlatList,
-  StyleSheet,
-} from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { View, Text, Image, Pressable, FlatList, StyleSheet } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
 import { Search, List, LayoutGrid } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
+import { TAB_BAR_HEIGHT } from "@/constants/layout";
 import { SURAHS, TOTAL_SURAHS } from "@/constants/surahs";
 import { toArabicDigits, toEnglishDigits } from "@/utils/arabic";
+import { useNotes } from "@/context/NotesContext";
+import { useBookmarks } from "@/context/BookmarksContext";
+import { useSavedVerses } from "@/context/SavedVersesContext";
 import AppBar from "@/components/ui/AppBar";
 import AppInput from "@/components/ui/AppInput";
 import AppFilterTabs from "@/components/ui/AppFilterTabs";
 import LastReadingCard from "@/components/quran/LastReadingCard";
 import LibraryCard from "@/components/quran/LibraryCard";
 import SurahListItem from "@/components/quran/SurahListItem";
-import { useNotes } from "@/context/NotesContext";
-import { useBookmarks } from "@/context/BookmarksContext";
-import { useSavedVerses } from "@/context/SavedVersesContext";
-// ارتفاع الشريط السفلي، عشان آخر المحتوى ما يتغطى
-const TAB_BAR_HEIGHT = 64;
 
 const FILTER_OPTIONS = [
   { label: "الكل (١١٤)", value: "all" },
@@ -47,19 +36,20 @@ const LAST_READING = {
 export default function QuranScreen() {
   const insets = useSafeAreaInsets();
   const { notes } = useNotes();
-  const { bookmarks, removeBookmark } = useBookmarks();
+  const { bookmarks } = useBookmarks();
+  const { savedVerses } = useSavedVerses();
+
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
-  const { savedVerses, isSaved, toggleSaved } = useSavedVerses();
+
+  const go = (path: string) => router.push(path as Href);
 
   // السور اللي بتظهر: بتمرّ على الفلتر وعلى البحث
   const visibleSurahs = SURAHS.filter((surah) => {
     const matchesFilter =
       filter === "all" ||
-      (filter === "favorites"
-        ? Boolean(surah.isFavorite)
-        : surah.type === filter);
+      (filter === "favorites" ? Boolean(surah.isFavorite) : surah.type === filter);
 
     const text = query.trim();
     const matchesQuery =
@@ -82,11 +72,12 @@ export default function QuranScreen() {
         bookmarks={bookmarks.length}
         savedVerses={savedVerses.length}
         notes={notes.length}
-        onPress={() => router.push("/library" as Href)}
-        onBookmarksPress={() => router.push("/bookmarks" as Href)}
-        onSavedPress={() => router.push("/saved" as Href)}
-        onNotesPress={() => router.push("/notes" as Href)}
+        onPress={() => go("/library")}
+        onBookmarksPress={() => go("/bookmarks")}
+        onSavedPress={() => go("/saved")}
+        onNotesPress={() => go("/notes")}
       />
+
       <AppInput
         value={query}
         onChangeText={setQuery}
@@ -94,38 +85,26 @@ export default function QuranScreen() {
         icon={<Search size={20} color={THEME.colors.textSecondary} />}
       />
 
-      <AppFilterTabs
-        options={FILTER_OPTIONS}
-        value={filter}
-        onChange={setFilter}
-      />
+      <AppFilterTabs options={FILTER_OPTIONS} value={filter} onChange={setFilter} />
 
       <View style={styles.indexHeader}>
         <View style={styles.indexTitleRow}>
           <Text style={styles.indexTitle}>فهرس السور</Text>
           <View style={styles.countBadge}>
-            <Text style={styles.countText}>
-              {toArabicDigits(TOTAL_SURAHS)} سورة
-            </Text>
+            <Text style={styles.countText}>{toArabicDigits(TOTAL_SURAHS)} سورة</Text>
           </View>
         </View>
 
         <View style={styles.viewToggle}>
           <Pressable
             onPress={() => setViewMode("list")}
-            style={[
-              styles.toggleButton,
-              viewMode === "list" && styles.toggleActive,
-            ]}
+            style={[styles.toggleButton, viewMode === "list" && styles.toggleActive]}
           >
             <List size={16} color={THEME.colors.text} />
           </Pressable>
           <Pressable
             onPress={() => setViewMode("grid")}
-            style={[
-              styles.toggleButton,
-              viewMode === "grid" && styles.toggleActive,
-            ]}
+            style={[styles.toggleButton, viewMode === "grid" && styles.toggleActive]}
           >
             <LayoutGrid size={16} color={THEME.colors.text} />
           </Pressable>
@@ -136,9 +115,9 @@ export default function QuranScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      {/* شاشة رئيسية: بدون onBack */}
       <AppBar
         title="القرآن الكريم"
-        onBack={() => router.navigate("/" as Href)}
         logo={
           <Image
             source={require("../../../assets/images/trtel_logo (1).png")}
@@ -154,16 +133,12 @@ export default function QuranScreen() {
         renderItem={({ item }) => (
           <SurahListItem
             surah={item}
-            onPress={() => {
-              router.push(`/quran/${item.page}` as Href);
-            }}
+            onPress={() => go(`/quran/${item.page}`)}
             onPlayAudio={() => {}}
           />
         )}
         ListHeaderComponent={header}
-        ListEmptyComponent={
-          <Text style={styles.empty}>لا توجد نتائج مطابقة</Text>
-        }
+        ListEmptyComponent={<Text style={styles.empty}>لا توجد نتائج مطابقة</Text>}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[

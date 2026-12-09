@@ -10,6 +10,7 @@ type ConfirmDeleteModalProps = {
   onConfirm: () => void;
    title?: string; // ← جديد
   message?: string; 
+    confirmLabel?: string;
 };
 
 export default function ConfirmDeleteModal({
@@ -18,6 +19,7 @@ export default function ConfirmDeleteModal({
   onConfirm,
     title = "حذف الملاحظة؟",
   message = "لن تتمكن من استرجاع هذه الملاحظة بعد حذفها.",
+   confirmLabel = "حذف",
 }: ConfirmDeleteModalProps) {
   return (
     <AppModal visible={visible} onClose={onClose}>
@@ -28,11 +30,7 @@ export default function ConfirmDeleteModal({
 
       <View style={styles.buttons}>
         <View style={styles.buttonWrap}>
-          <AppButton
-            title="إلغاء"
-            variant="secondary-white"
-            onPress={onClose}
-          />
+        <AppButton title={confirmLabel} variant="danger" onPress={onConfirm} />
         </View>
         <View style={styles.buttonWrap}>
           <AppButton title="حذف" variant="danger" onPress={onConfirm} />
