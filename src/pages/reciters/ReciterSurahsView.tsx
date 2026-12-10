@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Image,
   Pressable,
+  ScrollView,
   Text,
   View,
 } from "react-native";
@@ -25,9 +26,13 @@ import {
 
 import { THEME } from "@/constants/theme";
 import { trackKey, useQuranAudio } from "@/context/QuranAudioContext";
-import type { Reciter } from "@/services/recitersApi";
+import { useTranslation } from "@/context/SettingsContext";
+import {
+  getReciterMoshafs,
+  type Reciter,
+  type ReciterMoshaf,
+} from "@/services/recitersApi";
 import { useResponsive } from "@/hooks/useResponsive";
-import { toArabicDigits } from "@/utils/arabic";
 import AppBar from "@/components/ui/AppBar";
 import AppInput from "@/components/ui/AppInput";
 
@@ -45,18 +50,31 @@ const logo = (
 
 export default function ReciterSurahsView({
   reciter,
+  initialMoshaf,
   onBackToList,
 }: {
   reciter: Reciter;
+  initialMoshaf?: ReciterMoshaf;
   onBackToList: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { t, formatDigits } = useTranslation();
+  const moshafs = useMemo(() => getReciterMoshafs(reciter), [reciter]);
+  const [selectedMoshaf, setSelectedMoshaf] = useState<ReciterMoshaf>(
+    initialMoshaf ?? moshafs[0],
+  );
   const [surahQuery, setSurahQuery] = useState("");
+
+  useEffect(() => {
+    setSelectedMoshaf(initialMoshaf ?? moshafs[0]);
+  }, [reciter.id, initialMoshaf, moshafs]);
+
   const {
     downloadingKey,
     currentTrack,
     isPlaying,
+    isBuffering,
     error,
     toggleFavoriteReciter,
     isFavoriteReciter,
@@ -71,8 +89,8 @@ export default function ReciterSurahsView({
   } = useQuranAudio();
 
   const surahs = useMemo(
-    () => filterReciterSurahs(reciter, surahQuery),
-    [reciter, surahQuery],
+    () => filterReciterSurahs(reciter, surahQuery, selectedMoshaf),
+    [reciter, surahQuery, selectedMoshaf],
   );
   const isFav = isFavoriteReciter(reciter.id);
   const bottomSpace = currentTrack ? 96 : 24;
@@ -81,7 +99,7 @@ export default function ReciterSurahsView({
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
         title={reciter.name}
-        subtitle={`${reciter.moshaf.name} · ${toArabicDigits(reciter.moshaf.surahTotal)} سورة`}
+        subtitle={`${selectedMoshaf.name} · ${t("reciters.surahTotal", { count: formatDigits(selectedMoshaf.surahTotal) })}`}
         onBack={onBackToList}
         logo={logo}
       />
@@ -90,7 +108,7 @@ export default function ReciterSurahsView({
         <View style={styles.reciterBanner}>
           <Pressable style={styles.backToListBtn} onPress={onBackToList}>
             <ChevronRight size={16} color={THEME.colors.primary} />
-            <Text style={styles.backToListText}>كل القرّاء</Text>
+            <Text style={styles.backToListText}>{t("reciters.allReciters")}</Text>
           </Pressable>
 
           <Pressable
@@ -105,15 +123,51 @@ export default function ReciterSurahsView({
             <Text
               style={[styles.favPillText, isFav && styles.favPillTextActive]}
             >
-              {isFav ? "قارئ مفضل" : "أضف للمفضلة"}
+              {isFav ? t("reciters.favoriteReciter") : t("reciters.addFavorite")}
             </Text>
           </Pressable>
         </View>
 
+        {moshafs.length > 1 ? (
+          <View style={styles.moshafSection}>
+            <Text style={styles.moshafSectionLabel}>
+              {t("reciters.selectRiwayah", { count: formatDigits(moshafs.length) })}
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.moshafChipsRow}
+            >
+              {moshafs.map((m) => {
+                const active = m.id === selectedMoshaf.id;
+                return (
+                  <Pressable
+                    key={m.id}
+                    style={[
+                      styles.moshafChip,
+                      active && styles.moshafChipActive,
+                    ]}
+                    onPress={() => setSelectedMoshaf(m)}
+                  >
+                    <Text
+                      style={[
+                        styles.moshafChipText,
+                        active && styles.moshafChipTextActive,
+                      ]}
+                    >
+                      {`${m.name} (${formatDigits(m.surahTotal)})`}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : null}
+
         <AppInput
           value={surahQuery}
           onChangeText={setSurahQuery}
-          placeholder="ابحث عن سورة للاستماع أو التنزيل..."
+          placeholder={t("reciters.searchSurahPlaceholder")}
           icon={<Search size={18} color={THEME.colors.textSecondary} />}
         />
 
@@ -126,7 +180,7 @@ export default function ReciterSurahsView({
 
       <FlatList
         data={surahs}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(item) => `${selectedMoshaf.id}-${item.id}`}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -135,17 +189,26 @@ export default function ReciterSurahsView({
           { paddingBottom: insets.bottom + bottomSpace },
         ]}
         renderItem={({ item }) => {
-          const key = trackKey(reciter.id, item.id);
+          const key = trackKey(reciter.id, item.id, selectedMoshaf.id);
           const playing = currentTrack?.key === key && isPlaying;
+          const bufferingThis = currentTrack?.key === key && isBuffering;
           const downloading = downloadingKey === key;
-          const downloaded = isDownloaded(reciter.id, item.id);
-          const saved = isSavedRecording(reciter.id, item.id);
+          const downloaded = isDownloaded(
+            reciter.id,
+            item.id,
+            selectedMoshaf.id,
+          );
+          const saved = isSavedRecording(
+            reciter.id,
+            item.id,
+            selectedMoshaf.id,
+          );
 
           return (
             <View style={[styles.surahRow, playing && styles.surahRowActive]}>
               <Pressable
                 style={styles.surahMain}
-                onPress={() => void playSurah(reciter, item.id)}
+                onPress={() => void playSurah(reciter, item.id, selectedMoshaf)}
               >
                 <View
                   style={[
@@ -153,7 +216,12 @@ export default function ReciterSurahsView({
                     playing && styles.playCircleActive,
                   ]}
                 >
-                  {playing ? (
+                  {bufferingThis ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={playing ? "#FFFFFF" : THEME.colors.primary}
+                    />
+                  ) : playing ? (
                     <Pause size={15} color="#FFFFFF" fill="#FFFFFF" />
                   ) : (
                     <Play
@@ -166,17 +234,19 @@ export default function ReciterSurahsView({
 
                 <View style={styles.surahTexts}>
                   <Text style={styles.surahTitle}>
-                    {`${toArabicDigits(item.id)}. ${item.name}`}
+                    {`${formatDigits(item.id)}. ${item.name}`}
                   </Text>
                   <View style={styles.surahMetaRow}>
                     <Text style={styles.surahMeta}>
-                      {item.type === "makki" ? "مكية" : "مدنية"}
+                      {item.type === "makki"
+                        ? t("quran.makki")
+                        : t("quran.madani")}
                     </Text>
                     {downloaded ? (
                       <View style={styles.offlineTag}>
                         <WifiOff size={10} color={THEME.colors.primary} />
                         <Text style={styles.offlineTagText}>
-                          متاحة بدون إنترنت
+                          {t("reciters.availableOffline")}
                         </Text>
                       </View>
                     ) : null}
@@ -187,7 +257,9 @@ export default function ReciterSurahsView({
               <View style={styles.surahActions}>
                 <Pressable
                   style={[styles.iconAction, saved && styles.iconActionSaved]}
-                  onPress={() => toggleSavedRecording(reciter, item.id)}
+                  onPress={() =>
+                    toggleSavedRecording(reciter, item.id, selectedMoshaf)
+                  }
                 >
                   <Bookmark
                     size={16}
@@ -205,7 +277,7 @@ export default function ReciterSurahsView({
                   onPress={() =>
                     downloaded
                       ? deleteDownload(key)
-                      : void downloadSurah(reciter, item.id)
+                      : void downloadSurah(reciter, item.id, selectedMoshaf)
                   }
                 >
                   {downloading ? (
@@ -229,6 +301,7 @@ export default function ReciterSurahsView({
         <MiniPlayer
           track={currentTrack}
           isPlaying={isPlaying}
+          isBuffering={isBuffering}
           bottomInset={insets.bottom}
           onTogglePlayPause={togglePlayPause}
           onStop={stopAudio}

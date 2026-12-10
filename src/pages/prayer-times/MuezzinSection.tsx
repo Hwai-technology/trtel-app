@@ -3,6 +3,7 @@ import { Check, Square, Volume2 } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import { MUEZZINS } from "@/constants/adhan";
+import { useTranslation } from "@/context/SettingsContext";
 
 import { styles } from "./styles";
 
@@ -21,9 +22,14 @@ export default function MuezzinSection({
   onSelect,
   onPlay,
 }: Props) {
+  const { t, rowDirection, alignStart, textAlign, writingDirection } =
+    useTranslation();
+
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>صوت المؤذّن (يعمل في الخلفية)</Text>
+      <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
+        {t("prayer.muezzinSectionTitle")}
+      </Text>
       <View style={styles.muezzinList}>
         {MUEZZINS.map((m) => {
           const isSelected = selectedMuezzinId === m.id;
@@ -34,11 +40,12 @@ export default function MuezzinSection({
               key={m.id}
               style={[
                 styles.muezzinCard,
+                { flexDirection: rowDirection },
                 isSelected && styles.muezzinCardSelected,
               ]}
               onPress={() => onSelect(m.id)}
             >
-              <View style={styles.muezzinInfo}>
+              <View style={[styles.muezzinInfo, { flexDirection: rowDirection }]}>
                 <View
                   style={[
                     styles.radioCircle,
@@ -47,9 +54,17 @@ export default function MuezzinSection({
                 >
                   {isSelected ? <Check size={12} color="#FFFFFF" /> : null}
                 </View>
-                <View style={styles.muezzinTexts}>
-                  <Text style={styles.muezzinName}>{m.name}</Text>
-                  <Text style={styles.muezzinSub}>{m.subtitle}</Text>
+                <View style={[styles.muezzinTexts, { alignItems: alignStart }]}>
+                  <Text
+                    style={[styles.muezzinName, { textAlign, writingDirection }]}
+                  >
+                    {t(m.nameKey)}
+                  </Text>
+                  <Text
+                    style={[styles.muezzinSub, { textAlign, writingDirection }]}
+                  >
+                    {t(m.subtitleKey)}
+                  </Text>
                 </View>
               </View>
 

@@ -39,6 +39,8 @@ import {
   type CircleStatus,
 } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
+import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import RouteStub from "@/components/azkar/RouteStub";
@@ -46,16 +48,13 @@ import StatusChip from "@/components/circles/StatusChip";
 import DetailsCard from "@/components/circles/DetailsCard";
 import InfoRow from "@/components/circles/InfoRow";
 
-const BROWN = "#8A5A24";
-const CREAM = "#F7F5EC";
 const ICON_COLOR = "#2F6F5C";
 
-// نص الملاحظة تحت الزر لكل حالة
-const NOTES: Record<CircleStatus, string> = {
-  available: "سيتم إشعارك بقبول الطلب وموعد المقابلة المبدئية",
-  pending: "طلبك قيد المراجعة، وسيتم إشعارك بالنتيجة",
-  accepted: "أنت عضو في هذه الحلقة",
-  rejected: "لم تتم الموافقة على طلب انضمامك إلى هذه الحلقة",
+const NOTE_KEYS: Record<CircleStatus, TranslationKey> = {
+  available: "circles.statusHintAvailable",
+  pending: "circles.statusHintPending",
+  accepted: "circles.statusHintAccepted",
+  rejected: "circles.statusHintRejected",
 };
 
 import { styles } from "./styles";
@@ -63,12 +62,13 @@ import { styles } from "./styles";
 export default function CircleDetailsScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, formatDigits } = useTranslation();
   const { getStatus, sendRequest, cancelRequest } = useCircleRequests();
   const [copied, setCopied] = useState(false);
 
   const circle = getCircle(id);
 
-  if (!circle) return <RouteStub title="الحلقة غير موجودة" />;
+  if (!circle) return <RouteStub title={t("circles.circleNotFound")} />;
 
   const status = getStatus(circle);
 
@@ -89,7 +89,7 @@ export default function CircleDetailsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="تفاصيل الحلقة"
+        title={t("circles.circleDetails")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -107,7 +107,6 @@ export default function CircleDetailsScreen() {
           { paddingBottom: 140 + insets.bottom },
         ]}
       >
-        {/* ١) الحالة والعنوان ورقم الحلقة */}
         <DetailsCard>
           <View style={styles.statusRow}>
             <StatusChip status={status} large withDot />
@@ -118,7 +117,7 @@ export default function CircleDetailsScreen() {
           <View style={styles.referenceBar}>
             <View style={styles.referenceInfo}>
               <Hash size={16} color={THEME.colors.textSecondary} />
-              <Text style={styles.referenceLabel}>رقم الحلقة المرجعي:</Text>
+              <Text style={styles.referenceLabel}>{t("circles.refNumberLabel")}</Text>
               <Text style={styles.referenceValue}>{circle.id}</Text>
             </View>
 
@@ -128,48 +127,49 @@ export default function CircleDetailsScreen() {
               ) : (
                 <Copy size={14} color={THEME.colors.text} />
               )}
-              <Text style={styles.copyText}>{copied ? "تم النسخ" : "نسخ"}</Text>
+              <Text style={styles.copyText}>
+                {copied ? t("circles.copied") : t("circles.copy")}
+              </Text>
             </Pressable>
           </View>
         </DetailsCard>
 
-        {/* ٢) عن الحلقة */}
         <DetailsCard
           icon={<BookOpen size={18} color={ICON_COLOR} />}
-          title="عن الحلقة ومنهجها"
+          title={t("circles.aboutCircle")}
         >
           <Text style={styles.description}>{circle.description}</Text>
         </DetailsCard>
 
-        {/* ٣) مواعيد اللقاءات */}
         <DetailsCard
           icon={<CalendarDays size={18} color={ICON_COLOR} />}
-          title="مواعيد اللقاءات"
+          title={t("circles.scheduleTitle")}
         >
           <View style={styles.rows}>
             <InfoRow
               icon={<CalendarClock size={18} color={ICON_COLOR} />}
-              label="أيام الانعقاد"
+              label={t("circles.holdingDaysLabel")}
               value={daysLabel(circle)}
               trailing={circle.frequency}
             />
             <InfoRow
               icon={<Clock size={18} color={ICON_COLOR} />}
-              label={`التوقيت (${CIRCLES_TIMEZONE})`}
+              label={t("circles.timeWithTz", { tz: t("circles.timezone") })}
               value={timeFromToLabel(circle)}
             />
             <InfoRow
               icon={<Hourglass size={18} color={ICON_COLOR} />}
-              label="مدة اللقاء"
-              value={`${circle.durationMinutes} دقيقة لكل جلسة`}
+              label={t("circles.durationLabel")}
+              value={t("circles.durationPerSession", {
+                minutes: formatDigits(circle.durationMinutes),
+              })}
             />
           </View>
         </DetailsCard>
 
-        {/* ٤) المعلم المشرف */}
         <DetailsCard
           icon={<Contact size={18} color={ICON_COLOR} />}
-          title="المعلم المشرف"
+          title={t("circles.supervisorTeacher")}
         >
           <View style={styles.teacherRow}>
             <View style={styles.teacherTexts}>
@@ -196,28 +196,26 @@ export default function CircleDetailsScreen() {
           </View>
         </DetailsCard>
 
-        {/* ٥) الشهادة */}
         <View style={styles.certificate}>
           <Text style={styles.certificateTitle}>
-            {CIRCLE_CERTIFICATE.title}
+            {t("circles.certificateTitle")}
           </Text>
           <Text style={styles.certificateText}>
-            {CIRCLE_CERTIFICATE.description}
+            {t("circles.certificateDescription")}
           </Text>
         </View>
       </ScrollView>
 
-      {/* الشريط السفلي الثابت */}
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 12 }]}>
         <AppButton
           title={
             status === "available"
-              ? "إرسال طلب الانضمام للحلقة"
+              ? t("circles.sendJoinRequest")
               : status === "rejected"
-                ? "إعادة إرسال طلب الانضمام"
+                ? t("circles.resendJoinRequest")
                 : status === "pending"
-                  ? "إلغاء طلب الانضمام"
-                  : "الدخول إلى الحلقة"
+                  ? t("circles.cancelJoinRequest")
+                  : t("circles.enterCircle")
           }
           variant={status === "pending" ? "secondary-white" : "primary"}
           onPress={handleAction}
@@ -231,7 +229,7 @@ export default function CircleDetailsScreen() {
           }
         />
 
-        <Text style={styles.bottomNote}>{NOTES[status]}</Text>
+        <Text style={styles.bottomNote}>{t(NOTE_KEYS[status])}</Text>
       </View>
     </SafeAreaView>
   );

@@ -164,4 +164,6 @@ export const styles = StyleSheet.create({
 
   emptyBox: { alignItems: "center", paddingVertical: 32, gap: 10 },
   emptyText: { fontFamily: THEME.typography.fontFamily.regular, fontSize: 14, color: THEME.colors.textSecondary, textAlign: "center", paddingVertical: 16 },
+  cardTitle: { fontFamily: THEME.typography.fontFamily.bold, fontSize: 15, color: THEME.colors.text, textAlign: "right" },
+  cardSub: { fontFamily: THEME.typography.fontFamily.regular, fontSize: 12, color: THEME.colors.textSecondary, textAlign: "right" },
 });

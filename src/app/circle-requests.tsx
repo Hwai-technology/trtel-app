@@ -6,6 +6,7 @@ import { router, type Href } from "expo-router";
 import { THEME } from "@/constants/theme";
 import { getCircle, type RequestStatus } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppChipTabs from "@/components/ui/AppChipTabs";
 import RequestStat from "@/components/circles/RequestStat";
@@ -16,12 +17,12 @@ type Filter = "all" | RequestStatus;
 
 export default function CircleRequestsScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const { requests } = useCircleRequests();
   const [filter, setFilter] = useState<Filter>("all");
 
   const go = (path: string) => router.push(path as Href);
 
-  // الأحدث أول
   const sorted = [...requests].sort((a, b) => b.requestedAt - a.requestedAt);
 
   const count = (status: RequestStatus) =>
@@ -32,7 +33,7 @@ export default function CircleRequestsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="طلباتي"
+        title={t("circles.myRequests")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -47,27 +48,24 @@ export default function CircleRequestsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
       >
-        {/* الإحصائيات */}
         <View style={styles.statsRow}>
-          <RequestStat label="الإجمالي" value={requests.length} color={THEME.colors.text} />
-          <RequestStat label="المراجعة" value={count("pending")} color={REQUEST_TONES.pending.color} />
-          <RequestStat label="مقبول" value={count("accepted")} color={REQUEST_TONES.accepted.color} />
-          <RequestStat label="مرفوض" value={count("rejected")} color={REQUEST_TONES.rejected.color} />
+          <RequestStat label={t("circles.statTotal")} value={requests.length} color={THEME.colors.text} />
+          <RequestStat label={t("circles.statReview")} value={count("pending")} color={REQUEST_TONES.pending.color} />
+          <RequestStat label={t("circles.statAccepted")} value={count("accepted")} color={REQUEST_TONES.accepted.color} />
+          <RequestStat label={t("circles.statRejected")} value={count("rejected")} color={REQUEST_TONES.rejected.color} />
         </View>
 
-        {/* الفلتر */}
         <AppChipTabs
           options={[
-            { label: "الكل", value: "all", count: requests.length },
-            { label: "قيد المراجعة", value: "pending", count: count("pending") },
-            { label: "مقبول", value: "accepted", count: count("accepted") },
-            { label: "مرفوض", value: "rejected", count: count("rejected") },
+            { label: t("common.all"), value: "all", count: requests.length },
+            { label: t("circles.requestPending"), value: "pending", count: count("pending") },
+            { label: t("circles.statAccepted"), value: "accepted", count: count("accepted") },
+            { label: t("circles.statRejected"), value: "rejected", count: count("rejected") },
           ]}
           value={filter}
           onChange={(value) => setFilter(value as Filter)}
         />
 
-        {/* الطلبات */}
         <View style={styles.list}>
           {visible.map((request) => {
             const circle = getCircle(request.circleId);
@@ -87,8 +85,8 @@ export default function CircleRequestsScreen() {
           {visible.length === 0 && (
             <Text style={styles.empty}>
               {requests.length === 0
-                ? "لم ترسل أي طلب انضمام بعد. تصفّح الحلقات وأرسل طلبك."
-                : "لا توجد طلبات ضمن هذا التصنيف."}
+                ? t("circles.emptyRequests")
+                : t("circles.emptyRequestsFilter")}
             </Text>
           )}
         </View>

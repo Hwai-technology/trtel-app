@@ -17,6 +17,7 @@ import { THEME } from "@/constants/theme";
 import { TASBEEH_PRESETS, type TasbeehOption } from "@/constants/tasbeeh";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { useCustomAzkar } from "@/context/CustomAzkarContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppBottomSheet from "@/components/ui/AppBottomSheet";
 import TasbeehPicker from "@/components/azkar/TasbeehPicker";
@@ -34,6 +35,7 @@ import { styles } from "./styles";
 export default function TasbeehScreen() {
   const insets = useSafeAreaInsets();
   const { width, contentContainer, clamp } = useResponsive();
+  const { t, formatDigits } = useTranslation();
   const outerSize = Math.round(clamp(width * 0.5, 164, 220));
   const innerSize = Math.round(outerSize * 0.75);
   const dialHeight = Math.round(outerSize + 36);
@@ -65,7 +67,7 @@ export default function TasbeehScreen() {
       id: `custom-${d.id}`,
       text: d.text,
       target: d.repeat,
-      group: "أذكاري الخاصة",
+      group: t("tasbeeh.customGroup"),
     })),
   ];
 
@@ -97,7 +99,7 @@ export default function TasbeehScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="المسبحة الإلكترونية"
+        title={t("tasbeeh.title")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -118,7 +120,7 @@ export default function TasbeehScreen() {
       >
         {/* الذكر المختار */}
         <View style={styles.card}>
-          <Text style={styles.chosenLabel}>الذِّكْرُ المُختار</Text>
+          <Text style={styles.chosenLabel}>{t("tasbeeh.chosenLabel")}</Text>
           <Text style={styles.chosenText} numberOfLines={3}>
             {selected.text}
           </Text>
@@ -166,8 +168,8 @@ export default function TasbeehScreen() {
                 )}
                 <Text style={styles.hintText}>
                   {completed
-                    ? "أتممت الذكر، تقبّل الله منك"
-                    : "اضغط في أي مكان هنا للتسبيح"}
+                    ? t("tasbeeh.completedHint")
+                    : t("tasbeeh.tapHint")}
                 </Text>
               </View>
             </View>
@@ -179,9 +181,11 @@ export default function TasbeehScreen() {
           <View style={styles.remainingRow}>
             <View style={styles.remainingTitle}>
               <Flag size={14} color={THEME.colors.primary} />
-              <Text style={styles.remainingLabel}>المتبقي</Text>
+              <Text style={styles.remainingLabel}>{t("tasbeeh.remaining")}</Text>
             </View>
-            <Text style={styles.remainingValue}>{`${remaining} مرة`}</Text>
+            <Text style={styles.remainingValue}>
+              {t("tasbeeh.remainingTimes", { count: formatDigits(remaining) })}
+            </Text>
           </View>
 
           {/* التعبئة بتبدأ من اليمين */}
@@ -194,13 +198,13 @@ export default function TasbeehScreen() {
         <View style={styles.buttonsRow}>
           <Pressable style={styles.button} onPress={handleReset}>
             <RotateCcw size={16} color={THEME.colors.textSecondary} />
-            <Text style={styles.buttonText}>إعادة التصفير</Text>
+            <Text style={styles.buttonText}>{t("tasbeeh.reset")}</Text>
           </Pressable>
 
           <Pressable style={styles.button} onPress={() => setPickerOpen(true)}>
             <List size={16} color={GOLD} />
             <Text style={[styles.buttonText, styles.buttonTextGreen]}>
-              اختيار ذكر آخر
+              {t("tasbeeh.pickAnother")}
             </Text>
           </Pressable>
         </View>

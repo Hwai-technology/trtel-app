@@ -1,47 +1,18 @@
-export type Dhikr = {
-  id: string;
-  title: string; // اسم قصير (يظهر بـ "موضع القراءة الحالي")
-  text: string;
-  repeat: number;
-  source: string;
-};
+import { translate } from "@/i18n";
+import type {
+  AzkarCategory,
+  Dhikr,
+  Dua,
+  DuaCollection,
+  Mood,
+} from "@/interfaces/azkar/azkar.interface";
+import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 
-export type AzkarCategory = {
-  id: string;
-  title: string;
-  subtitle: string;
-  group: "daily" | "worship";
-  estimatedMinutes?: number;
-  dhikrs: Dhikr[];
-};
+export type { AzkarCategory, Dhikr, Dua, DuaCollection, Mood };
 
-export type Dua = {
-  id: string;
-  subtitle?: string;
-  text: string;
-  source: string;
-  repeat?: number; // ← جديد: التكرار المأثور
-  context?: string;
-};
+const tAr = (key: TranslationKey) => translate("ar", key);
 
-export type DuaCollection = {
-  id: string;
-  title: string;
-  subtitle: string;
-  group: "featured" | "mood";
-  duas: Dua[];
-};
-
-export type Mood = {
-  id: string; // نفس id مجموعة الأدعية
-  title: string;
-  subtitle: string;
-};
-
-// ⚠️ بيانات تجريبية لتجربة التنقل والشكل فقط.
-// النصوص والمصادر الحقيقية لازم تيجي من مصدر موثوق ومراجَع.
-const SAMPLE_SOURCE = " تجريبي";
-
+// Sacred Arabic Dhikr & Dua script (never translated directly; UI labels use i18n keys)
 const HISBI =
   "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ";
 const TASBIH = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ";
@@ -61,212 +32,251 @@ const BARIK =
 
 const dhikr = (
   id: string,
-  title: string,
+  titleKey: TranslationKey,
   text: string,
   repeat: number,
 ): Dhikr => ({
   id,
-  title,
+  title: tAr(titleKey),
   text,
   repeat,
-  source: SAMPLE_SOURCE,
+  source: tAr("azkar.sampleSource"),
 });
 
 const dua = (
   id: string,
   text: string,
   options: {
-    subtitle?: string;
-    source?: string;
+    subtitleKey?: TranslationKey;
+    sourceKey?: TranslationKey;
     repeat?: number;
-    context?: string;
+    contextKey?: TranslationKey;
   } = {},
 ): Dua => ({
   id,
   text,
-  subtitle: options.subtitle,
-  source: options.source ?? SAMPLE_SOURCE,
+  subtitle: options.subtitleKey ? tAr(options.subtitleKey) : undefined,
+  source: tAr(options.sourceKey ?? "azkar.sampleSource"),
   repeat: options.repeat,
-  context: options.context,
+  context: options.contextKey ? tAr(options.contextKey) : undefined,
 });
 
 export const AZKAR_CATEGORIES: AzkarCategory[] = [
   {
     id: "morning",
-    title: "أذكار الصباح",
-    subtitle: "قراءة الورد اليومي المستمر",
+    title: tAr("azkar.categories.morningTitle"),
+    titleKey: "azkar.categories.morningTitle",
+    subtitle: tAr("azkar.categories.morningSubtitle"),
+    subtitleKey: "azkar.categories.morningSubtitle",
     group: "daily",
     estimatedMinutes: 5,
     dhikrs: [
-      dhikr("morning-1", "حسبي الله", HISBI, 7),
-      dhikr("morning-2", "التسبيح", TASBIH, 100),
-      dhikr("morning-3", "الحفظ من الضرر", BISMILLAH, 3),
+      dhikr("morning-1", "azkar.dhikrTitles.hisbi", HISBI, 7),
+      dhikr("morning-2", "azkar.dhikrTitles.tasbih", TASBIH, 100),
+      dhikr("morning-3", "azkar.dhikrTitles.protection", BISMILLAH, 3),
     ],
   },
   {
     id: "evening",
-    title: "أذكار المساء",
-    subtitle: "قراءة الورد اليومي المستمر",
+    title: tAr("azkar.categories.eveningTitle"),
+    titleKey: "azkar.categories.eveningTitle",
+    subtitle: tAr("azkar.categories.eveningSubtitle"),
+    subtitleKey: "azkar.categories.eveningSubtitle",
     group: "daily",
-    dhikrs: [dhikr("evening-1", "الحفظ من الضرر", BISMILLAH, 3)],
+    dhikrs: [dhikr("evening-1", "azkar.dhikrTitles.protection", BISMILLAH, 3)],
   },
   {
     id: "sleep",
-    title: "النوم واليقظة",
-    subtitle: "أذكار النوم والاستيقاظ",
+    title: tAr("azkar.categories.sleepTitle"),
+    titleKey: "azkar.categories.sleepTitle",
+    subtitle: tAr("azkar.categories.sleepSubtitle"),
+    subtitleKey: "azkar.categories.sleepSubtitle",
     group: "daily",
     dhikrs: [],
   },
-
   {
     id: "mosque",
-    title: "المسجد",
-    subtitle: "دخول وخروج",
+    title: tAr("azkar.categories.mosqueTitle"),
+    titleKey: "azkar.categories.mosqueTitle",
+    subtitle: tAr("azkar.categories.mosqueSubtitle"),
+    subtitleKey: "azkar.categories.mosqueSubtitle",
     group: "worship",
     dhikrs: [],
   },
   {
     id: "fasting",
-    title: "الصيام والإفطار",
-    subtitle: "عند الفطر والسحور",
+    title: tAr("azkar.categories.fastingTitle"),
+    titleKey: "azkar.categories.fastingTitle",
+    subtitle: tAr("azkar.categories.fastingSubtitle"),
+    subtitleKey: "azkar.categories.fastingSubtitle",
     group: "worship",
     dhikrs: [],
   },
   {
     id: "after-prayer",
-    title: "بعد الصلاة",
-    subtitle: "التسبيح والتهليل",
+    title: tAr("azkar.categories.afterPrayerTitle"),
+    titleKey: "azkar.categories.afterPrayerTitle",
+    subtitle: tAr("azkar.categories.afterPrayerSubtitle"),
+    subtitleKey: "azkar.categories.afterPrayerSubtitle",
     group: "worship",
     dhikrs: [],
   },
   {
     id: "wudu",
-    title: "الوضوء والطهارة",
-    subtitle: "قبل وبعد الوضوء",
+    title: tAr("azkar.categories.wuduTitle"),
+    titleKey: "azkar.categories.wuduTitle",
+    subtitle: tAr("azkar.categories.wuduSubtitle"),
+    subtitleKey: "azkar.categories.wuduSubtitle",
     group: "worship",
     dhikrs: [],
   },
 ];
 
 export const DUA_COLLECTIONS: DuaCollection[] = [
-  // المميّزة (قسم "الأدعية المأثورة والجامعة")
   {
     id: "quran",
-    title: "أدعية القرآن الكريم",
-    subtitle: "دعوات القرآن الخالدة",
+    title: tAr("azkar.collections.quranTitle"),
+    titleKey: "azkar.collections.quranTitle",
+    subtitle: tAr("azkar.collections.quranSubtitle"),
+    subtitleKey: "azkar.collections.quranSubtitle",
     group: "featured",
     duas: [
       dua("quran-1", DUNYA, {
-        subtitle: "جمع خيري الدنيا والآخرة",
-        source: "سورة البقرة: ٢٠١",
+        subtitleKey: "azkar.duaMeta.dunyaSubtitle",
+        sourceKey: "azkar.duaMeta.dunyaSource",
       }),
       dua("quran-2", YUNUS, {
-        subtitle: "دعاء الكرب",
-        source: "سورة الأنبياء: ٨٧",
+        subtitleKey: "azkar.duaMeta.yunusSubtitle",
+        sourceKey: "azkar.duaMeta.yunusSource",
       }),
     ],
   },
   {
     id: "sunnah",
-    title: "أدعية السنة النبوية الشريفة",
-    subtitle: "من جوامع الكلم النبوي",
+    title: tAr("azkar.collections.sunnahTitle"),
+    titleKey: "azkar.collections.sunnahTitle",
+    subtitle: tAr("azkar.collections.sunnahSubtitle"),
+    subtitleKey: "azkar.collections.sunnahSubtitle",
     group: "featured",
     duas: [
       dua("sunnah-1", MUQALLIB, {
-        subtitle: "الثبات على الدين",
-        source: "رواه الترمذي وأحمد",
+        subtitleKey: "azkar.duaMeta.muqallibSubtitle",
+        sourceKey: "azkar.duaMeta.muqallibSource",
       }),
     ],
   },
   {
     id: "relief",
-    title: "أدعية تفريج الكرب والهم",
-    subtitle: "لكل ضيق مخرج",
+    title: tAr("azkar.collections.reliefTitle"),
+    titleKey: "azkar.collections.reliefTitle",
+    subtitle: tAr("azkar.collections.reliefSubtitle"),
+    subtitleKey: "azkar.collections.reliefSubtitle",
     group: "featured",
     duas: [
       dua("relief-1", YUNUS, {
-        subtitle: "دعاء الكرب",
-        source: "دعوة ذي النون عليه السلام",
+        subtitleKey: "azkar.duaMeta.yunusSubtitle",
+        sourceKey: "azkar.duaMeta.yunusReliefSource",
       }),
     ],
   },
   {
     id: "rizq",
-    title: "أدعية الرزق والبركة",
-    subtitle: "سعة الرزق وبركته",
+    title: tAr("azkar.collections.rizqTitle"),
+    titleKey: "azkar.collections.rizqTitle",
+    subtitle: tAr("azkar.collections.rizqSubtitle"),
+    subtitleKey: "azkar.collections.rizqSubtitle",
     group: "featured",
     duas: [
       dua("rizq-1", KAFINI, {
-        subtitle: "الاستغناء بالحلال عن الحرام",
-        source: "جامع الترمذي",
-        repeat: 3, // تجريبي
-        context: "سطر توضيحي تجريبي",
+        subtitleKey: "azkar.duaMeta.kafiniSubtitle",
+        sourceKey: "azkar.duaMeta.kafiniSource",
+        repeat: 3,
+        contextKey: "azkar.sampleContext",
       }),
-      dua("rizq-2", ILM, { subtitle: "سؤال العلم والرزق والعمل" }),
-      dua("rizq-3", BARIK, { subtitle: "البركة فيما رزق الله" }),
+      dua("rizq-2", ILM, { subtitleKey: "azkar.duaMeta.ilmSubtitle" }),
+      dua("rizq-3", BARIK, { subtitleKey: "azkar.duaMeta.barikSubtitle" }),
       dua("rizq-4", DUNYA, {
-        subtitle: "جمع خيري الدنيا والآخرة",
-        source: "سورة البقرة: ٢٠١",
+        subtitleKey: "azkar.duaMeta.dunyaSubtitle",
+        sourceKey: "azkar.duaMeta.dunyaSource",
       }),
     ],
   },
-
-  // مجموعات المشاعر ("بماذا تشعر اليوم؟")
   {
     id: "tranquility",
-    title: "الطمأنينة والسكينة",
-    subtitle: "دعاء الشكر ودوام الثبات",
+    title: tAr("azkar.collections.tranquilityTitle"),
+    titleKey: "azkar.collections.tranquilityTitle",
+    subtitle: tAr("azkar.collections.tranquilitySubtitle"),
+    subtitleKey: "azkar.collections.tranquilitySubtitle",
     group: "mood",
     duas: [dua("tranquility-1", DUNYA)],
   },
   {
     id: "grief",
-    title: "الحزن وضيق الصدر",
-    subtitle: "تفريج الكرب وانشراح الفؤاد",
+    title: tAr("azkar.collections.griefTitle"),
+    titleKey: "azkar.collections.griefTitle",
+    subtitle: tAr("azkar.collections.griefSubtitle"),
+    subtitleKey: "azkar.collections.griefSubtitle",
     group: "mood",
     duas: [dua("grief-1", YUNUS)],
   },
   {
     id: "anxiety",
-    title: "القلق والشتات",
-    subtitle: "راحة البال واليقين الصادق",
+    title: tAr("azkar.collections.anxietyTitle"),
+    titleKey: "azkar.collections.anxietyTitle",
+    subtitle: tAr("azkar.collections.anxietySubtitle"),
+    subtitleKey: "azkar.collections.anxietySubtitle",
     group: "mood",
     duas: [dua("anxiety-1", MUQALLIB)],
   },
   {
     id: "fear",
-    title: "الخوف والتردد",
-    subtitle: "الحفظ، القوة، وعقد العزم",
+    title: tAr("azkar.collections.fearTitle"),
+    titleKey: "azkar.collections.fearTitle",
+    subtitle: tAr("azkar.collections.fearSubtitle"),
+    subtitleKey: "azkar.collections.fearSubtitle",
     group: "mood",
     duas: [dua("fear-1", HISBI)],
   },
   {
     id: "gratitude",
-    title: "الشكر والفرج المستبشر",
-    subtitle: "أدعية الحمد والمزيد من فضل الله وعطاياه",
+    title: tAr("azkar.collections.gratitudeTitle"),
+    titleKey: "azkar.collections.gratitudeTitle",
+    subtitle: tAr("azkar.collections.gratitudeSubtitle"),
+    subtitleKey: "azkar.collections.gratitudeSubtitle",
     group: "mood",
     duas: [dua("gratitude-1", KAFINI)],
   },
 ];
 
-// ترتيبهم: الأول عاليمين
 export const MOODS: Mood[] = [
   {
     id: "tranquility",
-    title: "الطمأنينة والسكينة",
-    subtitle: "دعاء الشكر ودوام الثبات",
+    title: tAr("azkar.collections.tranquilityTitle"),
+    titleKey: "azkar.collections.tranquilityTitle",
+    subtitle: tAr("azkar.collections.tranquilitySubtitle"),
+    subtitleKey: "azkar.collections.tranquilitySubtitle",
   },
   {
     id: "grief",
-    title: "الحزن وضيق الصدر",
-    subtitle: "تفريج الكرب وانشراح الفؤاد",
+    title: tAr("azkar.collections.griefTitle"),
+    titleKey: "azkar.collections.griefTitle",
+    subtitle: tAr("azkar.collections.griefSubtitle"),
+    subtitleKey: "azkar.collections.griefSubtitle",
   },
   {
     id: "anxiety",
-    title: "القلق والشتات",
-    subtitle: "راحة البال واليقين الصادق",
+    title: tAr("azkar.collections.anxietyTitle"),
+    titleKey: "azkar.collections.anxietyTitle",
+    subtitle: tAr("azkar.collections.anxietySubtitle"),
+    subtitleKey: "azkar.collections.anxietySubtitle",
   },
-  { id: "fear", title: "الخوف والتردد", subtitle: "الحفظ، القوة، وعقد العزم" },
+  {
+    id: "fear",
+    title: tAr("azkar.collections.fearTitle"),
+    titleKey: "azkar.collections.fearTitle",
+    subtitle: tAr("azkar.collections.fearSubtitle"),
+    subtitleKey: "azkar.collections.fearSubtitle",
+  },
 ];
 
 export const getCategory = (id?: string) =>
@@ -277,8 +287,9 @@ export const getCollection = (id?: string) =>
 
 export const getDua = (id?: string) =>
   DUA_COLLECTIONS.flatMap((c) => c.duas).find((d) => d.id === id);
-// بتجيب المجموعة اللي فيها هالدعاء
+
 export const getCollectionOfDua = (duaId?: string) =>
   DUA_COLLECTIONS.find((c) => c.duas.some((d) => d.id === duaId));
+
 export const CUSTOM_AZKAR_QUOTE =
   "«فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ»";

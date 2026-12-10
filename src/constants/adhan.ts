@@ -1,68 +1,121 @@
-export type PrayerId = "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
+import { translate } from "@/i18n";
+import type {
+  CalculationMethodOption,
+  MuezzinOption,
+  NotifiablePrayerId,
+  PrayerId,
+  PrayerMeta,
+} from "@/interfaces/prayer/adhan.interface";
+import type { SavedLocation } from "@/interfaces/prayer/prayer-times.interface";
+import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 
-export type NotifiablePrayerId = Exclude<PrayerId, "Sunrise">;
-
-export type PrayerMeta = {
-  id: PrayerId;
-  arabicName: string;
-  notifiable: boolean;
+export type {
+  CalculationMethodOption,
+  MuezzinOption,
+  NotifiablePrayerId,
+  PrayerId,
+  PrayerMeta,
 };
+
+const tAr = (key: TranslationKey) => translate("ar", key);
 
 export const PRAYERS_ORDER: PrayerMeta[] = [
-  { id: "Fajr", arabicName: "الفجر", notifiable: true },
-  { id: "Sunrise", arabicName: "الشروق", notifiable: false },
-  { id: "Dhuhr", arabicName: "الظهر", notifiable: true },
-  { id: "Asr", arabicName: "العصر", notifiable: true },
-  { id: "Maghrib", arabicName: "المغرب", notifiable: true },
-  { id: "Isha", arabicName: "العشاء", notifiable: true },
+  { id: "Fajr", arabicName: tAr("prayer.fajr"), labelKey: "prayer.fajr", notifiable: true },
+  { id: "Sunrise", arabicName: tAr("prayer.sunrise"), labelKey: "prayer.sunrise", notifiable: false },
+  { id: "Dhuhr", arabicName: tAr("prayer.dhuhr"), labelKey: "prayer.dhuhr", notifiable: true },
+  { id: "Asr", arabicName: tAr("prayer.asr"), labelKey: "prayer.asr", notifiable: true },
+  { id: "Maghrib", arabicName: tAr("prayer.maghrib"), labelKey: "prayer.maghrib", notifiable: true },
+  { id: "Isha", arabicName: tAr("prayer.isha"), labelKey: "prayer.isha", notifiable: true },
 ];
-
-export type MuezzinOption = {
-  id: string;
-  name: string;
-  subtitle: string;
-  audioUrl: string;
-};
 
 export const MUEZZINS: MuezzinOption[] = [
   {
     id: "makkah",
-    name: "أذان المسجد الحرام",
-    subtitle: "مكة المكرمة",
+    name: tAr("prayer.muezzinMakkahName"),
+    nameKey: "prayer.muezzinMakkahName",
+    subtitle: tAr("prayer.muezzinMakkahSubtitle"),
+    subtitleKey: "prayer.muezzinMakkahSubtitle",
     audioUrl: "https://www.islamcan.com/audio/adhan/azan1.mp3",
   },
   {
     id: "madinah",
-    name: "أذان المسجد النبوي",
-    subtitle: "المدينة المنورة",
+    name: tAr("prayer.muezzinMadinahName"),
+    nameKey: "prayer.muezzinMadinahName",
+    subtitle: tAr("prayer.muezzinMadinahSubtitle"),
+    subtitleKey: "prayer.muezzinMadinahSubtitle",
     audioUrl: "https://www.islamcan.com/audio/adhan/azan2.mp3",
   },
   {
+    id: "aqsa",
+    name: tAr("prayer.muezzinAqsaName"),
+    nameKey: "prayer.muezzinAqsaName",
+    subtitle: tAr("prayer.muezzinAqsaSubtitle"),
+    subtitleKey: "prayer.muezzinAqsaSubtitle",
+    audioUrl: "https://www.islamcan.com/audio/adhan/azan3.mp3",
+  },
+  {
     id: "afasy",
-    name: "الشيخ مشاري العفاسي",
-    subtitle: "أذان بصوت عذب",
+    name: tAr("prayer.muezzinAfasyName"),
+    nameKey: "prayer.muezzinAfasyName",
+    subtitle: tAr("prayer.muezzinAfasySubtitle"),
+    subtitleKey: "prayer.muezzinAfasySubtitle",
     audioUrl: "https://www.islamcan.com/audio/adhan/azan15.mp3",
+  },
+  {
+    id: "abdulbasit",
+    name: tAr("prayer.muezzinAbdulBasitName"),
+    nameKey: "prayer.muezzinAbdulBasitName",
+    subtitle: tAr("prayer.muezzinAbdulBasitSubtitle"),
+    subtitleKey: "prayer.muezzinAbdulBasitSubtitle",
+    audioUrl: "https://www.islamcan.com/audio/adhan/azan6.mp3",
+  },
+  {
+    id: "qatami",
+    name: tAr("prayer.muezzinQatamiName"),
+    nameKey: "prayer.muezzinQatamiName",
+    subtitle: tAr("prayer.muezzinQatamiSubtitle"),
+    subtitleKey: "prayer.muezzinQatamiSubtitle",
+    audioUrl: "https://www.islamcan.com/audio/adhan/azan18.mp3",
+  },
+  {
+    id: "egypt",
+    name: tAr("prayer.muezzinEgyptName"),
+    nameKey: "prayer.muezzinEgyptName",
+    subtitle: tAr("prayer.muezzinEgyptSubtitle"),
+    subtitleKey: "prayer.muezzinEgyptSubtitle",
+    audioUrl: "https://www.islamcan.com/audio/adhan/azan4.mp3",
+  },
+  {
+    id: "fajr",
+    name: tAr("prayer.muezzinFajrName"),
+    nameKey: "prayer.muezzinFajrName",
+    subtitle: tAr("prayer.muezzinFajrSubtitle"),
+    subtitleKey: "prayer.muezzinFajrSubtitle",
+    audioUrl: "https://www.islamcan.com/audio/adhan/azan19.mp3",
   },
 ];
 
-export type CalculationMethodOption = {
-  label: string;
-  value: string;
-};
-
 export const CALCULATION_METHODS: CalculationMethodOption[] = [
-  { label: "أم القرى (مكة المكرمة)", value: "4" },
-  { label: "رابطة العالم الإسلامي", value: "3" },
-  { label: "الهيئة المصرية العامة للمساحة", value: "5" },
-  { label: "رئاسة الشؤون الدينية التركية (ديانت)", value: "13" },
-  { label: "الجمعية الإسلامية لأمريكا الشمالية (ISNA)", value: "2" },
-  { label: "جامعة العلوم الإسلامية بكراتشي", value: "1" },
+  { label: tAr("prayer.methodUmmAlQura"), labelKey: "prayer.methodUmmAlQura", value: "4" },
+  { label: tAr("prayer.methodMWL"), labelKey: "prayer.methodMWL", value: "3" },
+  { label: tAr("prayer.methodEgyptian"), labelKey: "prayer.methodEgyptian", value: "5" },
+  { label: tAr("prayer.methodDiyanet"), labelKey: "prayer.methodDiyanet", value: "13" },
+  { label: tAr("prayer.methodISNA"), labelKey: "prayer.methodISNA", value: "2" },
+  { label: tAr("prayer.methodKarachi"), labelKey: "prayer.methodKarachi", value: "1" },
 ];
 
-export const DEFAULT_LOCATION = {
+export const DEFAULT_LOCATION_KEYS: {
+  cityKey: TranslationKey;
+  countryKey: TranslationKey;
+} = {
+  cityKey: "prayer.defaultCity",
+  countryKey: "prayer.defaultCountry",
+};
+
+export const DEFAULT_LOCATION: SavedLocation = {
   latitude: 21.4225,
   longitude: 39.8262,
-  city: "مكة المكرمة",
-  country: "المملكة العربية السعودية",
+  city: tAr("prayer.defaultCity"),
+  country: tAr("prayer.defaultCountry"),
   isFallback: true,
 };

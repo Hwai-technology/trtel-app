@@ -3,8 +3,9 @@ import { useLocalSearchParams } from "expo-router";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import RouteStub from "@/components/azkar/RouteStub";
-import { getCategory } from "@/constants/azkar";
+import { useAdhkarData } from "@/hooks/useAdhkarData";
 import { useAzkarProgress } from "@/context/AzkarProgressContext";
+import { useTranslation } from "@/context/SettingsContext";
 import { THEME } from "@/constants/theme";
 
 function getTodayKey() {
@@ -22,8 +23,10 @@ export default function SessionScreen() {
     id: string;
     start?: string;
   }>();
+  const { t, formatDigits } = useTranslation();
+  const { getCategoryById, loading: loadingAdhkar } = useAdhkarData();
 
-  const category = getCategory(id);
+  const category = getCategoryById(id);
 
   const { sessions, isLoaded, startSession, incrementRepeat } =
     useAzkarProgress();
@@ -64,16 +67,22 @@ export default function SessionScreen() {
     }
   }, [isLoaded, category, session, startIndex, completedToday, startSession]);
 
-  if (!category) {
-    return <RouteStub title="القسم غير موجود" />;
+  if (!category && loadingAdhkar) {
+    return <RouteStub title={t("common.loading")} info={t("azkar.loadingAzkar")} />;
   }
+
+  if (!category) {
+    return <RouteStub title={t("azkar.categoryNotFound")} />;
+  }
+
+  const categoryTitle = category.titleKey ? t(category.titleKey) : category.title;
 
   if (category.dhikrs.length === 0) {
     return (
       <RouteStub
-        title={category.title}
-        subtitle="جلسة القراءة"
-        info="لا توجد أذكار مضافة لهذا القسم حالياً."
+        title={categoryTitle}
+        subtitle={t("azkar.sessionSubtitle")}
+        info={t("azkar.emptyCategory")}
       />
     );
   }
@@ -81,9 +90,9 @@ export default function SessionScreen() {
   if (!isLoaded || !session) {
     return (
       <RouteStub
-        title={category.title}
-        subtitle="جلسة القراءة"
-        info="جاري استعادة موضع القراءة..."
+        title={categoryTitle}
+        subtitle={t("azkar.sessionSubtitle")}
+        info={t("azkar.restoringPosition")}
       />
     );
   }
@@ -96,16 +105,19 @@ export default function SessionScreen() {
 
   return (
     <RouteStub
-      title={category.title}
-      subtitle="جلسة القراءة"
+      title={categoryTitle}
+      subtitle={t("azkar.sessionSubtitle")}
       info={
         isCompleted
-          ? "أتممت هذا الورد اليوم، تقبّل الله منك."
-          : `الذكر ${session.currentDhikrIndex + 1} من ${category.dhikrs.length}`
+          ? t("azkar.sessionDoneToday")
+          : t("azkar.dhikrProgressOf", {
+              current: formatDigits(session.currentDhikrIndex + 1),
+              total: formatDigits(category.dhikrs.length),
+            })
       }
       links={[
         {
-          label: "العودة إلى القسم",
+          label: t("azkar.backToCategory"),
           href: `/azkar/category/${category.id}`,
           mode: "dismissTo",
         },
@@ -114,19 +126,23 @@ export default function SessionScreen() {
       {!isCompleted && currentDhikr ? (
         <View style={styles.card}>
           <Text style={styles.position}>
-            الذكر {session.currentDhikrIndex + 1}
+            {t("azkar.dhikrNumber", {
+              num: formatDigits(session.currentDhikrIndex + 1),
+            })}
           </Text>
 
           <Text style={styles.dhikrText}>{currentDhikr.text}</Text>
 
-          <Text style={styles.source}>{currentDhikr.source}</Text>
+          <Text style={styles.source}>
+            {currentDhikr.sourceKey ? t(currentDhikr.sourceKey) : currentDhikr.source}
+          </Text>
 
           <View style={styles.counterContainer}>
             <Text style={styles.counter}>
-              {session.currentRepeatCount} / {requiredRepeats}
+              {formatDigits(session.currentRepeatCount)} / {formatDigits(requiredRepeats)}
             </Text>
 
-            <Text style={styles.counterLabel}>عدد التكرارات</Text>
+            <Text style={styles.counterLabel}>{t("azkar.repeatCountLabel")}</Text>
           </View>
 
           <Pressable
@@ -138,19 +154,19 @@ export default function SessionScreen() {
           >
             <Text style={styles.countButtonText}>
               {session.currentRepeatCount + 1 >= requiredRepeats
-                ? "إكمال الذكر"
-                : "تسبيح"}
+                ? t("azkar.completeDhikr")
+                : t("azkar.tasbeehBtn")}
             </Text>
           </Pressable>
         </View>
       ) : (
         <View style={styles.completedCard}>
           <Text style={styles.completedTitle}>
-            أتممت {category.title} اليوم
+            {t("azkar.completedCategoryToday", { title: categoryTitle })}
           </Text>
 
           <Text style={styles.completedDescription}>
-            تقبّل الله منك، وجعل ذكرك طمأنينة لقلبك.
+            {t("azkar.completedBlessing")}
           </Text>
 
           <Pressable
@@ -160,7 +176,7 @@ export default function SessionScreen() {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.countButtonText}>إعادة القراءة</Text>
+            <Text style={styles.countButtonText}>{t("azkar.actionReread")}</Text>
           </Pressable>
         </View>
       )}

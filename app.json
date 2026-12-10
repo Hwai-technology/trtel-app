@@ -8,13 +8,21 @@
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "primaryColor": "#047464",
+    "backgroundColor": "#047464",
+    "splash": {
+      "image": "./assets/images/splash-icon-dark.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#047464"
+    },
     "ios": {
       "supportsTablet": true,
       "icon": "./assets/images/icon.png",
+      "backgroundColor": "#047464",
       "bundleIdentifier": "com.hwaitechnology.tarteel"
     },
     "android": {
       "package": "com.hwaitechnology.tarteel",
+      "backgroundColor": "#047464",
       "adaptiveIcon": {
         "backgroundColor": "#F7F6EF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

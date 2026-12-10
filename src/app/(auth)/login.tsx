@@ -1,66 +1,64 @@
-// app/login.tsx
 import { useState } from "react";
-import type { ReactNode } from "react";
 import {
   View,
   Text,
   Image,
   StyleSheet,
-  Linking,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Mail, Sparkles, ArrowLeft } from "lucide-react-native";
-import AppInput from "@/components/ui/AppInput";
-import AppDropdown from "@/components/ui/AppDropdown";
-import { THEME } from "@/constants/theme";
-import AppButton from "@/components/ui/AppButton";
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Globe,
+  Lock,
+  Mail,
+} from "lucide-react-native";
 import { router, type Href } from "expo-router";
+
+import AppButton from "@/components/ui/AppButton";
+import AppInput from "@/components/ui/AppInput";
+import { THEME } from "@/constants/theme";
+import { useAuth } from "@/context/AuthContext";
+import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
-
-const USAGE_OPTIONS = [
-  { label: "مستخدم يومي", value: "daily_user" },
-  { label: "مالك حلقة", value: "circle_owner" },
-];
-
-// عنوان الحقل + النجمة + النص الصغير
-type FieldProps = {
-  label: string;
-  required?: boolean;
-  helperText?: string;
-  children: ReactNode;
-};
-
-function Field({ label, required, helperText, children }: FieldProps) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.label}>
-        {label}
-        {required && <Text style={styles.required}> *</Text>}
-      </Text>
-
-      {children}
-
-      {helperText && <Text style={styles.helper}>{helperText}</Text>}
-    </View>
-  );
-}
+import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
+import { validateLoginForm } from "@/utils/validation";
 
 export default function LoginScreen() {
-  const [identifier, setIdentifier] = useState("");
-  const [usage, setUsage] = useState("");
-  const { authContainer, isShortScreen } = useResponsive();
+  const { t, locale, setLocale, textAlign, writingDirection } = useTranslation();
+  const { login, authLoading, authErrorKey, clearAuthError } = useAuth();
+  const { authContainer } = useResponsive();
 
-  const canSubmit = identifier.trim().length > 0 && usage !== "";
-
- const handleSendCode = () => {
-  // TODO: استدعاء الـ API لإرسال الرمز
-  router.push(
-    `/otp?identifier=${encodeURIComponent(identifier.trim())}` as Href,
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [localErrorKey, setLocalErrorKey] = useState<TranslationKey | null>(
+    null,
   );
-};
+
+  const canSubmit =
+    email.trim().length > 0 && password.length > 0 && !authLoading;
+
+  const handleLogin = async () => {
+    const errKey = validateLoginForm(email, password);
+    if (errKey) {
+      setLocalErrorKey(errKey);
+      return;
+    }
+    setLocalErrorKey(null);
+    const ok = await login({ email: email.trim(), password });
+    if (ok) {
+      router.replace("/" as Href);
+    }
+  };
+
+  const activeErrorKey = localErrorKey ?? authErrorKey;
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
@@ -72,84 +70,115 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* الشعار + الجملة */}
-          <View
-            style={[
-              styles.header,
-              isShortScreen && { marginTop: 32, marginBottom: 32 },
-            ]}
-          >
-            <Image
-              source={require("../../assets/images/trtel_logo (1).png")}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-            <Text style={styles.subtitle}>
-              سجّل دخولك وتابع رحلتك مع القرآن الكريم
-            </Text>
-          </View>
-
-          {/* الحقول */}
-          <View style={styles.form}>
-            <Field
-              label="البريد الإلكتروني أو رقم الهاتف"
-              required
-              helperText="سنرسل رمز التحقق إلى وسيلة التواصل التي تدخلها."
+          {/* Top language toggle */}
+          <View style={styles.topBar}>
+            <Pressable
+              style={styles.langPill}
+              onPress={() => setLocale(locale === "ar" ? "en" : "ar")}
             >
+              <Globe size={14} color={THEME.colors.primary} />
+              <Text style={styles.langText}>
+                {locale === "ar" ? "English" : "العربية"}
+              </Text>
+            </Pressable>
+          </View>
+
+          {/* Brand Emblem + Title */}
+          <View style={styles.brandBlock}>
+            <View style={styles.logoCard}>
+              <Image
+                source={require("../../assets/images/trtel_logo (1).png")}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </View>
+            <Text style={styles.title}>{t("auth.loginTitle")}</Text>
+            <Text style={styles.subtitle}>{t("auth.loginSubtitle")}</Text>
+          </View>
+
+          {/* Main Elevated Form Card */}
+          <View style={styles.formCard}>
+            {activeErrorKey ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{t(activeErrorKey)}</Text>
+              </View>
+            ) : null}
+
+            <View style={styles.field}>
+              <Text style={[styles.label, { textAlign, writingDirection }]}>
+                {t("auth.emailLabel")}
+              </Text>
               <AppInput
-                value={identifier}
-                onChangeText={setIdentifier}
-                placeholder="ادخل بريدك أو رقم هاتفك"
+                value={email}
+                onChangeText={(v) => {
+                  clearAuthError();
+                  setLocalErrorKey(null);
+                  setEmail(v);
+                }}
+                placeholder={t("auth.emailPlaceholder")}
                 keyboardType="email-address"
-                icon={<Mail size={20} color={THEME.colors.textSecondary} />}
+                icon={<Mail size={18} color={THEME.colors.primary} />}
               />
-            </Field>
+            </View>
 
-            <Field label="كيف تريد استخدام ترتيل؟" required>
-              <AppDropdown
-                value={usage}
-                options={USAGE_OPTIONS}
-                placeholder="اختر طريقة استخدامك لترتيل"
-                onSelect={setUsage}
-                icon={<Sparkles size={20} color={THEME.colors.textSecondary} />}
+            <View style={styles.field}>
+              <Text style={[styles.label, { textAlign, writingDirection }]}>
+                {t("auth.passwordLabel")}
+              </Text>
+              <AppInput
+                value={password}
+                onChangeText={(v) => {
+                  clearAuthError();
+                  setLocalErrorKey(null);
+                  setPassword(v);
+                }}
+                placeholder={t("auth.passwordPlaceholder")}
+                secureTextEntry={!showPassword}
+                icon={<Lock size={18} color={THEME.colors.primary} />}
+                rightIcon={
+                  <Pressable
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    hitSlop={8}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} color={THEME.colors.textSecondary} />
+                    ) : (
+                      <Eye size={18} color={THEME.colors.textSecondary} />
+                    )}
+                  </Pressable>
+                }
               />
-            </Field>
+            </View>
+
+            <View style={styles.submitWrap}>
+              <AppButton
+                title={t("auth.loginButton")}
+                onPress={() => void handleLogin()}
+                disabled={!canSubmit}
+                loading={authLoading}
+                icon={<ArrowLeft size={18} color="#FFFFFF" />}
+              />
+            </View>
           </View>
 
-          <View style={styles.spacer} />
+          {/* Switch to Register */}
+          <Pressable
+            style={styles.switchCard}
+            onPress={() => {
+              clearAuthError();
+              setLocalErrorKey(null);
+              router.push("/register" as Href);
+            }}
+          >
+            <Text style={styles.switchLink}>{t("auth.noAccount")}</Text>
+          </Pressable>
 
-          {/* الزر + الشروط */}
-          <View style={styles.footer}>
-            <AppButton
-              title="إرسال رمز التحقق"
-              onPress={handleSendCode}
-              disabled={!canSubmit}
-              icon={
-                <ArrowLeft
-                  size={18}
-                  color={canSubmit ? "#FFFFFF" : "#b3bdbb"}
-                />
-              }
-            />
-
-            <Text style={styles.terms}>
-              بالمتابعة، أنت توافق على{" "}
-              <Text
-                style={styles.link}
-                onPress={() => Linking.openURL("https://example.com/terms")}
-              >
-                شروط الاستخدام
-              </Text>
-              {" و "}
-              <Text
-                style={styles.link}
-                onPress={() => Linking.openURL("https://example.com/privacy")}
-              >
-                سياسة الخصوصية
-              </Text>
-              .
-            </Text>
-          </View>
+          <Pressable
+            style={styles.aboutBtn}
+            onPress={() => router.push("/about" as Href)}
+          >
+            <Text style={styles.aboutLink}>{t("about.menuTitle")}</Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -167,65 +196,134 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingTop: 12,
+    paddingBottom: 32,
+    justifyContent: "center",
+    gap: 20,
   },
-
-  header: {
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "flex-start",
+  },
+  langPill: {
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 64,
-    marginBottom: 48,
-    gap: 16,
+    gap: 6,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: THEME.colors.stroke,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: THEME.radius.full,
+    ...THEME.shadows.small,
+  },
+  langText: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 12,
+    lineHeight: 18,
+    color: THEME.colors.primary,
+  },
+  brandBlock: {
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 8,
+  },
+  logoCard: {
+    width: 184,
+    height: 88,
+    borderRadius: 24,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#CDE3DA",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    ...THEME.shadows.medium,
   },
   logo: {
-    width: 80,
-    height: 56,
+    width: "100%",
+    height: "100%",
   },
-  subtitle: {
-    fontFamily: THEME.typography.fontFamily.regular,
-    fontSize: 14,
-    color: THEME.colors.textSecondary,
+  title: {
+    width: "100%",
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 24,
+    lineHeight: 36,
+    color: THEME.colors.text,
     textAlign: "center",
   },
-
-  form: {
-    gap: 24,
+  subtitle: {
+    width: "100%",
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 13.5,
+    lineHeight: 22,
+    color: "#4A5D57",
+    textAlign: "center",
+  },
+  formCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#E8E4D8",
+    padding: 20,
+    gap: 16,
+    ...THEME.shadows.medium,
+  },
+  errorBox: {
+    backgroundColor: THEME.colors.errorBackground,
+    borderWidth: 1,
+    borderColor: THEME.colors.errorBorder,
+    borderRadius: THEME.radius.sm,
+    padding: 12,
+  },
+  errorText: {
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: THEME.colors.errorText,
+    textAlign: "right",
   },
   field: {
     gap: 8,
   },
   label: {
-    fontFamily: THEME.typography.fontFamily.medium,
-    fontSize: 14,
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 13.5,
+    lineHeight: 22,
     color: THEME.colors.text,
     textAlign: "right",
   },
-  required: {
-    color: "#E53935",
+  submitWrap: {
+    marginTop: 6,
   },
-  helper: {
-    fontFamily: THEME.typography.fontFamily.regular,
-    fontSize: 11,
-    color: THEME.colors.textSecondary,
-    textAlign: "right",
-  },
-
-  spacer: {
-    flex: 1,
-    minHeight: 40,
-  },
-
-  footer: {
-    gap: 16,
+  switchCard: {
+    backgroundColor: "#EEF8F4",
+    borderWidth: 1,
+    borderColor: "#CFE7DE",
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     alignItems: "center",
+    justifyContent: "center",
   },
-  terms: {
-    fontFamily: THEME.typography.fontFamily.regular,
-    fontSize: 11,
-    color: THEME.colors.textSecondary,
+  switchLink: {
+    width: "100%",
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 13.5,
+    lineHeight: 22,
+    color: THEME.colors.primary,
     textAlign: "center",
   },
-  link: {
-    color: THEME.colors.primary,
+  aboutBtn: {
+    alignItems: "center",
+    paddingVertical: 6,
+  },
+  aboutLink: {
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: "#4A5D57",
     textDecorationLine: "underline",
   },
 });

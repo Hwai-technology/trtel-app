@@ -14,6 +14,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { AtSign, Phone, Clock, ArrowLeft, BookOpen } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import AppOtpInput from "@/components/ui/AppOtpInput";
@@ -49,6 +50,7 @@ export default function OtpScreen() {
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const { authContainer } = useResponsive();
+  const { t } = useTranslation();
 
   const isEmail = identifier.includes("@");
   const canSubmit = code.length === OTP_LENGTH;
@@ -93,11 +95,8 @@ export default function OtpScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* العنوان */}
-          <Text style={styles.title}>تحقق من رمز التأكيد</Text>
-          <Text style={styles.subtitle}>
-            أرسلنا رمزاً مكوّناً من 6 أرقام لتأكيد جلسة التلاوة إلى:
-          </Text>
+          <Text style={styles.title}>{t("auth.otpTitle")}</Text>
+          <Text style={styles.subtitle}>{t("auth.otpSubtitle")}</Text>
 
           {/* كبسولة الإيميل / الرقم */}
           <View style={styles.chip}>
@@ -114,29 +113,27 @@ export default function OtpScreen() {
             <AppOtpInput value={code} onChange={setCode} length={OTP_LENGTH} />
           </View>
 
-          {/* إعادة الإرسال */}
           <View style={styles.resendRow}>
             <View style={styles.resendGroup}>
               <Clock size={16} color={GOLD} />
-              <Text style={styles.resendText}>لم يصلك الرمز؟</Text>
+              <Text style={styles.resendText}>{t("auth.otpDidntReceive")}</Text>
             </View>
 
             {secondsLeft > 0 ? (
               <View style={styles.resendGroup}>
-                <Text style={styles.resendText}>إعادة الإرسال بعد:</Text>
+                <Text style={styles.resendText}>{t("auth.otpResendAfter")}</Text>
                 <Text style={styles.timer}>{formatTime(secondsLeft)}</Text>
               </View>
             ) : (
               <Pressable onPress={handleResend}>
-                <Text style={styles.resendLink}>إعادة إرسال الرمز</Text>
+                <Text style={styles.resendLink}>{t("auth.otpResendLink")}</Text>
               </Pressable>
             )}
           </View>
 
-          {/* الزر */}
           <View style={styles.button}>
             <AppButton
-              title="تحقق وتابع التلاوة"
+              title={t("auth.otpVerifyBtn")}
               onPress={handleVerify}
               disabled={!canSubmit}
               icon={
@@ -148,11 +145,10 @@ export default function OtpScreen() {
             />
           </View>
 
-          {/* بطاقة الآية */}
           <View style={styles.verseCard}>
             <BookOpen size={20} color={GOLD} />
             <Text style={styles.verse}>«وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا»</Text>
-            <Text style={styles.verseSource}>سورة المزمل — آية ٤</Text>
+            <Text style={styles.verseSource}>{t("home.verseMuzzammilSource")}</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

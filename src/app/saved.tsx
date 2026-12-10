@@ -15,8 +15,8 @@ import { router, type Href } from "expo-router";
 import { Heart, Bookmark, ArrowUpDown } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import { countLabel } from "@/utils/arabic";
 import { useSavedVerses } from "@/context/SavedVersesContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import SavedVerseCard from "./(tabs)/quran/SavedVerseCard";
 
@@ -25,6 +25,7 @@ const BROWN = "#8A5A24";
 
 export default function SavedVersesScreen() {
   const insets = useSafeAreaInsets();
+  const { t, formatDigits } = useTranslation();
   const { savedVerses, removeSaved } = useSavedVerses();
 
   const [newestFirst, setNewestFirst] = useState(true);
@@ -41,11 +42,8 @@ export default function SavedVersesScreen() {
         </View>
 
         <View style={styles.bannerTexts}>
-          <Text style={styles.bannerTitle}>ملاذ الروح والتدبّر</Text>
-          <Text style={styles.bannerText}>
-            مجموعتك الخاصة من الآيات القرآنية التي لامست قلبك واستوقفت تدبرك
-            لتفيء إليها حيناً بعد حين.
-          </Text>
+          <Text style={styles.bannerTitle}>{t("quran.savedBannerTitle")}</Text>
+          <Text style={styles.bannerText}>{t("quran.savedBannerDesc")}</Text>
         </View>
       </View>
 
@@ -57,12 +55,7 @@ export default function SavedVersesScreen() {
             fill={THEME.colors.primary}
           />
           <Text style={styles.countText}>
-            {countLabel(savedVerses.length, {
-              one: "آية محفوظة",
-              two: "آيتان محفوظتان",
-              few: "آيات محفوظة",
-              many: "آية محفوظة",
-            })}
+            {t("quran.savedCount", { count: formatDigits(savedVerses.length) })}
           </Text>
         </View>
 
@@ -71,7 +64,7 @@ export default function SavedVersesScreen() {
           onPress={() => setNewestFirst((v) => !v)}
         >
           <Text style={styles.sortText}>
-            {newestFirst ? "مرتبة حسب الأحدث حفظاً" : "مرتبة حسب الأقدم حفظاً"}
+            {newestFirst ? t("quran.sortNewest") : t("quran.sortOldest")}
           </Text>
           <ArrowUpDown size={14} color={THEME.colors.textSecondary} />
         </Pressable>
@@ -82,8 +75,8 @@ export default function SavedVersesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="الآيات المحفوظة"
-        subtitle="آيات اخترت الاحتفاظ بها"
+        title={t("quran.savedPageTitle")}
+        subtitle={t("quran.savedPageSubtitle")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -114,9 +107,7 @@ export default function SavedVersesScreen() {
         )}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            لا توجد آيات محفوظة بعد. اضغطي على آية ثم على القلب أعلى القائمة.
-          </Text>
+          <Text style={styles.empty}>{t("quran.savedEmptyHint")}</Text>
         }
         onScrollBeginDrag={() => setMenuId(null)}
         showsVerticalScrollIndicator={false}

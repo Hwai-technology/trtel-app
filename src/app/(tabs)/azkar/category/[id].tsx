@@ -7,28 +7,33 @@ import { router, useLocalSearchParams, type Href } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import { getCategory } from "@/constants/azkar";
-import { countLabel, ordinalLabel, toArabicDigits } from "@/utils/arabic";
+import { useAdhkarData } from "@/hooks/useAdhkarData";
 import { useAzkarProgress } from "@/context/AzkarProgressContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import RouteStub from "@/components/azkar/RouteStub";
 import CategoryProgressCard from "@/components/azkar/CategoryProgressCard";
-// 1) الـ imports
 import ReadingCard, { type ReadingCardState } from "@/components/azkar/ReadingCard";
-import FooterNote from "@/components/azkar/FooterNote";
-// واحذفي سطر import DhikrCard
+
 const TAB_BAR_HEIGHT = 64;
 
 export default function CategoryScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, formatDigits } = useTranslation();
+  const { getCategoryById, loading } = useAdhkarData();
   const { sessions, getStats, startSession } = useAzkarProgress();
 
-  const category = getCategory(id);
+  const category = getCategoryById(id);
 
-  if (!category) return <RouteStub title="القسم غير موجود" />;
+  if (!category && loading) {
+    return <RouteStub title={t("common.loading")} info={t("azkar.loadingAzkar")} />;
+  }
 
+  if (!category) return <RouteStub title={t("azkar.categoryNotFound")} />;
+
+  const categoryTitle = category.titleKey ? t(category.titleKey) : category.title;
   const stats = getStats(category);
   const session = sessions[category.id];
   const hasDhikrs = stats.total > 0;
@@ -37,7 +42,6 @@ export default function CategoryScreen() {
   const openSession = (index: number) =>
     router.push(`/azkar/session/${category.id}?start=${index + 1}` as Href);
 
-  // فتح ذكر معيّن: بننقل المؤشر إلو (بدون ما نمسح اللي خلصتيه)
   const openDhikr = (index: number) => {
     const alreadyThere = stats.started && session?.currentDhikrIndex === index;
     if (!alreadyThere) startSession(category, index);
@@ -46,7 +50,7 @@ export default function CategoryScreen() {
 
   const handleContinue = () => {
     if (isFinished) {
-      startSession(category, 0, true); // ورد جديد من الأول
+      startSession(category, 0, true);
       openSession(0);
       return;
     }
@@ -54,31 +58,21 @@ export default function CategoryScreen() {
   };
 
   const continueLabel = isFinished
-    ? "إعادة قراءة الورد"
+    ? t("azkar.rereadWird")
     : stats.completed > 0
-      ? `متابعة القراءة من الذكر ${ordinalLabel(stats.currentIndex + 1)}`
-      : "ابدأ القراءة من الذكر الأول";
+      ? t("azkar.continueFromDhikr", { num: formatDigits(stats.currentIndex + 1) })
+      : t("azkar.startFromFirstDhikr");
 
   const remainingLabel =
     stats.remaining === 0
-      ? "اكتمل الورد، تقبّل الله منك"
-      : `بقي ${countLabel(stats.remaining, {
-          one: "ذكر واحد",
-          two: "ذكران",
-          few: "أذكار",
-          many: "ذكراً",
-        })} لاكتمال الورد`;
+      ? t("azkar.wirdCompletedMsg")
+      : t("azkar.wirdRemainingToFinish", { count: formatDigits(stats.remaining) });
 
   const durationLabel = category.estimatedMinutes
-    ? `المدة المقدرة: ${countLabel(category.estimatedMinutes, {
-        one: "دقيقة واحدة",
-        two: "دقيقتان",
-        few: "دقائق",
-        many: "دقيقة",
-      })}`
+    ? t("azkar.estimatedMinutes", { minutes: formatDigits(category.estimatedMinutes) })
     : undefined;
 
-  const getState = (index: number): ReadingCardState  => {
+  const getState = (index: number): ReadingCardState => {
     if (stats.completedIndexes.includes(index)) return "done";
     if (index === stats.currentIndex) return "current";
     return "pending";
@@ -87,9 +81,12 @@ export default function CategoryScreen() {
   const header = hasDhikrs ? (
     <View style={styles.header}>
       <CategoryProgressCard
-        title={`تقدّمك في ${category.title}`}
-        completedLabel={`${toArabicDigits(stats.completed)} من ${toArabicDigits(stats.total)}`}
-        percentLabel={`(${toArabicDigits(stats.percent)}٪)`}
+        title={t("azkar.progressIn", { title: categoryTitle })}
+        completedLabel={t("azkar.completedOfTotal", {
+          completed: formatDigits(stats.completed),
+          total: formatDigits(stats.total),
+        })}
+        percentLabel={`(${formatDigits(stats.percent)}%)`}
         percent={stats.percent}
         remainingLabel={remainingLabel}
         durationLabel={durationLabel}
@@ -103,31 +100,19 @@ export default function CategoryScreen() {
       />
 
       <View style={styles.sectionRow}>
-        <Text style={styles.sectionTitle}>{`نصوص ${category.title}`}</Text>
-        <Text style={styles.sectionHint}>اضغط على أي ذكر لقراءته بالمسبحة</Text>
+        <Text style={styles.sectionTitle}>
+          {t("azkar.textsOf", { title: categoryTitle })}
+        </Text>
+        <Text style={styles.sectionHint}>{t("azkar.tapDhikrHint")}</Text>
       </View>
     </View>
   ) : undefined;
 
-  const footer = (
-    <View style={styles.footer}>
-      <Text style={styles.quote}>
-        «أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»
-      </Text>
-      <Text style={styles.brand}>تطبيق ترتيل · رفيقك القرآني والروحي</Text>
-    </View>
-  );
-
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title={category.title}
-        subtitle={`العدد الإجمالي: ${countLabel(stats.total, {
-          one: "ذكر مبارك واحد",
-          two: "ذكران مباركان",
-          few: "أذكار مباركة",
-          many: "ذكراً مباركاً",
-        })}`}
+        title={categoryTitle}
+        subtitle={t("azkar.totalDhikrsCount", { count: formatDigits(stats.total) })}
         onBack={() => router.back()}
         logo={
           <Image
@@ -144,10 +129,10 @@ export default function CategoryScreen() {
         renderItem={({ item, index }) => (
           <ReadingCard
             number={index + 1}
-                title={`الذكر ${toArabicDigits(index + 1)}`}
+            title={t("azkar.dhikrNumber", { num: formatDigits(index + 1) })}
             text={item.text}
             repeat={item.repeat}
-            source={item.source}
+            source={item.sourceKey ? t(item.sourceKey) : item.source}
             state={getState(index)}
             onPress={() => openDhikr(index)}
           />
@@ -155,11 +140,8 @@ export default function CategoryScreen() {
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            لا توجد أذكار مضافة لهذا القسم حالياً.
-          </Text>
+          <Text style={styles.empty}>{t("azkar.emptyCategory")}</Text>
         }
-        // ListFooterComponent={footer}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,

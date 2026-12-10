@@ -15,8 +15,8 @@ import { router, type Href } from "expo-router";
 import { Plus } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import { notesCountLabel } from "@/utils/arabic";
 import { useNotes, type Note } from "@/context/NotesContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import NoteCard from "@/components/quran/NoteCard";
 import AddNoteModal from "@/components/quran/AddNoteModal";
@@ -26,6 +26,7 @@ type Panel = "none" | "edit" | "delete";
 
 export default function NotesScreen() {
   const insets = useSafeAreaInsets();
+  const { t, formatDigits } = useTranslation();
   const { notes, updateNote, deleteNote } = useNotes();
 
   // أي كارد قائمتها مفتوحة
@@ -57,22 +58,19 @@ export default function NotesScreen() {
       <View style={styles.bannerTexts}>
         <View style={styles.bannerTitleRow}>
           <Text style={styles.bannerTitle}>
-            {notesCountLabel(notes.length)}
+            {`${formatDigits(notes.length)} ${t("library.notesShort")}`}
           </Text>
           <View style={styles.dot} />
         </View>
-        <Text style={styles.bannerSubtitle}>
-          روضة تدبرك الشخصي لآيات الذكر الحكيم
-        </Text>
+        <Text style={styles.bannerSubtitle}>{t("quran.notesBannerDesc")}</Text>
       </View>
 
-      {/* الملاحظة لازم تكون على آية، فبنروح لتاب القرآن نختار آية */}
       <Pressable
         style={styles.addButton}
         onPress={() => router.push("/quran" as Href)}
       >
         <Plus size={16} color="#FFFFFF" />
-        <Text style={styles.addText}>إضافة ملاحظة</Text>
+        <Text style={styles.addText}>{t("quran.addNote")}</Text>
       </Pressable>
     </View>
   );
@@ -80,8 +78,8 @@ export default function NotesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="قائمة الملاحظات"
-        subtitle="تأملاتك وملاحظاتك المرتبطة بالآيات"
+        title={t("quran.notesPageTitle")}
+        subtitle={t("quran.notesPageSubtitle")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -109,9 +107,7 @@ export default function NotesScreen() {
         )}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            لم تضيفي أي ملاحظة بعد. افتحي صفحة من المصحف واضغطي على آية لتبدأي.
-          </Text>
+          <Text style={styles.empty}>{t("quran.notesEmptyHint")}</Text>
         }
         onScrollBeginDrag={() => setMenuNoteId(null)}
         showsVerticalScrollIndicator={false}
@@ -130,8 +126,8 @@ export default function NotesScreen() {
             ayahNumber={activeNote.ayahNumber}
             ayahText={activeNote.ayahText}
             initialNote={activeNote.text}
-            title="تعديل الملاحظة"
-            saveLabel="حفظ التعديل"
+            title={t("quran.editNote")}
+            saveLabel={t("quran.saveChanges")}
             onSave={(text) => {
               updateNote(activeNote.id, text);
               closePanel();

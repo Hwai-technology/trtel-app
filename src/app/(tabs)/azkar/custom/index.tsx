@@ -8,6 +8,7 @@ import { Plus, Search } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import { normalizeArabic } from "@/utils/arabic";
 import { useCustomAzkar, type CustomDhikr } from "@/context/CustomAzkarContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import AppInput from "@/components/ui/AppInput";
@@ -22,6 +23,7 @@ const RECENT_MS = 24 * 60 * 60 * 1000; // "أضيف حديثاً" = آخر ٢٤ 
 export default function CustomAzkarScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { t } = useTranslation();
   const { customAzkar, removeCustom } = useCustomAzkar();
 
   const [query, setQuery] = useState("");
@@ -54,7 +56,7 @@ export default function CustomAzkarScreen() {
       <AppInput
         value={query}
         onChangeText={setQuery}
-        placeholder="ابحث في أذكاري..."
+        placeholder={t("azkar.searchCustomPlaceholder")}
         icon={<Search size={20} color={THEME.colors.textSecondary} />}
       />
     </View>
@@ -64,7 +66,7 @@ export default function CustomAzkarScreen() {
     <View>
       <View style={styles.addWrap}>
         <AppButton
-          title="إضافة ذكر جديد"
+          title={t("azkar.addCustomDhikr")}
           onPress={() => openForm()}
           icon={<Plus size={18} color="#FFFFFF" />}
           iconPosition="right"
@@ -80,8 +82,8 @@ export default function CustomAzkarScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="أذكاري الخاصة"
-        subtitle="احفظ أذكارك التي تضيفها بنفسك. وارجع إليها وقت ما تحتاج."
+        title={t("azkar.customTitle")}
+        subtitle={t("azkar.customPageSubtitle")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -117,9 +119,7 @@ export default function CustomAzkarScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <Text style={styles.empty}>
-            {needle === ""
-              ? "لم تضيفي أي ذكر بعد. اضغطي «إضافة ذكر جديد» لتبدأي."
-              : "لا توجد أذكار مطابقة لبحثك."}
+            {needle === "" ? t("azkar.customEmpty") : t("azkar.customSearchEmpty")}
           </Text>
         }
         ListFooterComponent={footer}
@@ -137,8 +137,8 @@ export default function CustomAzkarScreen() {
         visible={deleteVisible}
         onClose={() => setDeleteVisible(false)}
         onConfirm={confirmDelete}
-        title="حذف الذكر؟"
-        message="لن تتمكن من استرجاع هذا الذكر بعد حذفه."
+        title={t("azkar.deleteDhikrTitle")}
+        message={t("azkar.deleteDhikrMsg")}
       />
     </SafeAreaView>
   );

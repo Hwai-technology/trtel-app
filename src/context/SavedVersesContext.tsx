@@ -1,19 +1,14 @@
 import { createContext, useContext, type ReactNode } from "react";
 
+import { STORAGE_KEYS } from "@/constants/storageKeys";
+import type {
+  NewSavedVerse,
+  SavedVerse,
+} from "@/interfaces/quran/library.interface";
+
 import { usePersistedState } from "../hooks/usePersistedState";
 
-export type SavedVerse = {
-  id: string;
-  surahId: number;
-  surahName: string;
-  ayahNumber: number;
-  ayahText: string;
-  page: number;
-  juz: number;
-  savedAt: number;
-};
-
-export type NewSavedVerse = Omit<SavedVerse, "id" | "savedAt">;
+export type { NewSavedVerse, SavedVerse };
 
 const verseId = (surahId: number, ayahNumber: number) =>
   `${surahId}-${ayahNumber}`;
@@ -29,7 +24,7 @@ const SavedVersesContext = createContext<SavedVersesContextValue | null>(null);
 
 export function SavedVersesProvider({ children }: { children: ReactNode }) {
   const [savedVerses, setSavedVerses] = usePersistedState<SavedVerse[]>(
-    "tarteel.savedVerses",
+    STORAGE_KEYS.quran.savedVerses,
     [],
   );
 

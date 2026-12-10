@@ -7,24 +7,12 @@ import {
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const STORAGE_KEY = "tarteel.notes";
+import { STORAGE_KEYS } from "@/constants/storageKeys";
+import type { NewNote, Note } from "@/interfaces/quran/library.interface";
 
-// نسخنا بيانات الآية جوّا الملاحظة، عشان الصفحة تعرضها بدون ما تدوّر عليها
-export type Note = {
-  id: string;
-  surahId: number;
-  surahName: string;
-  ayahNumber: number;
-  ayahText: string;
-  page: number;
-  juz: number;
-  text: string;
-  createdAt: number;
-  updatedAt: number;
-};
+export type { NewNote, Note };
 
-// الملاحظة الجديدة: بدون id وتواريخ (بنولّدهم إحنا)
-export type NewNote = Omit<Note, "id" | "createdAt" | "updatedAt">;
+const STORAGE_KEY = STORAGE_KEYS.quran.notes;
 
 type NotesContextValue = {
   notes: Note[];

@@ -1,19 +1,5 @@
-export type Ayah = {
-  surahId: number;
-  number: number;
-  text: string;
-};
+import type { Ayah, MushafPage } from "@/interfaces/quran/mushaf.interface";
 
-export type MushafPage = {
-  page: number;
-  surahId: number;
-  juzLabel: string;
-  juz: number;
-  hizb: number;
-  quarter: number;
-  hizbLabel: string;
-  quarterLabel: string;
-  ayahs: Ayah[];
-};
+export type { Ayah, MushafPage };
 
 export const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";

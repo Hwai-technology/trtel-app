@@ -9,13 +9,13 @@ import { Search } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import {
-  CIRCLES,
   STATUS_FILTERS,
   type StatusFilter,
 } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
-import { normalizeArabic, toArabicDigits } from "@/utils/arabic";
+import { normalizeArabic } from "@/utils/arabic";
 import AppBar from "@/components/ui/AppBar";
 import AppInput from "@/components/ui/AppInput";
 import AppFilterTabs from "@/components/ui/AppFilterTabs";
@@ -34,12 +34,18 @@ const logo = (
 export default function AllCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { getStatus } = useCircleRequests();
+  const { t, formatDigits } = useTranslation();
+  const { circles: allCircles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
+  const statusOptions = STATUS_FILTERS.map((opt) => ({
+    label: t(opt.labelKey),
+    value: opt.value,
+  }));
+
   const needle = normalizeArabic(query.trim());
-  const circles = CIRCLES.filter((c) => {
+  const circles = allCircles.filter((c) => {
     const matchesStatus = statusFilter === "all" || getStatus(c) === statusFilter;
     const matchesQuery =
       !needle ||
@@ -52,8 +58,8 @@ export default function AllCirclesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="جميع الحلقات"
-        badge={`${toArabicDigits(circles.length)} حلقة`}
+        title={t("circles.allCircles")}
+        badge={t("circles.circlesCount", { count: formatDigits(circles.length) })}
         logo={logo}
       />
 
@@ -69,12 +75,12 @@ export default function AllCirclesScreen() {
         <AppInput
           value={query}
           onChangeText={setQuery}
-          placeholder="ابحث عن حلقة أو معلم..."
+          placeholder={t("circles.searchAllPlaceholder")}
           icon={<Search size={18} color={THEME.colors.textSecondary} />}
         />
 
         <AppFilterTabs
-          options={STATUS_FILTERS}
+          options={statusOptions}
           value={statusFilter}
           onChange={(v) => setStatusFilter(v as StatusFilter)}
         />
@@ -100,9 +106,7 @@ export default function AllCirclesScreen() {
 
           {circles.length === 0 ? (
             <Text style={styles.empty}>
-              {needle
-                ? "لا توجد حلقات مطابقة لبحثك."
-                : "لا توجد حلقات ضمن هذا التصنيف."}
+              {needle ? t("circles.emptySearch") : t("circles.emptyCategory")}
             </Text>
           ) : null}
         </View>

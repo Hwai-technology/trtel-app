@@ -5,8 +5,8 @@ import { router, type Href } from "expo-router";
 import { Bookmark } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import { countLabel } from "@/utils/arabic";
 import { useBookmarks } from "@/context/BookmarksContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import BookmarkCard from "@/components/quran/BookmarkCard";
 
@@ -14,6 +14,7 @@ const BROWN = "#8A5A24";
 
 export default function BookmarksScreen() {
   const insets = useSafeAreaInsets();
+  const { t, formatDigits } = useTranslation();
   const { bookmarks, removeBookmark } = useBookmarks();
 
   const [menuId, setMenuId] = useState<string | null>(null);
@@ -24,18 +25,13 @@ export default function BookmarksScreen() {
         <View style={styles.countRow}>
           <Bookmark size={16} color={BROWN} fill={BROWN} />
           <Text style={styles.countText}>
-            {countLabel(bookmarks.length, {
-              one: "علامة مرجعية واحدة",
-              two: "علامتان مرجعيتان",
-              few: "علامات مرجعية",
-              many: "علامة مرجعية",
-            })}
+            {t("quran.bookmarksCount", { count: formatDigits(bookmarks.length) })}
           </Text>
         </View>
 
         <View style={styles.autoChip}>
           <View style={styles.autoDot} />
-          <Text style={styles.autoText}>تحديث تلقائي للمصحف</Text>
+          <Text style={styles.autoText}>{t("quran.bookmarksAutoUpdate")}</Text>
         </View>
       </View>
 
@@ -44,10 +40,7 @@ export default function BookmarksScreen() {
           <Bookmark size={18} color={BROWN} fill={BROWN} />
         </View>
 
-        <Text style={styles.infoText}>
-          تتيح لك العلامات المرجعية الرجوع السريع لموضع توقفك الأخير في المصحف
-          الشريف لمواصلة تلاوتك بسكينة.
-        </Text>
+        <Text style={styles.infoText}>{t("quran.bookmarksBannerDesc")}</Text>
       </View>
     </View>
   );
@@ -55,8 +48,8 @@ export default function BookmarksScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="العلامات المرجعية"
-        subtitle="مواضع القراءة التي حفظتها"
+        title={t("library.bookmarks")}
+        subtitle={t("library.bookmarksSubtitle")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -85,9 +78,7 @@ export default function BookmarksScreen() {
         )}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            لا توجد علامات بعد. اضغطي على آية في المصحف ثم «علامة مرجعية».
-          </Text>
+          <Text style={styles.empty}>{t("quran.bookmarksEmptyHint")}</Text>
         }
         onScrollBeginDrag={() => setMenuId(null)}
         showsVerticalScrollIndicator={false}

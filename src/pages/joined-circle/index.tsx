@@ -22,6 +22,7 @@ import {
   timeRangeShort,
 } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import RouteStub from "@/components/azkar/RouteStub";
 import DetailsCard from "@/components/circles/DetailsCard";
@@ -38,19 +39,24 @@ import { styles } from "./styles";
 export default function JoinedCircleScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, formatDigits } = useTranslation();
   const { getStatus } = useCircleRequests();
 
   const circle = getCircle(id);
 
-  if (!circle) return <RouteStub title="الحلقة غير موجودة" />;
+  if (!circle) return <RouteStub title={t("circles.circleNotFound")} />;
 
-  // الشاشة هاي للحلقات اللي المستخدم منضم لها بس
   if (getStatus(circle) !== "accepted") {
     return (
       <RouteStub
-        title="غير منضم لهذه الحلقة"
-        info="هاي الصفحة للحلقات اللي انضممت لها فقط."
-        links={[{ label: "عرض تفاصيل الحلقة", href: `/circle-details/${circle.id}` }]}
+        title={t("circles.notJoinedTitle")}
+        info={t("circles.notJoinedInfo")}
+        links={[
+          {
+            label: t("circles.viewCircleDetails"),
+            href: `/circle-details/${circle.id}`,
+          },
+        ]}
       />
     );
   }
@@ -58,7 +64,7 @@ export default function JoinedCircleScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="تفاصيل الحلقة"
+        title={t("circles.circleDetails")}
         onBack={() => router.back()}
         logo={
           <Image
@@ -73,7 +79,6 @@ export default function JoinedCircleScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
       >
-        {/* ١) الشارات والعنوان والرقم */}
         <DetailsCard>
           <View style={styles.chipsRow}>
             <View style={styles.categoryChip}>
@@ -83,37 +88,35 @@ export default function JoinedCircleScreen() {
 
             <View style={styles.joinedChip}>
               <BadgeCheck size={14} color={THEME.colors.primary} />
-              <Text style={styles.joinedText}>منضم للحلقة</Text>
+              <Text style={styles.joinedText}>{t("circles.joinedBadge")}</Text>
             </View>
           </View>
 
           <Text style={styles.title}>{circle.title}</Text>
 
-          <ReferenceBar label="معرّف الحلقة:" value={circle.id} />
+          <ReferenceBar label={t("circles.circleIdLabel")} value={circle.id} />
         </DetailsCard>
 
-        {/* ٢) رابط اللقاء */}
         <MeetingCard
           platform={circle.meetingPlatform}
           url={circle.meetingUrl}
           next={nextMeeting(circle)}
         />
 
-        {/* ٣) مواعيد انعقاد الحلقة */}
         <DetailsCard
           icon={<CalendarDays size={18} color={ICON_COLOR} />}
-          title="مواعيد انعقاد الحلقة"
+          title={t("circles.holdingSchedule")}
         >
           <View style={styles.grid}>
             <View style={styles.gridRow}>
               <MiniStat
                 icon={<CalendarDays size={14} color={GRAY} />}
-                label="الأيام"
+                label={t("circles.daysLabel")}
                 value={daysLabel(circle)}
               />
               <MiniStat
                 icon={<Clock size={14} color={GRAY} />}
-                label="التوقيت"
+                label={t("circles.timeLabel")}
                 value={timeRangeShort(circle)}
               />
             </View>
@@ -121,12 +124,12 @@ export default function JoinedCircleScreen() {
             <View style={styles.gridRow}>
               <MiniStat
                 icon={<Hourglass size={14} color={GRAY} />}
-                label="مدة اللقاء"
+                label={t("circles.durationLabel")}
                 value={durationLabel(circle.durationMinutes)}
               />
               <MiniStat
                 icon={<ArrowLeftRight size={14} color={GRAY} />}
-                label="نمط الجلسة"
+                label={t("circles.sessionModeLabel")}
                 value={circle.sessionMode}
                 valueColor={THEME.colors.primary}
               />
@@ -134,10 +137,9 @@ export default function JoinedCircleScreen() {
           </View>
         </DetailsCard>
 
-        {/* ٤) معلّم الحلقة */}
         <DetailsCard
           icon={<GraduationCap size={18} color={ICON_COLOR} />}
-          title="معلّم الحلقة"
+          title={t("circles.circleTeacher")}
         >
           <View style={styles.teacherBox}>
             <View style={styles.teacherNameRow}>
@@ -156,8 +158,10 @@ export default function JoinedCircleScreen() {
           </View>
         </DetailsCard>
 
-        {/* ٥) نبذة عن الحلقة */}
-        <DetailsCard icon={<BookOpen size={18} color={ICON_COLOR} />} title="نبذة عن الحلقة">
+        <DetailsCard
+          icon={<BookOpen size={18} color={ICON_COLOR} />}
+          title={t("circles.aboutCircleShort")}
+        >
           <Text style={styles.description}>{circle.description}</Text>
 
           <View style={styles.divider} />
@@ -170,12 +174,15 @@ export default function JoinedCircleScreen() {
             ))}
 
             <View style={styles.tag}>
-              <Text style={styles.tagText}>{`أقصى حد: ${circle.maxStudents} طالباً`}</Text>
+              <Text style={styles.tagText}>
+                {t("circles.maxStudentsTag", {
+                  max: formatDigits(circle.maxStudents),
+                })}
+              </Text>
             </View>
           </View>
         </DetailsCard>
 
-        {/* ٦) الآية بالآخر */}
         <View style={styles.verse}>
           <View style={styles.verseRow}>
             <Sparkle size={14} color={GOLD} fill={GOLD} />
@@ -183,7 +190,7 @@ export default function JoinedCircleScreen() {
             <Sparkle size={14} color={GOLD} fill={GOLD} />
           </View>
 
-          <Text style={styles.verseSource}>سورة المزمل · الآية 4</Text>
+          <Text style={styles.verseSource}>{t("home.verseMuzzammilSource")}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -1,21 +1,11 @@
 import { createContext, useContext, type ReactNode } from "react";
 
+import { STORAGE_KEYS } from "@/constants/storageKeys";
+import type { Bookmark, NewBookmark } from "@/interfaces/quran/library.interface";
+
 import { usePersistedState } from "../hooks/usePersistedState";
 
-export type Bookmark = {
-  id: string;
-  surahId: number;
-  surahName: string;
-  ayahNumber: number;
-  ayahText: string;
-  page: number;
-  juz: number;
-    hizb?: number;     // ← جديد
-  quarter?: number; 
-  createdAt: number;
-};
-
-export type NewBookmark = Omit<Bookmark, "id" | "createdAt">;
+export type { Bookmark, NewBookmark };
 
 const bookmarkId = (surahId: number, ayahNumber: number) =>
   `${surahId}-${ayahNumber}`;
@@ -31,7 +21,7 @@ const BookmarksContext = createContext<BookmarksContextValue | null>(null);
 
 export function BookmarksProvider({ children }: { children: ReactNode }) {
   const [bookmarks, setBookmarks] = usePersistedState<Bookmark[]>(
-    "tarteel.bookmarks",
+    STORAGE_KEYS.quran.bookmarks,
     [],
   );
 

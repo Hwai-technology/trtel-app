@@ -4,21 +4,23 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { Redirect, type Href } from "expo-router";
 import { Search, ShieldCheck } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import { CIRCLES, type Circle } from "@/constants/circles";
+import type { Circle } from "@/constants/circles";
+import { useAuth } from "@/context/AuthContext";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import { useResponsive } from "@/hooks/useResponsive";
-import { toArabicDigits } from "@/utils/arabic";
 import AppBar from "@/components/ui/AppBar";
 import AppFilterTabs from "@/components/ui/AppFilterTabs";
 import AppChipTabs from "@/components/ui/AppChipTabs";
 import AppInput from "@/components/ui/AppInput";
 
 import {
-  ADMIN_TABS,
+  ADMIN_TAB_KEYS,
   computeAdminStats,
   filterAdminCircles,
   groupAdminTeachers,
@@ -41,7 +43,10 @@ const logo = (
 export default function AdminDashboardPage() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { requests, updateRequestStatus } = useCircleRequests();
+  const { t, formatDigits } = useTranslation();
+  const { isAdmin } = useAuth();
+  const { circles, requests, updateRequestStatus, toggleCircleActive } =
+    useCircleRequests();
 
   const [activeTab, setActiveTab] = useState<AdminTab>("circles");
   const [circleFilter, setCircleFilter] = useState<CircleStateFilter>("all");
@@ -51,30 +56,41 @@ export default function AdminDashboardPage() {
   >("tarteel:admin-circle-active", {});
 
   const checkActive = (c: Circle) => isCircleActive(c, statusOverrides);
-  const toggleActive = (c: Circle) =>
+  const toggleActive = (c: Circle) => {
     setStatusOverrides((prev) => ({ ...prev, [c.id]: !checkActive(c) }));
+    void toggleCircleActive(c).catch(() => {});
+  };
 
   const stats = useMemo(
-    () => computeAdminStats(requests, statusOverrides),
-    [requests, statusOverrides],
+    () => computeAdminStats(circles, requests, statusOverrides),
+    [circles, requests, statusOverrides],
   );
   const filteredCircles = useMemo(
-    () => filterAdminCircles(circleFilter, query, statusOverrides),
-    [circleFilter, query, statusOverrides],
+    () => filterAdminCircles(circles, circleFilter, query, statusOverrides),
+    [circles, circleFilter, query, statusOverrides],
   );
   const teachers = useMemo(
-    () => groupAdminTeachers(query, statusOverrides),
-    [query, statusOverrides],
+    () => groupAdminTeachers(circles, query, statusOverrides),
+    [circles, query, statusOverrides],
   );
 
+  if (!isAdmin) {
+    return <Redirect href={"/" as Href} />;
+  }
+
+  const adminTabs = ADMIN_TAB_KEYS.map((tab) => ({
+    label: t(tab.labelKey),
+    value: tab.value,
+  }));
+
   const filterChips = [
-    { label: "الكل", value: "all", count: stats.totalCircles },
-    { label: "تعمل", value: "active", count: stats.activeCircles },
-    { label: "متوقفة", value: "paused", count: stats.pausedCircles },
+    { label: t("admin.filterAll"), value: "all", count: stats.totalCircles },
+    { label: t("admin.filterActive"), value: "active", count: stats.activeCircles },
+    { label: t("admin.filterPaused"), value: "paused", count: stats.pausedCircles },
     {
-      label: "مكتملة",
+      label: t("admin.filterFull"),
       value: "full",
-      count: CIRCLES.filter((c) => (c.enrolledStudents ?? 0) >= c.maxStudents)
+      count: circles.filter((c) => (c.enrolledStudents ?? 0) >= c.maxStudents)
         .length,
     },
   ];
@@ -82,8 +98,8 @@ export default function AdminDashboardPage() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="لوحة تحكم الإدارة"
-        subtitle="إدارة الحلقات والمعلمين والطلبات"
+        title={t("admin.dashboardTitle")}
+        subtitle={t("admin.dashboardSubtitle")}
         logo={logo}
       />
 
@@ -100,52 +116,57 @@ export default function AdminDashboardPage() {
           <View style={styles.heroHeaderRow}>
             <View style={styles.adminBadge}>
               <ShieldCheck size={14} color={THEME.colors.gold} />
-              <Text style={styles.adminBadgeText}>وضع المشرف العام</Text>
+              <Text style={styles.adminBadgeText}>{t("admin.superAdminBadge")}</Text>
             </View>
             <Text style={styles.occupancyBadge}>
-              {`الإشغال ${toArabicDigits(stats.occupancyPercent)}%`}
+              {t("admin.occupancyLabel", {
+                percent: formatDigits(stats.occupancyPercent),
+              })}
             </Text>
           </View>
 
           <View style={styles.kpiGrid}>
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>
-                {toArabicDigits(stats.totalCircles)}
+                {formatDigits(stats.totalCircles)}
               </Text>
-              <Text style={styles.kpiLabel}>إجمالي الحلقات</Text>
+              <Text style={styles.kpiLabel}>{t("admin.kpiTotalCircles")}</Text>
               <Text style={styles.kpiSub}>
-                {`${toArabicDigits(stats.activeCircles)} تعمل · ${toArabicDigits(stats.pausedCircles)} متوقفة`}
+                {t("admin.kpiCirclesBreakdown", {
+                  active: formatDigits(stats.activeCircles),
+                  paused: formatDigits(stats.pausedCircles),
+                })}
               </Text>
             </View>
 
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>
-                {toArabicDigits(stats.uniqueTeachers)}
+                {formatDigits(stats.uniqueTeachers)}
               </Text>
-              <Text style={styles.kpiLabel}>المعلمون</Text>
-              <Text style={styles.kpiSub}>نخبة معتمدة</Text>
+              <Text style={styles.kpiLabel}>{t("admin.kpiTeachers")}</Text>
+              <Text style={styles.kpiSub}>{t("admin.kpiTeachersSub")}</Text>
             </View>
 
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>
-                {`${toArabicDigits(stats.totalStudents)}/${toArabicDigits(stats.totalCapacity)}`}
+                {`${formatDigits(stats.totalStudents)}/${formatDigits(stats.totalCapacity)}`}
               </Text>
-              <Text style={styles.kpiLabel}>الطلاب المسجلون</Text>
-              <Text style={styles.kpiSub}>من الطاقة الاستيعابية</Text>
+              <Text style={styles.kpiLabel}>{t("admin.kpiEnrolled")}</Text>
+              <Text style={styles.kpiSub}>{t("admin.kpiEnrolledSub")}</Text>
             </View>
 
             <View style={styles.kpiCard}>
               <Text style={styles.kpiValue}>
-                {toArabicDigits(stats.pendingRequests)}
+                {formatDigits(stats.pendingRequests)}
               </Text>
-              <Text style={styles.kpiLabel}>طلبات معلّقة</Text>
-              <Text style={styles.kpiSub}>بانتظار المراجعة</Text>
+              <Text style={styles.kpiLabel}>{t("admin.kpiPending")}</Text>
+              <Text style={styles.kpiSub}>{t("admin.kpiPendingSub")}</Text>
             </View>
           </View>
         </View>
 
         <AppFilterTabs
-          options={ADMIN_TABS}
+          options={adminTabs}
           value={activeTab}
           onChange={(v) => setActiveTab(v as AdminTab)}
         />
@@ -156,8 +177,8 @@ export default function AdminDashboardPage() {
             onChangeText={setQuery}
             placeholder={
               activeTab === "circles"
-                ? "ابحث باسم الحلقة أو المعلم أو الرقم..."
-                : "ابحث باسم المعلم..."
+                ? t("admin.searchCirclesPlaceholder")
+                : t("admin.searchTeachersPlaceholder")
             }
             icon={<Search size={18} color={THEME.colors.textSecondary} />}
           />

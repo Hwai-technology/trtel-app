@@ -12,7 +12,7 @@ import {
 
 import { THEME } from "@/constants/theme";
 import { scheduleRangeLabel, type Circle } from "@/constants/circles";
-import { toArabicDigits } from "@/utils/arabic";
+import { useTranslation } from "@/context/SettingsContext";
 
 import { styles } from "./styles";
 
@@ -27,6 +27,7 @@ export default function CirclesTab({
   isCircleActive,
   onToggleActive,
 }: Props) {
+  const { t, formatDigits } = useTranslation();
   return (
     <View style={styles.list}>
       {circles.map((circle) => {
@@ -59,7 +60,7 @@ export default function CirclesTab({
                     { color: active ? THEME.colors.primary : "#9B2C2C" },
                   ]}
                 >
-                  {active ? "تعمل الآن" : "متوقفة"}
+                  {active ? t("admin.statusRunning") : t("admin.statusPaused")}
                 </Text>
               </View>
               <Text style={styles.circleId}>{`ID: ${circle.id}`}</Text>
@@ -94,8 +95,8 @@ export default function CirclesTab({
               />
               <Text style={styles.metaText}>
                 {circle.meetingUrl
-                  ? `منصة ${circle.meetingPlatform} · رابط اللقاء جاهز`
-                  : `منصة ${circle.meetingPlatform} · لم يُضف رابط بعد`}
+                  ? t("admin.platformLinkReady", { platform: circle.meetingPlatform })
+                  : t("admin.platformNoLink", { platform: circle.meetingPlatform })}
               </Text>
             </View>
 
@@ -104,12 +105,17 @@ export default function CirclesTab({
                 <View style={styles.occupancyLabelGroup}>
                   <Users size={14} color={THEME.colors.primary} />
                   <Text style={styles.occupancyText}>
-                    {`${toArabicDigits(enrolled)} / ${toArabicDigits(circle.maxStudents)} طالب`}
+                    {t("admin.studentsFraction", {
+                      enrolled: formatDigits(enrolled),
+                      max: formatDigits(circle.maxStudents),
+                    })}
                   </Text>
-                  {isFull ? <Text style={styles.fullChip}>مكتملة</Text> : null}
+                  {isFull ? (
+                    <Text style={styles.fullChip}>{t("admin.filterFull")}</Text>
+                  ) : null}
                 </View>
                 <Text style={styles.occupancyPercent}>
-                  {`${toArabicDigits(percent)}%`}
+                  {`${formatDigits(percent)}%`}
                 </Text>
               </View>
 
@@ -147,7 +153,7 @@ export default function CirclesTab({
                     { color: active ? "#9B2C2C" : THEME.colors.primary },
                   ]}
                 >
-                  {active ? "إيقاف الحلقة" : "تفعيل الحلقة"}
+                  {active ? t("admin.pauseCircle") : t("admin.activateCircle")}
                 </Text>
               </Pressable>
 
@@ -158,7 +164,7 @@ export default function CirclesTab({
                 }
               >
                 <BookOpen size={14} color={THEME.colors.textSecondary} />
-                <Text style={styles.detailsBtnText}>التفاصيل</Text>
+                <Text style={styles.detailsBtnText}>{t("circles.detailsBtn")}</Text>
               </Pressable>
             </View>
           </View>
@@ -166,9 +172,7 @@ export default function CirclesTab({
       })}
 
       {circles.length === 0 ? (
-        <Text style={styles.emptyText}>
-          لا توجد حلقات مطابقة للبحث أو التصنيف المحدد.
-        </Text>
+        <Text style={styles.emptyText}>{t("admin.emptyFilteredCircles")}</Text>
       ) : null}
     </View>
   );

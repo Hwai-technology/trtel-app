@@ -1,9 +1,9 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Play, BookOpen } from "lucide-react-native";
 import { SavedVerse } from "@/context/SavedVersesContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppCardMenu from "@/components/ui/AppCardMenu";
 import { THEME } from "@/constants/theme";
-import { toArabicDigits } from "@/utils/arabic";
 import { formatRelativeDate } from "@/utils/date";
 
 
@@ -27,10 +27,11 @@ export default function SavedVerseCard({
   onPlay,
   onOpenInMushaf,
 }: SavedVerseCardProps) {
+  const { t, formatDigits, locale } = useTranslation();
   const meta = [
-    `الصفحة ${toArabicDigits(verse.page)}`,
-    `الجزء ${toArabicDigits(verse.juz)}`,
-    `حُفظت ${formatRelativeDate(verse.savedAt)}`,
+    t("quran.pagePrefix", { page: formatDigits(verse.page) }),
+    t("quran.juzLabel", { juz: formatDigits(verse.juz) }),
+    t("quran.savedAtLabel", { date: formatRelativeDate(verse.savedAt, locale) }),
   ].join(" · ");
 
   return (
@@ -38,14 +39,20 @@ export default function SavedVerseCard({
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <View style={styles.dot} />
-          <Text style={styles.title}>{`سورة ${verse.surahName}`}</Text>
-          <Text style={styles.ayahLabel}>{`الآية ${toArabicDigits(verse.ayahNumber)}`}</Text>
+          <Text style={styles.title}>
+            {t("quran.surahPrefix", { name: verse.surahName })}
+          </Text>
+          <Text style={styles.ayahLabel}>
+            {t("quran.ayahPrefix", { number: formatDigits(verse.ayahNumber) })}
+          </Text>
         </View>
 
         <AppCardMenu
           open={menuOpen}
           onToggle={onToggleMenu}
-          items={[{ label: "إزالة من المحفوظات", onPress: onRemove, danger: true }]}
+          items={[
+            { label: t("quran.removeFromSaved"), onPress: onRemove, danger: true },
+          ]}
         />
       </View>
 
@@ -61,7 +68,7 @@ export default function SavedVerseCard({
 
           <Pressable style={styles.mushafButton} onPress={onOpenInMushaf}>
             <BookOpen size={14} color={THEME.colors.primary} />
-            <Text style={styles.mushafText}>المصحف</Text>
+            <Text style={styles.mushafText}>{t("quran.mushafBtn")}</Text>
           </Pressable>
         </View>
       </View>

@@ -1,4 +1,12 @@
-import { View, Text, Image, Pressable, ScrollView } from "react-native";
+import { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  View,
+  Text,
+  Image,
+  Pressable,
+  ScrollView,
+} from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
@@ -8,6 +16,7 @@ import {
   Landmark,
   ListPlus,
   PenLine,
+  Search,
   Sprout,
   Sparkles,
   Sun,
@@ -15,17 +24,15 @@ import {
 } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import {
-  AZKAR_CATEGORIES,
-  DUA_COLLECTIONS,
-  MOODS,
-  getCategory,
-} from "@/constants/azkar";
-import { countLabel, toArabicDigits } from "@/utils/arabic";
+import { DUA_COLLECTIONS, MOODS } from "@/constants/azkar";
 import { chunk } from "@/utils/array";
+import { normalizeArabic } from "@/utils/arabic";
+import { useAdhkarData } from "@/hooks/useAdhkarData";
 import { useAzkarProgress } from "@/context/AzkarProgressContext";
 import { useCustomAzkar } from "@/context/CustomAzkarContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
+import AppInput from "@/components/ui/AppInput";
 import LibrarySectionCard from "@/components/ui/LibrarySectionCard";
 
 import AzkarGroupCard from "@/components/azkar/AzkarGroupCard";
@@ -33,12 +40,10 @@ import { DayAzkarTile, WorshipTile } from "@/components/azkar/AzkarTiles";
 import MoodCard from "@/components/azkar/MoodCard";
 import DuaCollectionCard from "@/components/azkar/DuaCollectionCard";
 import { CATEGORY_ICONS, COLLECTION_STYLES } from "@/components/azkar/icons";
-import ContinueCard from "@/components/azkar/ContinueCard.";
+import ContinueCard from "@/components/azkar/ContinueCard";
 
 import {
   BROWN,
-  DHIKR_FORMS,
-  DUA_FORMS,
   formatCustomPreview,
   getAzkarProgressLabels,
   TAB_BAR_HEIGHT,
@@ -48,32 +53,53 @@ import { styles } from "./styles";
 export default function AzkarHomeScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { t, formatDigits } = useTranslation();
+  const { categories, loading: loadingAdhkar, getCategoryById } = useAdhkarData();
   const { lastCategoryId, getStats } = useAzkarProgress();
   const { customAzkar } = useCustomAzkar();
+  const [hisnQuery, setHisnQuery] = useState("");
+  const [showAllHisn, setShowAllHisn] = useState(false);
 
-  const dailyCategories = AZKAR_CATEGORIES.filter((c) => c.group === "daily");
-  const worshipCategories = AZKAR_CATEGORIES.filter((c) => c.group === "worship");
+  const dailyCategories = useMemo(
+    () => categories.filter((c) => c.group === "daily"),
+    [categories],
+  );
+  const worshipCategories = useMemo(
+    () => categories.filter((c) => c.group === "worship" && !c.id.startsWith("hisn-")),
+    [categories],
+  );
+  const hisnCategories = useMemo(() => {
+    const allHisn = categories.filter((c) => c.id.startsWith("hisn-"));
+    const needle = normalizeArabic(hisnQuery.trim());
+    if (!needle) return allHisn;
+    return allHisn.filter((c) => normalizeArabic(c.title).includes(needle));
+  }, [categories, hisnQuery]);
+  const visibleHisn = showAllHisn ? hisnCategories : hisnCategories.slice(0, 8);
   const featuredCollections = DUA_COLLECTIONS.filter((c) => c.group === "featured");
 
-  // القسم اللي بنكمّل فيه: آخر قسم قريتي منه، أو أول قسم يومي
-  const activeCategory = getCategory(lastCategoryId ?? undefined) ?? dailyCategories[0];
+  const activeCategory =
+    getCategoryById(lastCategoryId ?? undefined) ?? dailyCategories[0] ?? categories[0];
   const stats = getStats(activeCategory);
 
   const customPreview = customAzkar[0] ? formatCustomPreview(customAzkar[0].text) : "";
 
   const go = (path: string) => router.push(path as Href);
 
-  const { statusLabel, remainingLabel } = getAzkarProgressLabels({
-    total: stats.total,
-    completed: stats.completed,
-    remaining: stats.remaining,
-    started: stats.completed > 0,
-  });
+  const { statusLabel, remainingLabel } = getAzkarProgressLabels(
+    {
+      total: stats.total,
+      completed: stats.completed,
+      remaining: stats.remaining,
+      started: stats.completed > 0,
+    },
+    t,
+    formatDigits,
+  );
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="الأذكار والأدعية"
+        title={t("azkar.pageTitle")}
         onBack={() => router.navigate("/" as Href)}
         logo={
           <Image
@@ -92,12 +118,19 @@ export default function AzkarHomeScreen() {
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       >
-        {/* ١) تابع وردك */}
         <ContinueCard
           statusLabel={statusLabel}
-          categoryTitle={activeCategory.title}
-          positionLabel={stats.currentDhikr?.title ?? "—"}
-          percentLabel={`مكتمل ${toArabicDigits(stats.percent)}%`}
+          categoryTitle={
+            activeCategory.titleKey ? t(activeCategory.titleKey) : activeCategory.title
+          }
+          positionLabel={
+            stats.currentDhikr?.titleKey
+              ? t(stats.currentDhikr.titleKey)
+              : (stats.currentDhikr?.title ?? "—")
+          }
+          percentLabel={t("azkar.completedPercent", {
+            percent: formatDigits(stats.percent),
+          })}
           remainingLabel={remainingLabel}
           percent={stats.percent}
           onContinue={() =>
@@ -107,20 +140,16 @@ export default function AzkarHomeScreen() {
           }
         />
 
-        {/* ٢) أذكار اليوم */}
         <AzkarGroupCard
           tint="#F6EBD0"
           chipIcon={<SunMoon size={14} color={BROWN} />}
-          chipLabel="اليوم والليلة"
+          chipLabel={t("azkar.dayChip")}
           chipColor={BROWN}
-          sideLabel={countLabel(dailyCategories.length, {
-            one: "مجموعة رئيسية واحدة",
-            two: "مجموعتان رئيسيتان",
-            few: "مجموعات رئيسية",
-            many: "مجموعة رئيسية",
+          sideLabel={t("azkar.dayCount", {
+            count: formatDigits(dailyCategories.length),
           })}
-          title="أذكار اليوم"
-          description="أذكار ترافق يومك وتفيض على قلبك بالسكينة والبركة من بزوغ الفجر حتى المنام."
+          title={t("azkar.dayTitle")}
+          description={t("azkar.dayDesc")}
           watermark={<Sun size={84} color={BROWN} />}
           footer={
             <Pressable
@@ -128,7 +157,7 @@ export default function AzkarHomeScreen() {
               onPress={() => go("/azkar/category/morning")}
             >
               <ArrowLeft size={14} color={BROWN} />
-              <Text style={styles.footerLinkText}>استعراض أذكار اليوم كاملة</Text>
+              <Text style={styles.footerLinkText}>{t("azkar.viewAllDay")}</Text>
             </Pressable>
           }
         >
@@ -140,8 +169,10 @@ export default function AzkarHomeScreen() {
                 <DayAzkarTile
                   key={category.id}
                   icon={Icon ? <Icon size={22} color={BROWN} /> : null}
-                  title={category.title}
-                  count={countLabel(category.dhikrs.length, DHIKR_FORMS)}
+                  title={category.titleKey ? t(category.titleKey) : category.title}
+                  count={t("azkar.dhikrCount", {
+                    count: formatDigits(category.dhikrs.length),
+                  })}
                   onPress={() => go(`/azkar/category/${category.id}`)}
                 />
               );
@@ -149,20 +180,16 @@ export default function AzkarHomeScreen() {
           </View>
         </AzkarGroupCard>
 
-        {/* ٣) أذكار العبادات */}
         <AzkarGroupCard
           tint="#DFF1E8"
           chipIcon={<BookOpen size={14} color={THEME.colors.primary} />}
-          chipLabel="الشعائر والطاعات"
+          chipLabel={t("azkar.worshipChip")}
           chipColor={THEME.colors.primary}
-          sideLabel={countLabel(worshipCategories.length, {
-            one: "باب مبارك",
-            two: "بابان مباركان",
-            few: "أبواب مباركة",
-            many: "باباً مباركاً",
+          sideLabel={t("azkar.worshipCount", {
+            count: formatDigits(worshipCategories.length),
           })}
-          title="أذكار العبادات"
-          description="أذكار ترفع شأن عباداتك، وتبني صلتك بربك في مسجده وصلاته وطهارته."
+          title={t("azkar.worshipTitle")}
+          description={t("azkar.worshipDesc")}
           watermark={<Landmark size={84} color={THEME.colors.primary} />}
         >
           <View style={styles.worshipGrid}>
@@ -175,50 +202,53 @@ export default function AzkarHomeScreen() {
                     <WorshipTile
                       key={category.id}
                       icon={Icon ? <Icon size={16} color={THEME.colors.primary} /> : null}
-                      title={category.title}
-                      subtitle={category.subtitle}
+                      title={category.titleKey ? t(category.titleKey) : category.title}
+                      subtitle={
+                        category.subtitleKey ? t(category.subtitleKey) : category.subtitle
+                      }
                       onPress={() => go(`/azkar/category/${category.id}`)}
                     />
                   );
                 })}
 
-                {/* لو الصف فيه بطاقة وحدة، بنحط مكان فاضي لتضل بنص العرض */}
                 {row.length === 1 && <View style={styles.filler} />}
               </View>
             ))}
           </View>
         </AzkarGroupCard>
 
-        {/* ٤) أذكاري الخاصة  ← أخ للبطاقات (مو جوّا أي حلقة ولا صف) */}
         <LibrarySectionCard
           icon={<ListPlus size={20} color={BROWN} />}
           iconTint="#F5E6C4"
-          title="أذكاري الخاصة"
+          title={t("azkar.customTitle")}
           badge={
-            customAzkar.length === 0 ? "جديد" : countLabel(customAzkar.length, DHIKR_FORMS)
+            customAzkar.length === 0
+              ? t("azkar.customNewBadge")
+              : t("azkar.customCount", { count: formatDigits(customAzkar.length) })
           }
           badgeTint="#F5DCA8"
           badgeColor={BROWN}
-          subtitle="أذكارك التي تضيفها بنفسك، وترجع إليها وقت ما تحتاج"
+          subtitle={t("azkar.customSubtitle")}
           footerIcon={<PenLine size={14} color={THEME.colors.textSecondary} />}
           footerText={
-            customPreview ? `آخر ما أضفت: «${customPreview}»` : "أضف أول ذكر لك"
+            customPreview
+              ? t("azkar.customLastAdded", { preview: customPreview })
+              : t("azkar.customAddFirst")
           }
-          actionLabel={customAzkar.length === 0 ? "ابدأ" : "عرض"}
+          actionLabel={
+            customAzkar.length === 0 ? t("azkar.customStart") : t("azkar.customView")
+          }
           onPress={() => go("/azkar/custom")}
         />
 
-        {/* ٥) بماذا تشعر اليوم؟ */}
         <View style={styles.section}>
           <View style={styles.overline}>
             <Sprout size={14} color={THEME.colors.textSecondary} />
-            <Text style={styles.overlineText}>ملاذ الروح والوجدان</Text>
+            <Text style={styles.overlineText}>{t("azkar.feelingsOverline")}</Text>
           </View>
 
-          <Text style={styles.sectionTitle}>بماذا تشعر اليوم؟</Text>
-          <Text style={styles.sectionSubtitle}>
-            اختر ما يختلج في صدرك، ودع آيات الوحي ودعاء النبوة يبلسمان قلبك.
-          </Text>
+          <Text style={styles.sectionTitle}>{t("azkar.feelingsTitle")}</Text>
+          <Text style={styles.sectionSubtitle}>{t("azkar.feelingsDesc")}</Text>
 
           <View style={styles.moodGrid}>
             {chunk(MOODS, 2).map((row, rowIndex) => (
@@ -226,8 +256,8 @@ export default function AzkarHomeScreen() {
                 {row.map((mood) => (
                   <MoodCard
                     key={mood.id}
-                    title={mood.title}
-                    subtitle={mood.subtitle}
+                    title={mood.titleKey ? t(mood.titleKey) : mood.title}
+                    subtitle={mood.subtitleKey ? t(mood.subtitleKey) : mood.subtitle}
                     onPress={() => go(`/azkar/duas/${mood.id}`)}
                   />
                 ))}
@@ -236,37 +266,33 @@ export default function AzkarHomeScreen() {
           </View>
         </View>
 
-        {/* ٦) الشكر والفرج */}
         <Pressable style={styles.banner} onPress={() => go("/azkar/duas/gratitude")}>
           <Sparkles size={26} color="#D9A441" fill="#F2CF7E" />
 
           <View style={styles.bannerTexts}>
-            <Text style={styles.bannerTitle}>الشكر والفرج المستبشر</Text>
+            <Text style={styles.bannerTitle}>{t("azkar.gratitudeBannerTitle")}</Text>
             <Text style={styles.bannerSubtitle}>
-              أدعية الحمد والمزيد من فضل الله وعطاياه
+              {t("azkar.gratitudeBannerDesc")}
             </Text>
           </View>
 
           <ArrowLeft size={18} color={BROWN} />
         </Pressable>
 
-        {/* ٧) الأدعية المأثورة والجامعة */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>الأدعية المأثورة والجامعة</Text>
+            <Text style={styles.sectionTitle}>{t("azkar.duasTitle")}</Text>
 
             <Pressable
               style={styles.viewAll}
               onPress={() => go("/azkar/duas/quran")}
             >
               <ArrowLeft size={14} color={THEME.colors.primary} />
-              <Text style={styles.viewAllText}>عرض الكل</Text>
+              <Text style={styles.viewAllText}>{t("home.viewAll")}</Text>
             </Pressable>
           </View>
 
-          <Text style={styles.sectionSubtitle}>
-            دعوات القرآن الخالدة وجوامع الكلم النبوي الشريف
-          </Text>
+          <Text style={styles.sectionSubtitle}>{t("azkar.duasDesc")}</Text>
         </View>
 
         <View style={styles.collections}>
@@ -280,15 +306,84 @@ export default function AzkarHomeScreen() {
                 key={collection.id}
                 icon={Icon ? <Icon size={18} color={style.color} /> : null}
                 iconTint={style?.tint ?? "#EEEBE0"}
-                title={collection.title}
-                countLabel={countLabel(collection.duas.length, DUA_FORMS)}
+                title={
+                  collection.titleKey ? t(collection.titleKey) : collection.title
+                }
+                countLabel={t("azkar.duaCount", {
+                  count: formatDigits(collection.duas.length),
+                })}
                 previewText={preview?.text ?? ""}
-                previewSource={preview?.source ?? ""}
+                previewSource={
+                  preview?.sourceKey ? t(preview.sourceKey) : (preview?.source ?? "")
+                }
                 onPress={() => go(`/azkar/duas/${collection.id}`)}
               />
             );
           })}
         </View>
+
+        <AzkarGroupCard
+          tint="#E6F2EE"
+          chipIcon={<BookOpen size={14} color={THEME.colors.primary} />}
+          chipLabel={t("azkar.hisnSectionChip")}
+          chipColor={THEME.colors.primary}
+          sideLabel={t("azkar.hisnChaptersCount", {
+            count: formatDigits(hisnCategories.length),
+          })}
+          title={t("azkar.hisnSectionTitle")}
+          description={t("azkar.hisnSectionDesc")}
+          watermark={<BookOpen size={84} color={THEME.colors.primary} />}
+        >
+          <View style={{ gap: 10 }}>
+            <AppInput
+              value={hisnQuery}
+              onChangeText={setHisnQuery}
+              placeholder={t("azkar.hisnSearchPlaceholder")}
+              icon={<Search size={18} color={THEME.colors.textSecondary} />}
+            />
+
+            {loadingAdhkar && hisnCategories.length === 0 ? (
+              <View style={{ paddingVertical: 18, alignItems: "center", gap: 8 }}>
+                <ActivityIndicator color={THEME.colors.primary} />
+                <Text style={styles.sectionSubtitle}>{t("azkar.loadingAzkar")}</Text>
+              </View>
+            ) : (
+              <View style={styles.worshipGrid}>
+                {chunk(visibleHisn, 2).map((row, rowIndex) => (
+                  <View key={rowIndex} style={styles.gridRow}>
+                    {row.map((category) => (
+                      <WorshipTile
+                        key={category.id}
+                        icon={<BookOpen size={16} color={THEME.colors.primary} />}
+                        title={category.title}
+                        subtitle={t("azkar.dhikrCount", {
+                          count: formatDigits(category.dhikrs.length),
+                        })}
+                        onPress={() => go(`/azkar/category/${category.id}`)}
+                      />
+                    ))}
+                    {row.length === 1 && <View style={styles.filler} />}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {hisnCategories.length > 8 ? (
+              <Pressable
+                style={styles.footerLink}
+                onPress={() => setShowAllHisn((prev) => !prev)}
+              >
+                <Text
+                  style={[styles.footerLinkText, { color: THEME.colors.primary }]}
+                >
+                  {showAllHisn
+                    ? t("azkar.hisnShowLess")
+                    : `${t("azkar.hisnShowMore")} (${formatDigits(hisnCategories.length)})`}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </AzkarGroupCard>
       </ScrollView>
     </SafeAreaView>
   );

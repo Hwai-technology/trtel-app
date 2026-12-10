@@ -8,9 +8,9 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
 import { BadgeCheck, Search } from "lucide-react-native";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
 import { THEME } from "@/constants/theme";
 import {
-  CIRCLES,
   STATUS_FILTERS,
   type StatusFilter,
 } from "@/constants/circles";
@@ -27,22 +27,25 @@ const TAB_BAR_HEIGHT = 64;
 export default function CirclesHomeScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { getStatus } = useCircleRequests();
+  const { t, formatDigits } = useTranslation();
+  const { circles: allCircles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
+  const statusOptions = STATUS_FILTERS.map((opt) => ({
+    label: t(opt.labelKey),
+    value: opt.value,
+  }));
+
   const go = (path: string) => router.push(path as Href);
-  const pendingRequests = CIRCLES.filter(
+  const pendingRequests = allCircles.filter(
     (c) => getStatus(c) === "pending",
   ).length;
-  const activeCircles = CIRCLES.filter(
+  const activeCircles = allCircles.filter(
     (c) => getStatus(c) === "accepted",
   ).length;
-  //   const matchesStatus =
-  //     statusFilter === "all" || getStatus(circle) === statusFilter;
-  // الفلترة: الحالة AND البحث (لازم يتحقق الاتنين)
   const needle = normalizeArabic(toEnglishDigits(query));
-  const circles = CIRCLES.filter((circle) => {
+  const circles = allCircles.filter((circle) => {
     const matchesStatus =
       statusFilter === "all" || getStatus(circle) === statusFilter;
 
@@ -58,8 +61,8 @@ export default function CirclesHomeScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="المقرأة"
-        subtitle="حلقات القرآن الكريم"
+        title={t("circles.hubTitle")}
+        subtitle={t("circles.hubSubtitle")}
         onBack={() => router.navigate("/" as Href)}
         logo={
           <Image
@@ -79,57 +82,56 @@ export default function CirclesHomeScreen() {
           { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
         ]}
       >
-        {/* ١) البوابة */}
         <PortalCard
-          badge="بوابة الحلقات القرآنية"
-          title="رحلتك مع القرآن تبدأ من هنا"
-          description="اكتشف حلقات القرآن وانضم إلى الحلقة المناسبة لك، وتعلم الحفظ والتلاوة بإشراف نخبة من المعلمين المعتمدين."
+          badge={t("circles.heroBadge")}
+          title={t("circles.heroTitle")}
+          description={t("circles.heroDesc")}
         />
 
-        {/* ٢) مساحاتي القرآنية */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>مساحاتي القرآنية</Text>
+          <Text style={styles.sectionTitle}>{t("circles.mySpaces")}</Text>
 
           <View style={styles.spacesRow}>
             <SpaceCard
               badge={
                 pendingRequests > 0
-                  ? `${pendingRequests} قيد المراجعة`
-                  : "لا طلبات"
+                  ? t("circles.pendingBadge", { count: formatDigits(pendingRequests) })
+                  : t("circles.noRequestsBadge")
               }
               badgeTone={pendingRequests > 0 ? "green" : "gray"}
-              title="طلباتي"
-              description="تابع حالة طلبات الانضمام إلى الحلقات."
-              actionLabel="فتح الطلبات"
+              title={t("circles.myRequests")}
+              description={t("circles.myRequestsDesc")}
+              actionLabel={t("circles.openRequests")}
               onPress={() => go("/circle-requests")}
             />
 
             <SpaceCard
               badge={
-                activeCircles > 0 ? `${activeCircles} حلقة نشطة` : "لا حلقات"
+                activeCircles > 0
+                  ? t("circles.activeCirclesBadge", { count: formatDigits(activeCircles) })
+                  : t("circles.noCirclesBadge")
               }
               badgeTone="gray"
-              title="حلقاتي"
-              description="الوصول إلى الحلقات التي انضممت إليها."
-              actionLabel="دخول الحلقات"
+              title={t("circles.myCircles")}
+              description={t("circles.myCirclesDesc")}
+              actionLabel={t("circles.enterCircles")}
               onPress={() => go("/circles/my-circles")}
             />
           </View>
         </View>
 
-        {/* ٣) استكشف الحلقات: بحث + تابات + قائمة */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>استكشف الحلقات</Text>
+          <Text style={styles.sectionTitle}>{t("circles.exploreCircles")}</Text>
 
           <AppInput
             value={query}
             onChangeText={setQuery}
-            placeholder="ابحث عن حلقة أو معلم"
+            placeholder={t("circles.searchPlaceholder")}
             icon={<Search size={20} color={THEME.colors.textSecondary} />}
           />
 
           <AppFilterTabs
-            options={STATUS_FILTERS}
+            options={statusOptions}
             value={statusFilter}
             onChange={(value) => setStatusFilter(value as StatusFilter)}
           />
@@ -153,19 +155,16 @@ export default function CirclesHomeScreen() {
             {circles.length === 0 && (
               <Text style={styles.empty}>
                 {needle !== ""
-                  ? "لا توجد حلقات مطابقة لبحثك."
-                  : "لا توجد حلقات ضمن هذا التصنيف."}
+                  ? t("circles.emptySearch")
+                  : t("circles.emptyCategory")}
               </Text>
             )}
           </View>
         </View>
 
-        {/* ٤) ملاحظة بالآخر */}
         <View style={styles.footerNote}>
           <BadgeCheck size={16} color="#C9A24D" />
-          <Text style={styles.footerNoteText}>
-            جميع حلقات المقرأة معتمدة وتخضع لضوابط التلاوة الموثوقة
-          </Text>
+          <Text style={styles.footerNoteText}>{t("circles.footerTrust")}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

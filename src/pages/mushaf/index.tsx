@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  PanResponder,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -10,7 +17,7 @@ import { useSavedVerses } from "@/context/SavedVersesContext";
 import { THEME } from "@/constants/theme";
 import { SURAHS } from "@/constants/surahs";
 import { type Ayah } from "@/constants/mushaf";
-import { fetchAyahTafsir } from "@/constants/tafsir";
+import { fetchAyahTafsir } from "@/services/tafsirApi";
 import { toArabicDigits, versesLabel } from "@/utils/arabic";
 import { useNotes } from "@/context/NotesContext";
 import { useBookmarks } from "@/context/BookmarksContext";
@@ -21,6 +28,8 @@ import AppBar from "@/components/ui/AppBar";
 import AppFilterTabs from "@/components/ui/AppFilterTabs";
 import type { QuickActionId } from "@/components/ui/AppQuickActions";
 import MushafPageStrip from "@/components/quran/MushafPageStrip";
+import ReciterPickerSheet from "@/components/quran/ReciterPickerSheet";
+import MiniPlayer from "@/pages/reciters/MiniPlayer";
 
 import MushafBody, { MushafPager } from "./MushafBody";
 import MushafModals from "./MushafModals";
@@ -29,7 +38,7 @@ import {
   ayahKey,
   formatSurahTitle,
   PANEL_SWITCH_DELAY,
-  READING_TABS,
+  READING_TAB_KEYS,
   resolveSurahForPage,
   TAB_BAR_HEIGHT,
   useMushafLoader,
@@ -52,16 +61,29 @@ export default function MushafPageView() {
   const { isSaved, toggleSaved } = useSavedVerses();
   const { addNote } = useNotes();
   const { isBookmarked, toggleBookmark } = useBookmarks();
-  const { fontSize, setFontSize } = useSettings();
-  const { reciters, favoriteReciterIds, playSurah } = useQuranAudio();
+  const { fontSize, setFontSize, t, formatDigits, locale } = useSettings();
+  const {
+    currentTrack,
+    isPlaying,
+    isBuffering,
+    togglePlayPause,
+    stopAudio,
+  } = useQuranAudio();
 
   const pageNumber = Math.min(604, Math.max(1, Number(page) || 1));
-  const { mushafPage, loadingPage, loadError } = useMushafLoader(pageNumber);
+  const { mushafPage, loadingPage, loadErrorKey, retry } =
+    useMushafLoader(pageNumber);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [ayahActive, setAyahActive] = useState(false);
   const [panel, setPanel] = useState<Panel>("none");
   const [previewFontSize, setPreviewFontSize] = useState<number | null>(null);
   const [tafsirText, setTafsirText] = useState<string | null>(null);
+  const [pickerSurahId, setPickerSurahId] = useState<number | null>(null);
+  const [showChrome, setShowChrome] = useState(false);
+
+  const toggleChrome = useCallback(() => {
+    setShowChrome((prev) => !prev);
+  }, []);
 
   useEffect(() => {
     setSelectedKey(null);
@@ -69,12 +91,19 @@ export default function MushafPageView() {
   }, [pageNumber]);
 
   const surah = resolveSurahForPage(pageNumber, mushafPage?.surahId);
-  const pageLabel = toArabicDigits(pageNumber);
+  const pageLabel = formatDigits(pageNumber);
   const surahTitle = formatSurahTitle(surah.name);
-  const surahType = surah.type === "makki" ? "مكية" : "مدنية";
+  const surahType = surah.type === "makki" ? t("quran.makki") : t("quran.madani");
   const juzLabel =
-    mushafPage?.juzLabel ??
-    `الجزء ${toArabicDigits(Math.min(30, Math.max(1, Math.ceil(pageNumber / 20))))}`;
+    locale === "ar" && mushafPage?.juzLabel
+      ? mushafPage.juzLabel
+      : t("quran.juzLabel", {
+          juz: formatDigits(Math.min(30, Math.max(1, Math.ceil(pageNumber / 20)))),
+        });
+  const readingTabs = READING_TAB_KEYS.map((tab) => ({
+    label: t(tab.labelKey),
+    value: tab.value,
+  }));
 
   const effectiveFontSize = previewFontSize ?? fontSize;
   const pageHasBookmark =
@@ -119,10 +148,10 @@ export default function MushafPageView() {
     } else if (action === "note") {
       openAfterSheet("note");
     } else if (action === "tafsir") {
-      setTafsirText("جاري تحميل التفسير...");
+      setTafsirText(t("quran.loadingTafsir"));
       openAfterSheet("tafsir");
       void fetchAyahTafsir(selectedAyah.surahId, selectedAyah.number).then(
-        setTafsirText,
+        (res) => setTafsirText(res ?? t("errors.tafsirLoadFailed")),
       );
     } else if (action === "bookmark") {
       toggleBookmark({
@@ -144,47 +173,52 @@ export default function MushafPageView() {
       setPreviewFontSize(fontSize);
       setPanel("font");
     } else if (value === "audio") {
-      const preferred =
-        reciters.find((r) => favoriteReciterIds.includes(r.id)) ?? reciters[0];
-      if (preferred) void playSurah(preferred, surah.id);
-      else router.push("/reciters" as Href);
+      setPickerSurahId(surah.id);
     } else if (value === "library") {
       router.push("/library" as Href);
     }
   };
 
-  const goToPage = (nextPage: number) => {
-    const clamped = Math.min(604, Math.max(1, nextPage));
-    if (clamped !== pageNumber) router.replace(`/quran/${clamped}` as Href);
-  };
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      const clamped = Math.min(604, Math.max(1, nextPage));
+      if (clamped !== pageNumber) router.replace(`/quran/${clamped}` as Href);
+    },
+    [pageNumber],
+  );
+
+  // Horizontal swipe gesture for Mushaf page turning (RTL book: swipe right = next page, swipe left = previous page)
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          Math.abs(gesture.dx) > 28 &&
+          Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.4,
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dx > 50) {
+            goToPage(pageNumber + 1);
+          } else if (gesture.dx < -50) {
+            goToPage(pageNumber - 1);
+          }
+        },
+      }),
+    [goToPage, pageNumber],
+  );
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <AppBar
-        title={surahTitle}
-        badge={`${surahType} · ${versesLabel(surah.versesCount)}`}
-        logo={logo}
-      />
-
-      <View style={[styles.tabs, contentContainer]}>
-        <AppFilterTabs
-          options={READING_TABS}
-          value="reading"
-          onChange={handleTabChange}
-        />
-      </View>
-
+    <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View
         style={[
           styles.page,
           contentContainer,
-          { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 12 },
+          { paddingBottom: insets.bottom > 0 ? 8 : 12 },
         ]}
+        {...panResponder.panHandlers}
       >
         <MushafPageStrip
           edge="top"
           right={juzLabel}
-          center={`صفحة ${pageLabel}`}
+          center={t("quran.pageLabel", { page: pageLabel })}
           left={surahTitle}
           highlightCenter
           bookmarked={pageHasBookmark}
@@ -193,41 +227,93 @@ export default function MushafPageView() {
         {loadingPage && !mushafPage ? (
           <View style={styles.emptyWrap}>
             <ActivityIndicator size="large" color={THEME.colors.primary} />
-            <Text style={styles.empty}>جاري تحميل الصفحة من المصحف...</Text>
+            <Text style={styles.empty}>{t("quran.loadingPage")}</Text>
           </View>
-        ) : loadError && !mushafPage ? (
+        ) : loadErrorKey && !mushafPage ? (
           <View style={styles.emptyWrap}>
-            <Text style={styles.empty}>{loadError}</Text>
+            <Text style={styles.empty}>{t(loadErrorKey)}</Text>
+            <Pressable
+              onPress={retry}
+              style={{
+                marginTop: 12,
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 10,
+                backgroundColor: THEME.colors.primary,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: THEME.typography.fontFamily.bold,
+                  fontSize: 13,
+                  color: "#FFFFFF",
+                }}
+              >
+                {t("common.retry")}
+              </Text>
+            </Pressable>
           </View>
         ) : (
           <MushafBody
+            pageNumber={pageNumber}
             startsSurah={startsSurah}
             surahTitle={surahTitle}
             surahMeta={`${surahType} · ${versesLabel(surah.versesCount)}`}
             showBasmala={showBasmala}
             basmalaAyah={basmalaAyah}
             bodyAyahs={bodyAyahs}
+            allAyahs={mushafPage?.ayahs ?? bodyAyahs}
+            lines={mushafPage?.lines}
             effectiveFontSize={effectiveFontSize}
             ayahActive={ayahActive}
             selectedKey={selectedKey}
             isBookmarked={isBookmarked}
             onAyahPress={handleAyahPress}
+            onToggleChrome={toggleChrome}
           />
         )}
 
-        <MushafPager
-          pageNumber={pageNumber}
-          pageLabel={pageLabel}
-          onGoToPage={goToPage}
-        />
-
         <MushafPageStrip
           edge="bottom"
-          right={mushafPage?.hizbLabel ?? juzLabel}
-          center={`• صفحة ${pageLabel} •`}
+          right={locale === "ar" ? (mushafPage?.hizbLabel ?? juzLabel) : juzLabel}
+          center={t("quran.pageBullet", { page: pageLabel })}
           left={surahTitle}
         />
       </View>
+
+      {showChrome ? (
+        <View style={[styles.topOverlay, { paddingTop: insets.top }]}>
+          <AppBar
+            title={surahTitle}
+            badge={`${surahType} · ${versesLabel(surah.versesCount)}`}
+            logo={logo}
+          />
+          <View style={[styles.tabs, contentContainer]}>
+            <AppFilterTabs
+              options={readingTabs}
+              value="reading"
+              onChange={handleTabChange}
+            />
+          </View>
+        </View>
+      ) : null}
+
+      {showChrome ? (
+        <View
+          style={[
+            styles.bottomOverlay,
+            { paddingBottom: Math.max(insets.bottom, 10) },
+          ]}
+        >
+          <View style={contentContainer}>
+            <MushafPager
+              pageNumber={pageNumber}
+              pageLabel={pageLabel}
+              onGoToPage={goToPage}
+            />
+          </View>
+        </View>
+      ) : null}
 
       <MushafModals
         panel={panel}
@@ -262,10 +348,8 @@ export default function MushafPageView() {
         onQuickAction={handleQuickAction}
         onRepeatListen={() => {
           if (!selectedAyah) return;
-          const preferred =
-            reciters.find((r) => favoriteReciterIds.includes(r.id)) ??
-            reciters[0];
-          if (preferred) void playSurah(preferred, selectedAyah.surahId);
+          closePanel();
+          setPickerSurahId(selectedAyah.surahId);
         }}
         onSaveNote={(text) => {
           if (!selectedAyah || !mushafPage) return;
@@ -285,6 +369,25 @@ export default function MushafPageView() {
           setFontSize(effectiveFontSize);
           closePanel();
         }}
+      />
+
+      {currentTrack ? (
+        <MiniPlayer
+          track={currentTrack}
+          isPlaying={isPlaying}
+          isBuffering={isBuffering}
+          bottomInset={insets.bottom}
+          bottomOffset={TAB_BAR_HEIGHT + insets.bottom + 4}
+          onTogglePlayPause={togglePlayPause}
+          onStop={stopAudio}
+          onSwitchReciter={() => setPickerSurahId(currentTrack.surahId)}
+        />
+      ) : null}
+
+      <ReciterPickerSheet
+        visible={pickerSurahId !== null}
+        surahId={pickerSurahId}
+        onClose={() => setPickerSurahId(null)}
       />
     </SafeAreaView>
   );

@@ -5,8 +5,8 @@ import { Check, Info } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import { getCollectionOfDua, getDua } from "@/constants/azkar";
-import { ordinalLabel } from "@/utils/arabic";
 import { useDuaProgress } from "@/context/DuaProgressContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import RouteStub from "@/components/azkar/RouteStub";
@@ -19,24 +19,23 @@ const DUA_QUOTE = "«وَقَالَ رَبُّكُمُ ادْعُونِي أَس
 export default function DuaScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, formatDigits } = useTranslation();
   const { isRead, markRead, resetDuas } = useDuaProgress();
 
   const dua = getDua(id);
   const collection = getCollectionOfDua(id);
 
-  if (!dua) return <RouteStub title="الدعاء غير موجود" />;
+  if (!dua) return <RouteStub title={t("azkar.duaNotFound")} />;
 
   const read = isRead(dua.id);
   const index = collection?.duas.findIndex((d) => d.id === dua.id) ?? -1;
 
-  // الرجوع لقائمة المجموعة
   const goToList = () => {
     if (collection) router.dismissTo(`/azkar/duas/${collection.id}` as Href);
     else router.back();
   };
 
   const handlePress = () => {
-    // مقروء أصلاً: الزر بيلغي العلامة (وبنضل بالشاشة)
     if (read) {
       resetDuas([dua.id]);
       return;
@@ -49,8 +48,16 @@ export default function DuaScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title={collection?.title ?? "دعاء"}
-        subtitle={index >= 0 ? `الدعاء ${ordinalLabel(index + 1)}` : undefined}
+        title={
+          collection?.titleKey
+            ? t(collection.titleKey)
+            : (collection?.title ?? t("azkar.duaFallbackTitle"))
+        }
+        subtitle={
+          index >= 0
+            ? t("azkar.duaNumber", { num: formatDigits(index + 1) })
+            : undefined
+        }
         onBack={() => router.back()}
         logo={
           <Image
@@ -70,15 +77,15 @@ export default function DuaScreen() {
       >
         <DuaDetailCard
           text={dua.text}
-          source={dua.source}
+          source={dua.sourceKey ? t(dua.sourceKey) : dua.source}
           repeat={dua.repeat}
-          context={dua.context}
+          context={dua.contextKey ? t(dua.contextKey) : dua.context}
           isRead={read}
         />
 
         <View style={styles.actions}>
           <AppButton
-            title={read ? "إلغاء علامة المقروء" : "تمت القراءة"}
+            title={read ? t("azkar.unmarkRead") : t("azkar.markRead")}
             variant={read ? "secondary-white" : "primary"}
             onPress={handlePress}
             icon={read ? undefined : <Check size={18} color="#FFFFFF" />}
@@ -89,8 +96,8 @@ export default function DuaScreen() {
             <Info size={14} color={THEME.colors.textSecondary} />
             <Text style={styles.noteText}>
               {read
-                ? "قرأت هذا الدعاء. اضغط الزر إن أردت قراءته من جديد."
-                : "الضغط على الزر يحفظ قراءتك لهذا الدعاء ويُحدّث تقدمك في قائمة الأدعية."}
+                ? t("azkar.duaAlreadyReadHint")
+                : t("azkar.duaMarkReadHint")}
             </Text>
           </View>
         </View>

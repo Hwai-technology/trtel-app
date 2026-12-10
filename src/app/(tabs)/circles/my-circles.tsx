@@ -10,8 +10,9 @@ import { Search } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import { CIRCLES } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
+import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
-import { normalizeArabic, toArabicDigits } from "@/utils/arabic";
+import { normalizeArabic } from "@/utils/arabic";
 import AppBar from "@/components/ui/AppBar";
 import AppInput from "@/components/ui/AppInput";
 import AppButton from "@/components/ui/AppButton";
@@ -30,11 +31,12 @@ const logo = (
 export default function MyCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { getStatus } = useCircleRequests();
+  const { t, formatDigits } = useTranslation();
+  const { circles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
 
   const needle = normalizeArabic(query.trim());
-  const joinedCircles = CIRCLES.filter((c) => {
+  const joinedCircles = circles.filter((c) => {
     if (getStatus(c) !== "accepted") return false;
     if (!needle) return true;
     return normalizeArabic(
@@ -45,8 +47,8 @@ export default function MyCirclesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="حلقاتي"
-        badge={`${toArabicDigits(joinedCircles.length)} حلقة`}
+        title={t("circles.myCircles")}
+        badge={t("circles.circlesCount", { count: formatDigits(joinedCircles.length) })}
         logo={logo}
       />
 
@@ -62,7 +64,7 @@ export default function MyCirclesScreen() {
         <AppInput
           value={query}
           onChangeText={setQuery}
-          placeholder="ابحث في حلقاتك..."
+          placeholder={t("circles.searchMyPlaceholder")}
           icon={<Search size={18} color={THEME.colors.textSecondary} />}
         />
 
@@ -82,13 +84,11 @@ export default function MyCirclesScreen() {
         ) : (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>
-              {needle ? "لا توجد حلقات مطابقة لبحثك" : "لم تنضم إلى أي حلقة بعد"}
+              {needle ? t("circles.emptySearch") : t("circles.notJoinedAny")}
             </Text>
-            <Text style={styles.emptySub}>
-              استكشف حلقات المقرأة المتاحة وقدّم طلب انضمام للحلقة المناسبة لك.
-            </Text>
+            <Text style={styles.emptySub}>{t("circles.notJoinedHint")}</Text>
             <AppButton
-              title="استكشاف الحلقات"
+              title={t("circles.exploreBtn")}
               size="medium"
               onPress={() => router.push("/circles/all" as Href)}
             />

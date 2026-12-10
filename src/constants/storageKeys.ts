@@ -1,0 +1,43 @@
+/**
+ * Centralized AsyncStorage & cache key registry.
+ * Prevents key collisions and scattered magic strings across contexts and services.
+ */
+export const STORAGE_KEYS = {
+  auth: {
+    session: "tarteel.auth.session",
+    biometricEnabled: "tarteel.auth.biometricEnabled",
+  },
+  settings: {
+    fontSize: "tarteel.fontSize",
+    locale: "tarteel.locale",
+  },
+  quran: {
+    bookmarks: "tarteel.bookmarks",
+    notes: "tarteel.notes",
+    savedVerses: "tarteel.savedVerses",
+    favReciters: "tarteel:fav-reciters",
+    favSurahs: "tarteel:fav-surahs",
+    lastReciterChoice: "tarteel:last-reciter-choice",
+    savedRecordings: "tarteel:saved-recordings",
+    downloadedSurahs: "tarteel:downloaded-surahs",
+  },
+  prayer: {
+    location: "tarteel:prayer-location",
+    data: "tarteel:prayer-data",
+    prefs: "tarteel:prayer-prefs",
+  },
+  azkar: {
+    customAzkar: "tarteel.customAzkar",
+  },
+  cache: {
+    mushafPagePrefix: "tarteel:mushaf-page:v1:",
+    tafsirPrefix: "tarteel:tafsir:v1:",
+    recitersList: "tarteel:reciters-list:v2",
+    prayerTimesPrefix: "tarteel:prayer-times-cache:v1:",
+    adhkarList: "tarteel:adhkar-hisn-api:v1",
+  },
+  knowledge: {
+    answeredDaily: "tarteel:answered-questions-daily",
+    seenReminders: "tarteel:seen-reminders",
+  },
+} as const;

@@ -8,18 +8,85 @@ import * as SplashScreen from "expo-splash-screen";
 import { THEME } from "@/constants/theme";
 import AppProviders from "@/components/AppProviders";
 import AppSplashScreen from "@/components/AppSplashScreen";
+import AppVersionGate from "@/components/AppVersionGate";
+import PrayerAlertModal from "@/components/PrayerAlertModal";
+import { useAuth } from "@/context/AuthContext";
 import {
   goBackSafely,
   recordPath,
   registerNavigationRef,
 } from "@/utils/navigation";
 
-// Ensure Arabic RTL direction is enabled
-I18nManager.allowRTL(true);
+I18nManager.allowRTL(false);
+if (I18nManager.isRTL) {
+  I18nManager.forceRTL(false);
+}
 
-// مؤقتاً: false = بيفتح على اللوغ إن، true = بيفتح على التابات
-// لاحقاً منبدلها بحالة تسجيل الدخول الحقيقية
-const isLoggedIn = true;
+function RootNavigator({
+  fontsLoaded,
+  showSplash,
+  onSplashFinish,
+}: {
+  fontsLoaded: boolean;
+  showSplash: boolean;
+  onSplashFinish: () => void;
+}) {
+  const { isAuthenticated, isAdmin, isLoaded } = useAuth();
+  const ready = fontsLoaded && isLoaded;
+
+  useEffect(() => {
+    if (ready) {
+      void SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [ready]);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: THEME.colors.primary }}>
+      <StatusBar style={showSplash ? "light" : "auto"} />
+
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: {
+            backgroundColor: THEME.colors.background,
+          },
+        }}
+      >
+        <Stack.Protected guard={isAuthenticated}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="prayer-times" />
+          <Stack.Screen name="reciters" />
+          <Stack.Screen name="notes" />
+          <Stack.Screen name="bookmarks" />
+          <Stack.Screen name="saved" />
+          <Stack.Screen name="library" />
+          <Stack.Screen name="circle-details/[id]" />
+          <Stack.Screen name="circle-requests" />
+          <Stack.Screen name="joined-circle/[id]" />
+          <Stack.Screen name="daily-question" />
+          <Stack.Screen name="sunnah" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={isAuthenticated && isAdmin}>
+          <Stack.Screen name="admin" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={!isAuthenticated}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+
+        <Stack.Screen name="about" />
+      </Stack>
+
+      {showSplash && (
+        <AppSplashScreen ready={ready} onFinish={onSplashFinish} />
+      )}
+
+      {!showSplash ? <AppVersionGate /> : null}
+      {!showSplash ? <PrayerAlertModal /> : null}
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const [showSplash, setShowSplash] = useState(true);
@@ -33,12 +100,10 @@ export default function RootLayout() {
     Uthmanic: require("../assets/fonts/UthmanicHafs.ttf"),
   });
 
-  // Hide the default Expo Go / native splash immediately so our custom Tarteel splash renders right away
   useEffect(() => {
     void SplashScreen.hideAsync().catch(() => {});
   }, []);
 
-  // Register navigation ref & record route history globally for all screens
   useEffect(() => {
     registerNavigationRef(navigationRef);
     return () => registerNavigationRef(null);
@@ -48,16 +113,13 @@ export default function RootLayout() {
     recordPath(pathname);
   }, [pathname]);
 
-  // Global Android hardware back button handler across every page
   useEffect(() => {
     if (Platform.OS !== "android") return;
 
     const subscription = BackHandler.addEventListener(
       "hardwareBackPress",
       () => {
-        if (showSplash) {
-          return true;
-        }
+        if (showSplash) return true;
         return goBackSafely();
       },
     );
@@ -75,42 +137,11 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <View style={{ flex: 1, backgroundColor: THEME.colors.primary }}>
-        <StatusBar style={showSplash ? "light" : "auto"} />
-
-        {loaded ? (
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: {
-                backgroundColor: THEME.colors.background,
-              },
-            }}
-          >
-            <Stack.Protected guard={isLoggedIn}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="prayer-times" />
-              <Stack.Screen name="reciters" />
-              <Stack.Screen name="admin" />
-              <Stack.Screen name="notes" />
-              <Stack.Screen name="bookmarks" />
-              <Stack.Screen name="saved" />
-              <Stack.Screen name="library" />
-              <Stack.Screen name="circle-details/[id]" />
-              <Stack.Screen name="circle-requests" />
-              <Stack.Screen name="joined-circle/[id]" />
-            </Stack.Protected>
-
-            <Stack.Protected guard={!isLoggedIn}>
-              <Stack.Screen name="(auth)" />
-            </Stack.Protected>
-          </Stack>
-        ) : null}
-
-        {showSplash && (
-          <AppSplashScreen ready={loaded} onFinish={handleSplashFinish} />
-        )}
-      </View>
+      <RootNavigator
+        fontsLoaded={loaded}
+        showSplash={showSplash}
+        onSplashFinish={handleSplashFinish}
+      />
     </AppProviders>
   );
 }

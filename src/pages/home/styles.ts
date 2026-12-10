@@ -90,8 +90,11 @@ export const styles = StyleSheet.create({
   statLabel: { fontFamily: THEME.typography.fontFamily.regular, fontSize: 11, color: THEME.colors.textSecondary, textAlign: "center" },
 
   verseCard: { backgroundColor: "#FBF9F2", borderRadius: THEME.radius.md, borderWidth: 1, borderColor: THEME.colors.gold, padding: THEME.spacing.xl, alignItems: "center", gap: 10 },
-  verseBadge: { flexDirection: "row-reverse", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: THEME.radius.full, backgroundColor: "#F3EBD6" },
-  verseBadgeText: { fontFamily: THEME.typography.fontFamily.bold, fontSize: 11, color: "#7C5E2D" },
-  verseText: { fontFamily: THEME.typography.fontFamily.quran, fontSize: 24, lineHeight: 44, color: THEME.colors.text, textAlign: "center" },
-  verseSource: { fontFamily: THEME.typography.fontFamily.medium, fontSize: 12, color: THEME.colors.textSecondary },
+  verseTopRow: { width: "100%", flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  verseBadge: { flexDirection: "row-reverse", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: THEME.radius.full, backgroundColor: "#F3EBD6" },
+  verseBadgeText: { fontFamily: THEME.typography.fontFamily.bold, fontSize: 12, lineHeight: 18, color: "#7C5E2D" },
+  verseRefreshBtn: { flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: THEME.radius.full, backgroundColor: "#EFE6D0" },
+  verseRefreshText: { fontFamily: THEME.typography.fontFamily.medium, fontSize: 11, lineHeight: 16, color: "#7C5E2D" },
+  verseText: { fontFamily: THEME.typography.fontFamily.quran, fontSize: 22, lineHeight: 42, color: THEME.colors.text, textAlign: "center", writingDirection: "rtl", width: "100%" },
+  verseSource: { fontFamily: THEME.typography.fontFamily.medium, fontSize: 12, lineHeight: 18, color: THEME.colors.textSecondary },
 });

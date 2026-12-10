@@ -10,12 +10,12 @@ import {
 import { THEME } from "@/constants/theme";
 import {
   CIRCLES,
-  REQUEST_STATUS_LABELS,
+  REQUEST_STATUS_LABEL_KEYS,
   type Circle,
   type CircleRequest,
   type RequestStatus,
 } from "@/constants/circles";
-import { toArabicDigits } from "@/utils/arabic";
+import { useTranslation } from "@/context/SettingsContext";
 
 import type { TeacherSummary } from "./helpers";
 import { styles } from "./styles";
@@ -27,6 +27,7 @@ export function TeachersTab({
   teachers: TeacherSummary[];
   isCircleActive: (c: Circle) => boolean;
 }) {
+  const { t, formatDigits } = useTranslation();
   return (
     <View style={styles.list}>
       {teachers.map((teacher) => (
@@ -41,7 +42,9 @@ export function TeachersTab({
             </View>
             <View style={styles.teacherCountChip}>
               <Text style={styles.teacherCountText}>
-                {`${toArabicDigits(teacher.circles.length)} حلقة`}
+                {t("admin.teacherCirclesCount", {
+                  count: formatDigits(teacher.circles.length),
+                })}
               </Text>
             </View>
           </View>
@@ -49,21 +52,21 @@ export function TeachersTab({
           <View style={styles.teacherStatsRow}>
             <View style={styles.teacherStat}>
               <Text style={styles.teacherStatVal}>
-                {toArabicDigits(teacher.activeCount)}
+                {formatDigits(teacher.activeCount)}
               </Text>
-              <Text style={styles.teacherStatLbl}>حلقات تعمل</Text>
+              <Text style={styles.teacherStatLbl}>{t("admin.teacherActive")}</Text>
             </View>
             <View style={styles.teacherStat}>
               <Text style={styles.teacherStatVal}>
-                {toArabicDigits(teacher.circles.length - teacher.activeCount)}
+                {formatDigits(teacher.circles.length - teacher.activeCount)}
               </Text>
-              <Text style={styles.teacherStatLbl}>متوقفة</Text>
+              <Text style={styles.teacherStatLbl}>{t("admin.teacherPaused")}</Text>
             </View>
             <View style={styles.teacherStat}>
               <Text style={styles.teacherStatVal}>
-                {`${toArabicDigits(teacher.totalStudents)}/${toArabicDigits(teacher.totalCapacity)}`}
+                {`${formatDigits(teacher.totalStudents)}/${formatDigits(teacher.totalCapacity)}`}
               </Text>
-              <Text style={styles.teacherStatLbl}>إجمالي الطلاب</Text>
+              <Text style={styles.teacherStatLbl}>{t("admin.teacherStudents")}</Text>
             </View>
           </View>
 
@@ -85,7 +88,7 @@ export function TeachersTab({
                       { color: active ? THEME.colors.primary : "#9B2C2C" },
                     ]}
                   >
-                    {`${toArabicDigits(c.enrolledStudents ?? 0)}/${toArabicDigits(c.maxStudents)} · ${active ? "تعمل" : "متوقفة"}`}
+                    {`${formatDigits(c.enrolledStudents ?? 0)}/${formatDigits(c.maxStudents)} · ${active ? t("admin.filterActive") : t("admin.filterPaused")}`}
                   </Text>
                 </Pressable>
               );
@@ -95,7 +98,7 @@ export function TeachersTab({
       ))}
 
       {teachers.length === 0 ? (
-        <Text style={styles.emptyText}>لا يوجد معلمون مطابقون لبحثك.</Text>
+        <Text style={styles.emptyText}>{t("admin.emptyTeachers")}</Text>
       ) : null}
     </View>
   );
@@ -112,6 +115,7 @@ export function RequestsTab({
     reason?: string,
   ) => void;
 }) {
+  const { t, formatDigits } = useTranslation();
   return (
     <View style={styles.list}>
       {requests.map((req) => {
@@ -146,7 +150,7 @@ export function RequestsTab({
                     },
                   ]}
                 >
-                  {REQUEST_STATUS_LABELS[req.status]}
+                  {t(REQUEST_STATUS_LABEL_KEYS[req.status])}
                 </Text>
               </View>
               <Text style={styles.circleId}>{`ID: ${circle.id}`}</Text>
@@ -154,7 +158,7 @@ export function RequestsTab({
 
             <Text style={styles.circleTitle}>{circle.title}</Text>
             <Text style={styles.metaText}>
-              {`${circle.teacherRole}: ${circle.teacherName} · ${toArabicDigits(circle.enrolledStudents ?? 0)}/${toArabicDigits(circle.maxStudents)} طالب`}
+              {`${circle.teacherRole}: ${circle.teacherName} · ${t("admin.studentsFraction", { enrolled: formatDigits(circle.enrolledStudents ?? 0), max: formatDigits(circle.maxStudents) })}`}
             </Text>
 
             <View style={styles.actionsRow}>
@@ -171,7 +175,7 @@ export function RequestsTab({
                 <Text
                   style={[styles.toggleBtnText, { color: THEME.colors.primary }]}
                 >
-                  قبول الطلب
+                  {t("admin.approveRequest")}
                 </Text>
               </Pressable>
 
@@ -186,13 +190,13 @@ export function RequestsTab({
                   onUpdateStatus(
                     req.circleId,
                     "rejected",
-                    "تم رفض الطلب من لوحة الإدارة.",
+                    t("admin.rejectedByAdminReason"),
                   )
                 }
               >
                 <XCircle size={15} color="#9B2C2C" />
                 <Text style={[styles.toggleBtnText, { color: "#9B2C2C" }]}>
-                  رفض
+                  {t("admin.rejectRequest")}
                 </Text>
               </Pressable>
             </View>
@@ -203,7 +207,7 @@ export function RequestsTab({
       {requests.length === 0 ? (
         <View style={styles.emptyBox}>
           <ClipboardList size={28} color={THEME.colors.textSecondary} />
-          <Text style={styles.emptyText}>لا توجد طلبات انضمام حالياً.</Text>
+          <Text style={styles.emptyText}>{t("admin.emptyAdminRequests")}</Text>
         </View>
       ) : null}
     </View>

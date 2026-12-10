@@ -6,13 +6,9 @@ import { ArrowLeft, Search } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import { getCollection, type Dua } from "@/constants/azkar";
-import {
-  countLabel,
-  normalizeArabic,
-  ordinalLabel,
-  toArabicDigits,
-} from "@/utils/arabic";
+import { normalizeArabic } from "@/utils/arabic";
 import { useDuaProgress } from "@/context/DuaProgressContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import AppInput from "@/components/ui/AppInput";
@@ -26,13 +22,17 @@ const TAB_BAR_HEIGHT = 64;
 export default function DuasScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t, formatDigits } = useTranslation();
   const { isRead, resetDuas } = useDuaProgress();
   const [query, setQuery] = useState("");
 
   const collection = getCollection(id);
 
-  if (!collection) return <RouteStub title="المجموعة غير موجودة" />;
+  if (!collection) return <RouteStub title={t("azkar.collectionNotFound")} />;
 
+  const collectionTitle = collection.titleKey
+    ? t(collection.titleKey)
+    : collection.title;
   const total = collection.duas.length;
   const readCount = collection.duas.filter((d) => isRead(d.id)).length;
   const firstUnreadIndex = collection.duas.findIndex((d) => !isRead(d.id));
@@ -44,7 +44,7 @@ export default function DuasScreen() {
 
   const handleContinue = () => {
     if (allRead) {
-      resetDuas(collection.duas.map((d) => d.id)); // قراءة جديدة من الأول
+      resetDuas(collection.duas.map((d) => d.id));
       openDua(collection.duas[0]);
       return;
     }
@@ -52,22 +52,16 @@ export default function DuasScreen() {
   };
 
   const continueLabel = allRead
-    ? "إعادة قراءة الأدعية"
+    ? t("azkar.rereadDuas")
     : readCount > 0
-      ? `متابعة القراءة من الدعاء ${ordinalLabel(firstUnreadIndex + 1)}`
-      : "ابدأ القراءة من الدعاء الأول";
+      ? t("azkar.continueFromDua", { num: formatDigits(firstUnreadIndex + 1) })
+      : t("azkar.startFromFirstDua");
 
   const remainingLabel =
     total - readCount === 0
-      ? "قرأت كل الأدعية، تقبّل الله منك"
-      : `بقي ${countLabel(total - readCount, {
-          one: "دعاء واحد",
-          two: "دعاءان",
-          few: "أدعية",
-          many: "دعاءً",
-        })} للقراءة`;
+      ? t("azkar.allDuasReadMsg")
+      : t("azkar.duasRemainingToRead", { count: formatDigits(total - readCount) });
 
-  // البحث: بنحافظ على رقم الدعاء الأصلي (الدعاء الثالث يضل ثالث لو ظهر لحاله)
   const needle = normalizeArabic(query);
   const items = collection.duas
     .map((dua, index) => ({ dua, index }))
@@ -82,17 +76,19 @@ export default function DuasScreen() {
       <AppInput
         value={query}
         onChangeText={setQuery}
-        placeholder="ابحث في الأدعية..."
+        placeholder={t("azkar.searchDuasPlaceholder")}
         icon={<Search size={20} color={THEME.colors.textSecondary} />}
       />
 
-      {/* أثناء البحث منخبّي التقدّم عشان نركّز على النتائج */}
       {needle === "" && total > 0 && (
         <>
           <CategoryProgressCard
-            title={`تقدّمك في ${collection.title}`}
-            completedLabel={`${toArabicDigits(readCount)} من ${toArabicDigits(total)}`}
-            percentLabel={`(${toArabicDigits(percent)}٪)`}
+            title={t("azkar.progressIn", { title: collectionTitle })}
+            completedLabel={t("azkar.completedOfTotal", {
+              completed: formatDigits(readCount),
+              total: formatDigits(total),
+            })}
+            percentLabel={`(${formatDigits(percent)}%)`}
             percent={percent}
             remainingLabel={remainingLabel}
           />
@@ -107,8 +103,10 @@ export default function DuasScreen() {
       )}
 
       <View style={styles.sectionRow}>
-        <Text style={styles.sectionTitle}>{`نصوص ${collection.title}`}</Text>
-        <Text style={styles.sectionHint}>اضغط على أي دعاء لفتحه</Text>
+        <Text style={styles.sectionTitle}>
+          {t("azkar.textsOf", { title: collectionTitle })}
+        </Text>
+        <Text style={styles.sectionHint}>{t("azkar.tapDuaHint")}</Text>
       </View>
     </View>
   );
@@ -116,13 +114,8 @@ export default function DuasScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title={collection.title}
-        subtitle={`العدد الإجمالي: ${countLabel(total, {
-          one: "دعاء مبارك واحد",
-          two: "دعاءان مباركان",
-          few: "أدعية مباركة",
-          many: "دعاءً مباركاً",
-        })}`}
+        title={collectionTitle}
+        subtitle={t("azkar.totalDuasCount", { count: formatDigits(total) })}
         onBack={() => router.back()}
         logo={
           <Image
@@ -139,12 +132,12 @@ export default function DuasScreen() {
         renderItem={({ item }) => (
           <ReadingCard
             number={item.index + 1}
-            title={`الدعاء ${ordinalLabel(item.index + 1)}`}
+            title={t("azkar.duaNumber", { num: formatDigits(item.index + 1) })}
             subtitle={item.dua.subtitle}
             text={item.dua.text}
-            source={item.dua.source}
+            source={item.dua.sourceKey ? t(item.dua.sourceKey) : item.dua.source}
             state={isRead(item.dua.id) ? "done" : "pending"}
-            actionLabel="فتح الدعاء"
+            actionLabel={t("azkar.openDua")}
             onPress={() => openDua(item.dua)}
           />
         )}
@@ -152,9 +145,7 @@ export default function DuasScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <Text style={styles.empty}>
-            {needle === ""
-              ? "لا توجد أدعية مضافة لهذه المجموعة حالياً."
-              : "لا توجد أدعية مطابقة لبحثك."}
+            {needle === "" ? t("azkar.emptyCollection") : t("azkar.duasSearchEmpty")}
           </Text>
         }
         ListFooterComponent={<FooterNote />}

@@ -1,13 +1,14 @@
-import { CIRCLES, type Circle, type CircleRequest } from "@/constants/circles";
+import type { Circle, CircleRequest } from "@/constants/circles";
+import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import { normalizeArabic } from "@/utils/arabic";
 
 export type AdminTab = "circles" | "teachers" | "requests";
 export type CircleStateFilter = "all" | "active" | "paused" | "full";
 
-export const ADMIN_TABS = [
-  { label: "الحلقات", value: "circles" },
-  { label: "المعلمون", value: "teachers" },
-  { label: "الطلبات", value: "requests" },
+export const ADMIN_TAB_KEYS: { labelKey: TranslationKey; value: AdminTab }[] = [
+  { labelKey: "admin.tabCircles", value: "circles" },
+  { labelKey: "admin.tabTeachers", value: "teachers" },
+  { labelKey: "admin.tabRequests", value: "requests" },
 ];
 
 export type TeacherSummary = {
@@ -28,20 +29,21 @@ export function isCircleActive(
 }
 
 export function computeAdminStats(
+  circles: Circle[],
   requests: CircleRequest[],
   overrides: Record<string, boolean>,
 ) {
-  const totalCircles = CIRCLES.length;
-  const activeCircles = CIRCLES.filter((c) =>
+  const totalCircles = circles.length;
+  const activeCircles = circles.filter((c) =>
     isCircleActive(c, overrides),
   ).length;
   const pausedCircles = totalCircles - activeCircles;
-  const totalStudents = CIRCLES.reduce(
+  const totalStudents = circles.reduce(
     (sum, c) => sum + (c.enrolledStudents ?? 0),
     0,
   );
-  const totalCapacity = CIRCLES.reduce((sum, c) => sum + c.maxStudents, 0);
-  const uniqueTeachers = new Set(CIRCLES.map((c) => c.teacherName)).size;
+  const totalCapacity = circles.reduce((sum, c) => sum + c.maxStudents, 0);
+  const uniqueTeachers = new Set(circles.map((c) => c.teacherName)).size;
   const pendingRequests = requests.filter((r) => r.status === "pending").length;
 
   return {
@@ -60,12 +62,13 @@ export function computeAdminStats(
 }
 
 export function filterAdminCircles(
+  circles: Circle[],
   circleFilter: CircleStateFilter,
   query: string,
   overrides: Record<string, boolean>,
 ) {
   const needle = normalizeArabic(query.trim());
-  return CIRCLES.filter((c) => {
+  return circles.filter((c) => {
     const active = isCircleActive(c, overrides);
     const enrolled = c.enrolledStudents ?? 0;
     const isFull = enrolled >= c.maxStudents;
@@ -81,13 +84,14 @@ export function filterAdminCircles(
 }
 
 export function groupAdminTeachers(
+  circles: Circle[],
   query: string,
   overrides: Record<string, boolean>,
 ): TeacherSummary[] {
   const needle = normalizeArabic(query.trim());
   const map = new Map<string, TeacherSummary>();
 
-  for (const c of CIRCLES) {
+  for (const c of circles) {
     const active = isCircleActive(c, overrides) ? 1 : 0;
     const enrolled = c.enrolledStudents ?? 0;
     const existing = map.get(c.teacherName);

@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { router, Tabs, type Href } from "expo-router";
+import { router, Tabs, usePathname, type Href } from "expo-router";
 
 import AppBottomNav, { type NavTab } from "@/components/ui/AppBottomNav";
 import { THEME } from "@/constants/theme";
@@ -23,6 +23,9 @@ const TAB_TO_PATH: Record<NavTab, string> = {
 };
 
 export default function TabsLayout() {
+  const pathname = usePathname();
+  const isMushafReader = /^\/quran\/\d+/.test(pathname);
+
   return (
     <Tabs
       backBehavior="history"
@@ -31,6 +34,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: THEME.colors.background },
       }}
       tabBar={({ state }) => {
+        if (isMushafReader) return null;
         const activeTab =
           ROUTE_TO_TAB[state.routes[state.index].name] ?? "home";
 

@@ -7,6 +7,7 @@ import {
   type DownloadedSurah,
   type SavedRecording,
 } from "@/context/QuranAudioContext";
+import { useTranslation } from "@/context/SettingsContext";
 
 import { formatSizeMB } from "./helpers";
 import { styles } from "./styles";
@@ -20,6 +21,7 @@ export function SavedRecordingsList({
   contentContainer,
   paddingBottom,
 }: ListProps) {
+  const { t } = useTranslation();
   const {
     reciters,
     savedRecordings,
@@ -44,16 +46,14 @@ export function SavedRecordingsList({
       ListEmptyComponent={
         <View style={styles.emptyBox}>
           <Headphones size={28} color={THEME.colors.textSecondary} />
-          <Text style={styles.emptyText}>
-            لم تحفظ أي تسجيلات بعد. اختر قارئاً واضغط على أيقونة الحفظ بجانب
-            السورة.
-          </Text>
+          <Text style={styles.emptyText}>{t("reciters.emptySaved")}</Text>
         </View>
       }
       renderItem={({ item }) => {
         const playing = currentTrack?.key === item.key && isPlaying;
-        const downloaded = isDownloaded(item.reciterId, item.surahId);
+        const downloaded = isDownloaded(item.reciterId, item.surahId, item.moshafId);
         const reciterObj = reciters.find((r) => r.id === item.reciterId);
+        const moshafObj = reciterObj?.moshafs?.find((m) => m.id === item.moshafId);
 
         return (
           <View style={styles.surahRow}>
@@ -65,6 +65,8 @@ export function SavedRecordingsList({
                   item.reciterName,
                   item.surahId,
                   item.url,
+                  item.moshafId,
+                  item.riwayah,
                 )
               }
             >
@@ -93,7 +95,9 @@ export function SavedRecordingsList({
               {reciterObj && !downloaded ? (
                 <Pressable
                   style={styles.iconAction}
-                  onPress={() => void downloadSurah(reciterObj, item.surahId)}
+                  onPress={() =>
+                    void downloadSurah(reciterObj, item.surahId, moshafObj)
+                  }
                 >
                   <Download size={16} color={THEME.colors.primary} />
                 </Pressable>
@@ -101,7 +105,9 @@ export function SavedRecordingsList({
               {reciterObj ? (
                 <Pressable
                   style={styles.iconAction}
-                  onPress={() => toggleSavedRecording(reciterObj, item.surahId)}
+                  onPress={() =>
+                    toggleSavedRecording(reciterObj, item.surahId, moshafObj)
+                  }
                 >
                   <Trash2 size={16} color="#C0392B" />
                 </Pressable>
@@ -119,6 +125,7 @@ export function DownloadsList({
   contentContainer,
   paddingBottom,
 }: ListProps & { items: DownloadedSurah[] }) {
+  const { t } = useTranslation();
   const { currentTrack, isPlaying, playByKey, deleteDownload } = useQuranAudio();
 
   return (
@@ -134,10 +141,7 @@ export function DownloadsList({
       ListEmptyComponent={
         <View style={styles.emptyBox}>
           <WifiOff size={28} color={THEME.colors.textSecondary} />
-          <Text style={styles.emptyText}>
-            لا توجد سور منزّلة بعد. افتح أي قارئ واضغط على زر التنزيل لتعمل
-            السورة بدون إنترنت.
-          </Text>
+          <Text style={styles.emptyText}>{t("reciters.emptyDownloads")}</Text>
         </View>
       }
       renderItem={({ item }) => {
@@ -152,6 +156,8 @@ export function DownloadsList({
                   item.reciterName,
                   item.surahId,
                   item.localUri,
+                  item.moshafId,
+                  item.riwayah,
                 )
               }
             >
@@ -171,7 +177,7 @@ export function DownloadsList({
               <View style={styles.surahTexts}>
                 <Text style={styles.surahTitle}>{item.surahName}</Text>
                 <Text style={styles.surahMeta} numberOfLines={1}>
-                  {`${item.reciterName} · ${formatSizeMB(item.sizeBytes)}`}
+                  {`${item.reciterName} · ${formatSizeMB(item.sizeBytes, t("common.savedLocally"))}`}
                 </Text>
               </View>
             </Pressable>

@@ -15,6 +15,7 @@ import { THEME } from "@/constants/theme";
 import { CUSTOM_AZKAR_QUOTE } from "@/constants/azkar";
 import { toEnglishDigits } from "@/utils/arabic";
 import { useCustomAzkar } from "@/context/CustomAzkarContext";
+import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/components/ui/AppBar";
 import AppButton from "@/components/ui/AppButton";
 import AppInput from "@/components/ui/AppInput";
@@ -31,8 +32,8 @@ const onlyDigits = (value: string) => toEnglishDigits(value).replace(/\D/g, "");
 
 export default function CustomDhikrFormScreen() {
   const insets = useSafeAreaInsets();
-  // إذا في id بالرابط: وضع التعديل
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
   const { customAzkar, addCustom, updateCustom } = useCustomAzkar();
 
   const editing = customAzkar.find((d) => d.id === id);
@@ -65,8 +66,10 @@ export default function CustomDhikrFormScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <AppBar
-        title="أذكاري الخاصة"
-        subtitle={isEditing ? "عدّل ذكرك وتكراره" : "أضف ذكراً جديداً لتكراره ومتابعته"}
+        title={t("azkar.customTitle")}
+        subtitle={
+          isEditing ? t("azkar.editCustomSubtitle") : t("azkar.newCustomSubtitle")
+        }
         onBack={() => router.back()}
         logo={
           <Image
@@ -89,39 +92,38 @@ export default function CustomDhikrFormScreen() {
             { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
           ]}
         >
-          <FormField label="نص الذكر" required>
+          <FormField label={t("azkar.dhikrTextLabel")} required>
             <AppTextArea
               variant="white"
               minHeight={134}
               value={text}
               onChangeText={setText}
-              placeholder="اكتب الذكر هنا..."
+              placeholder={t("azkar.dhikrTextPlaceholder")}
             />
           </FormField>
 
           <FormField
-            label="عدد التكرارات"
-            optionalLabel="اختياري"
-            helperText="اتركه فارغاً إذا لم يكن للذكر عدد تكرارات محدد."
+            label={t("azkar.repeatCountLabel")}
+            optionalLabel={t("azkar.optional")}
+            helperText={t("azkar.repeatHelper")}
           >
             <AppInput
               value={repeat}
               onChangeText={(value) => setRepeat(onlyDigits(value).slice(0, 4))}
-              placeholder="أدخل عدد التكرارات (اختياري)"
+              placeholder={t("azkar.repeatPlaceholder")}
               keyboardType="numeric"
             />
           </FormField>
 
           <InfoNote
             icon={<RefreshCw size={16} color={THEME.colors.primary} />}
-            text="يمكنك قراءة وتكرار هذا الذكر لاحقاً مباشرة من شاشة «أذكاري الخاصة» بالضغط عليه."
+            text={t("azkar.customInfoBox")}
           />
 
-          {/* بيدفع الزر لآخر الشاشة */}
           <View style={styles.spacer} />
 
           <AppButton
-            title={isEditing ? "حفظ التعديل" : "حفظ الذكر"}
+            title={isEditing ? t("quran.saveChanges") : t("azkar.saveDhikr")}
             onPress={handleSave}
             disabled={!canSave}
             icon={<Check size={18} color={canSave ? "#FFFFFF" : "#b3bdbb"} />}

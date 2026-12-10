@@ -2,7 +2,7 @@ import { BookOpen, CircleDot, Sprout, Users } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import type { Bookmark } from "@/context/BookmarksContext";
-import { toArabicDigits } from "@/utils/arabic";
+import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 
 export const TAB_BAR_HEIGHT = 72;
 export const HERO_BG = "#0B5A4A";
@@ -12,8 +12,8 @@ export const GOLD = "#C9A24D";
 export const QUICK_LINKS = [
   {
     id: "quran",
-    title: "القرآن الكريم",
-    subtitle: "تلاوة وتدبّر",
+    titleKey: "home.cardQuranTitle" as TranslationKey,
+    subtitleKey: "home.cardQuranSubtitle" as TranslationKey,
     href: "/quran",
     icon: BookOpen,
     tint: "#E3F2ED",
@@ -21,8 +21,8 @@ export const QUICK_LINKS = [
   },
   {
     id: "azkar",
-    title: "الأذكار اليومية",
-    subtitle: "الصباح والمساء",
+    titleKey: "home.cardAzkarTitle" as TranslationKey,
+    subtitleKey: "home.cardAzkarSubtitle" as TranslationKey,
     href: "/azkar",
     icon: Sprout,
     tint: "#FAF0D7",
@@ -30,8 +30,8 @@ export const QUICK_LINKS = [
   },
   {
     id: "tasbeeh",
-    title: "المسبحة الإلكترونية",
-    subtitle: "عدّاد التسبيح",
+    titleKey: "home.cardTasbeehTitle" as TranslationKey,
+    subtitleKey: "home.cardTasbeehSubtitle" as TranslationKey,
     href: "/azkar/tasbeeh",
     icon: CircleDot,
     tint: "#E6F4F1",
@@ -39,8 +39,8 @@ export const QUICK_LINKS = [
   },
   {
     id: "circles",
-    title: "المقرأة والحلقات",
-    subtitle: "حلقات التحفيظ",
+    titleKey: "home.cardCirclesTitle" as TranslationKey,
+    subtitleKey: "home.cardCirclesSubtitle" as TranslationKey,
     href: "/circles",
     icon: Users,
     tint: "#F2ECE1",
@@ -53,20 +53,30 @@ export function getGreetingInfo(now = new Date()) {
   const isMorning = hour >= 4 && hour < 16;
   return {
     isMorning,
-    greeting: isMorning ? "صباح الخير والبركة" : "مساء الخير والسكينة",
+    greetingKey: (isMorning
+      ? "home.greetingMorning"
+      : "home.greetingEvening") as TranslationKey,
   };
 }
 
-export function getContinueReadingSummary(latestBookmark?: Bookmark) {
+export function getContinueReadingSummary(
+  latestBookmark: Bookmark | undefined,
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string,
+  formatDigits: (value: number | string) => string,
+) {
   const page = latestBookmark?.page ?? 1;
   const surah = latestBookmark
     ? latestBookmark.surahName.startsWith("سورة")
       ? latestBookmark.surahName
-      : `سورة ${latestBookmark.surahName}`
-    : "سورة الفاتحة";
+      : t("quran.surahPrefix", { name: latestBookmark.surahName })
+    : t("quran.surahPrefix", { name: "الفاتحة" });
   const details = latestBookmark
-    ? `آية ${toArabicDigits(latestBookmark.ayahNumber)} · صفحة ${toArabicDigits(latestBookmark.page)} · الجزء ${toArabicDigits(latestBookmark.juz)}`
-    : "صفحة ١ · الجزء الأول";
+    ? t("home.readingMeta", {
+        ayah: formatDigits(latestBookmark.ayahNumber),
+        page: formatDigits(latestBookmark.page),
+        juz: formatDigits(latestBookmark.juz),
+      })
+    : t("home.defaultReadingMeta");
 
   return { page, surah, details };
 }

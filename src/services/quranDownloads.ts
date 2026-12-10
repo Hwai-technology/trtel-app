@@ -1,12 +1,17 @@
 import { Platform } from "react-native";
 import { Directory, File, Paths } from "expo-file-system";
 
-import { buildSurahAudioUrl, type Reciter } from "@/services/recitersApi";
+import {
+  buildSurahAudioUrl,
+  type Reciter,
+  type ReciterMoshaf,
+} from "@/services/recitersApi";
 
 export async function downloadSurahToDevice(
   reciter: Reciter,
   surahId: number,
   key: string,
+  moshaf?: ReciterMoshaf,
 ): Promise<{ localUri: string; sizeBytes: number }> {
   const audioDir = new Directory(Paths.document, "quran-audio");
   if (!audioDir.exists) {
@@ -14,7 +19,7 @@ export async function downloadSurahToDevice(
   }
 
   const destination = new File(audioDir, `${key}.mp3`);
-  const url = buildSurahAudioUrl(reciter, surahId);
+  const url = buildSurahAudioUrl(reciter, surahId, moshaf);
   const downloaded = await File.downloadFileAsync(url, destination, {
     idempotent: true,
   });
