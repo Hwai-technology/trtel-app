@@ -8,15 +8,15 @@ import { router, type Href } from "expo-router";
 import { Search } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
-import { CIRCLES } from "@/constants/circles";
+import { useAuth } from "@/context/AuthContext";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { normalizeArabic } from "@/utils/arabic";
-import AppBar from "@/components/ui/AppBar";
-import AppInput from "@/components/ui/AppInput";
-import AppButton from "@/components/ui/AppButton";
-import CircleCard from "@/components/circles/CircleCard";
+import AppBar from "@/shared/ui/AppBar";
+import AppInput from "@/shared/ui/AppInput";
+import AppButton from "@/shared/ui/AppButton";
+import CircleCard from "@/features/circles/components/CircleCard";
 
 const TAB_BAR_HEIGHT = 72;
 
@@ -31,13 +31,17 @@ const logo = (
 export default function MyCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { user, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
 
   const needle = normalizeArabic(query.trim());
   const joinedCircles = circles.filter((c) => {
-    if (getStatus(c) !== "accepted") return false;
+    const isMyOwned =
+      (isTeacher || isAdmin) &&
+      (isAdmin || !c.createdBy || c.createdBy === user?.id);
+    if (!isMyOwned && getStatus(c) !== "accepted") return false;
     if (!needle) return true;
     return normalizeArabic(
       `${c.id} ${c.title} ${c.teacherName} ${c.category}`,
@@ -70,16 +74,26 @@ export default function MyCirclesScreen() {
 
         {joinedCircles.length > 0 ? (
           <View style={styles.list}>
-            {joinedCircles.map((circle) => (
-              <CircleCard
-                key={circle.id}
-                circle={circle}
-                status="accepted"
-                onPress={() =>
-                  router.push(`/joined-circle/${circle.id}` as Href)
-                }
-              />
-            ))}
+            {joinedCircles.map((circle) => {
+              const isTeacherOwner =
+                isTeacher &&
+                (!circle.createdBy || circle.createdBy === user?.id);
+              const badgeStatus = isAdmin
+                ? "admin"
+                : isTeacherOwner
+                  ? "owner"
+                  : "accepted";
+              return (
+                <CircleCard
+                  key={circle.id}
+                  circle={circle}
+                  status={badgeStatus}
+                  onPress={() =>
+                    router.push(`/joined-circle/${circle.id}` as Href)
+                  }
+                />
+              );
+            })}
           </View>
         ) : (
           <View style={styles.emptyBox}>

@@ -4,21 +4,21 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { router, type Href } from "expo-router";
 
 import { THEME } from "@/constants/theme";
-import { getCircle, type RequestStatus } from "@/constants/circles";
+import type { RequestStatus } from "@/constants/circles";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppChipTabs from "@/components/ui/AppChipTabs";
-import RequestStat from "@/components/circles/RequestStat";
-import RequestCard from "@/components/circles/RequestCard";
-import { REQUEST_TONES } from "@/components/circles/requestTones";
+import AppBar from "@/shared/ui/AppBar";
+import AppChipTabs from "@/shared/ui/AppChipTabs";
+import RequestStat from "@/features/circles/components/RequestStat";
+import RequestCard from "@/features/circles/components/RequestCard";
+import { REQUEST_TONES } from "@/features/circles/components/requestTones";
 
 type Filter = "all" | RequestStatus;
 
 export default function CircleRequestsScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const { requests } = useCircleRequests();
+  const { requests, getCircleById } = useCircleRequests();
   const [filter, setFilter] = useState<Filter>("all");
 
   const go = (path: string) => router.push(path as Href);
@@ -67,13 +67,13 @@ export default function CircleRequestsScreen() {
         />
 
         <View style={styles.list}>
-          {visible.map((request) => {
-            const circle = getCircle(request.circleId);
+          {visible.map((request, idx) => {
+            const circle = getCircleById(request.circleId);
             if (!circle) return null;
 
             return (
               <RequestCard
-                key={request.circleId}
+                key={`${request.circleId}-${request.userId ?? idx}`}
                 circle={circle}
                 request={request}
                 onDetails={() => go(`/circle-details/${circle.id}`)}

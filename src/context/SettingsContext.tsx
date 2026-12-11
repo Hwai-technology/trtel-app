@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 
 import { STORAGE_KEYS } from "@/constants/storageKeys";
-import { usePersistedState } from "../hooks/usePersistedState";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import {
   formatNumber,
   translate,

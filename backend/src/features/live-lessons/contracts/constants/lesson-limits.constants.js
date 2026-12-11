@@ -1,0 +1,38 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.LESSON_WS_CLOSE_CODES = exports.LESSON_ROUTES = exports.LESSON_LIMITS = void 0;
+exports.LESSON_LIMITS = {
+    DEFAULT_TURN_TIMEOUT_SECONDS: 60,
+    MIN_TURN_TIMEOUT_SECONDS: 10,
+    MAX_TURN_TIMEOUT_SECONDS: 600,
+    MAX_ID_LENGTH: 64,
+    MAX_MEETING_URL_LENGTH: 300,
+    MAX_PUSH_TOKEN_LENGTH: 256,
+    MAX_WS_MESSAGE_BYTES: 4096,
+    WS_HEARTBEAT_INTERVAL_MS: 25_000,
+    WS_IDLE_TIMEOUT_MS: 5 * 60_000,
+    WS_MAX_RECONNECT_DELAY_MS: 15_000,
+    WS_BASE_RECONNECT_DELAY_MS: 1_000,
+    WS_MAX_SEEN_EVENT_IDS: 200,
+    WS_EVENTS_PER_MINUTE: 60,
+    SENSITIVE_RATE_WINDOW_MS: 60_000,
+    SENSITIVE_RATE_MAX_REQUESTS: 45,
+    PUSH_REQUEST_TIMEOUT_MS: 4_000,
+};
+exports.LESSON_ROUTES = {
+    WS_PATH: "/ws/lessons",
+    CHANNEL_PREFIX: "lesson:",
+    PUSH_TOKEN: "/notifications/push-token",
+    ACTIVE_LESSON: "/circles/:circleId/active-lesson",
+    START_LESSON: "/circles/:circleId/lessons/start",
+    SESSION_BASE: "/lessons/:sessionId",
+};
+exports.LESSON_WS_CLOSE_CODES = {
+    NORMAL: 1000,
+    GOING_AWAY: 1001,
+    UNAUTHORIZED: 4001,
+    FORBIDDEN: 4003,
+    NOT_FOUND: 4004,
+    LESSON_ENDED: 4010,
+    RATE_LIMITED: 4029,
+};

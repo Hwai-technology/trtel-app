@@ -5,15 +5,15 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
-import { styles } from "@/pages/admin/styles";
+import { styles } from "@/features/admin/pages/admin/styles";
 import {
   checkAppVersion,
   updateAppVersionPolicyApi,

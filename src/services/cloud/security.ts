@@ -8,10 +8,27 @@ const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 const LOCAL_DEV_HOSTS = new Set(["localhost", "127.0.0.1", "10.0.2.2"]);
 
+function isPrivateLanHost(hostname: string): boolean {
+  return (
+    LOCAL_DEV_HOSTS.has(hostname) ||
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+  );
+}
+
 export function getDefaultDevBackendUrl(): string {
-  return Platform.OS === "android"
-    ? "http://10.0.2.2:4100"
-    : "http://localhost:4100";
+  if (Platform.OS === "android") {
+    return "http://127.0.0.1:4100";
+  }
+  if (
+    Platform.OS === "web" &&
+    typeof window !== "undefined" &&
+    window.location?.hostname
+  ) {
+    return `http://${window.location.hostname}:4100`;
+  }
+  return "http://localhost:4100";
 }
 
 /**
@@ -21,10 +38,17 @@ export function getDefaultDevBackendUrl(): string {
  * In local `__DEV__` mode only, localhost / 10.0.2.2 HTTP is permitted for local Docker testing.
  */
 export function assertSecureGatewayUrl(rawUrl?: string): string {
-  const trimmed = (
+  let trimmed = (
     rawUrl ||
     (__DEV__ ? getDefaultDevBackendUrl() : "")
   ).trim();
+  if (__DEV__ && Platform.OS === "web" && trimmed.includes("10.0.2.2")) {
+    const webHost =
+      typeof window !== "undefined" && window.location?.hostname
+        ? window.location.hostname
+        : "localhost";
+    trimmed = trimmed.replace("10.0.2.2", webHost);
+  }
   if (!trimmed) {
     throw new AppNetworkError("cloud.notConfigured");
   }
@@ -39,7 +63,7 @@ export function assertSecureGatewayUrl(rawUrl?: string): string {
     const isAllowedDevLocal =
       __DEV__ &&
       parsed.protocol === "http:" &&
-      LOCAL_DEV_HOSTS.has(parsed.hostname);
+      isPrivateLanHost(parsed.hostname);
 
     if (
       (parsed.protocol !== "https:" && !isAllowedDevLocal) ||

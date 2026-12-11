@@ -1,0 +1,29 @@
+export const LessonServerEventType = {
+  LESSON_STARTED: "LESSON_STARTED",
+  LESSON_PAUSED: "LESSON_PAUSED",
+  LESSON_RESUMED: "LESSON_RESUMED",
+  QUEUE_UPDATED: "QUEUE_UPDATED",
+  TURN_ASSIGNED: "TURN_ASSIGNED",
+  TURN_NOTIFICATION: "TURN_NOTIFICATION",
+  TURN_ACCEPTED: "TURN_ACCEPTED",
+  TURN_STARTED: "TURN_STARTED",
+  TURN_FINISHED: "TURN_FINISHED",
+  TURN_SKIPPED: "TURN_SKIPPED",
+  LESSON_COMPLETED: "LESSON_COMPLETED",
+  SESSION_STATE_SYNC: "SESSION_STATE_SYNC",
+  ERROR: "ERROR",
+} as const;
+
+export type LessonServerEventType =
+  (typeof LessonServerEventType)[keyof typeof LessonServerEventType];
+
+export const LessonClientEventType = {
+  JOIN_LESSON: "JOIN_LESSON",
+  LEAVE_LESSON: "LEAVE_LESSON",
+  ACCEPT_TURN: "ACCEPT_TURN",
+  FINISH_TURN: "FINISH_TURN",
+  REQUEST_SESSION_STATE: "REQUEST_SESSION_STATE",
+} as const;
+
+export type LessonClientEventType =
+  (typeof LessonClientEventType)[keyof typeof LessonClientEventType];

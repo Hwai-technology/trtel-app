@@ -26,9 +26,9 @@ import { useSavedVerses } from "@/context/SavedVersesContext";
 import { useNotes } from "@/context/NotesContext";
 import { useQuranAudio } from "@/context/QuranAudioContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import LibraryCard from "@/components/quran/LibraryCard";
-import LibrarySectionCard from "../components/ui/LibrarySectionCard";
+import AppBar from "@/shared/ui/AppBar";
+import LibraryCard from "@/features/quran/components/LibraryCard";
+import LibrarySectionCard from "@/shared/ui/LibrarySectionCard";
 
 const BROWN = "#8A5A24";
 

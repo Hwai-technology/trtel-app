@@ -1,1 +1,1 @@
-export { default } from "@/pages/mushaf";
+export { default } from "@/features/quran/pages/mushaf";

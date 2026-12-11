@@ -1,8 +1,18 @@
-import { ENV } from "./config/env.js";
-import { createApp } from "./app.js";
+import { ENV } from "./core/config/env.js";
+import { createAppServer } from "./app.js";
 
-const app = createApp();
+const { server, lessonGateway } = createAppServer();
 
-app.listen(ENV.port, "0.0.0.0", () => {
-  console.log(`[tarteel-backend] listening on http://0.0.0.0:${ENV.port}`);
+server.listen(ENV.port, "0.0.0.0", () => {
+  console.log(
+    `[tarteel-backend] listening on http://0.0.0.0:${ENV.port} (scoped lesson WS on /ws/lessons)`,
+  );
 });
+
+const shutdown = () => {
+  lessonGateway.shutdown();
+  server.close(() => process.exit(0));
+};
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

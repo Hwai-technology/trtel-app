@@ -9,13 +9,13 @@ import { getCollection, type Dua } from "@/constants/azkar";
 import { normalizeArabic } from "@/utils/arabic";
 import { useDuaProgress } from "@/context/DuaProgressContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
-import RouteStub from "@/components/azkar/RouteStub";
-import CategoryProgressCard from "@/components/azkar/CategoryProgressCard";
-import ReadingCard from "@/components/azkar/ReadingCard";
-import FooterNote from "@/components/azkar/FooterNote";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
+import RouteStub from "@/features/azkar/components/RouteStub";
+import CategoryProgressCard from "@/features/azkar/components/CategoryProgressCard";
+import ReadingCard from "@/features/azkar/components/ReadingCard";
+import FooterNote from "@/features/azkar/components/FooterNote";
 
 const TAB_BAR_HEIGHT = 64;
 

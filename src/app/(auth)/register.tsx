@@ -22,10 +22,10 @@ import {
 } from "lucide-react-native";
 import { router, type Href } from "expo-router";
 
-import AppButton from "@/components/ui/AppButton";
-import AppDropdown from "@/components/ui/AppDropdown";
-import AppInput from "@/components/ui/AppInput";
-import AppPhoneInput from "@/components/ui/AppPhoneInput";
+import AppButton from "@/shared/ui/AppButton";
+import AppDropdown from "@/shared/ui/AppDropdown";
+import AppInput from "@/shared/ui/AppInput";
+import AppPhoneInput from "@/shared/ui/AppPhoneInput";
 import {
   DEFAULT_COUNTRY,
   formatE164Phone,

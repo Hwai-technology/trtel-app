@@ -29,15 +29,15 @@ async function postAuth<T>(path: string, body: unknown): Promise<T> {
     });
 
     const json = (await res.json().catch(() => ({}))) as {
-      error?: TranslationKey;
+      error?: TranslationKey | { code?: TranslationKey };
     } & T;
 
     if (!res.ok) {
-      throw new AppNetworkError(
-        json.error ?? "errors.serverError",
-        `HTTP ${res.status}`,
-        res.status,
-      );
+      const errKey =
+        typeof json.error === "string"
+          ? json.error
+          : json.error?.code ?? "errors.serverError";
+      throw new AppNetworkError(errKey, `HTTP ${res.status}`, res.status);
     }
 
     return json;

@@ -1,11 +1,20 @@
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 
-export type CircleStatus = "accepted" | "available" | "pending" | "rejected";
+export type CircleStatus =
+  | "accepted"
+  | "available"
+  | "pending"
+  | "rejected"
+  | "owner"
+  | "admin";
 export type StatusFilter = "all" | CircleStatus;
 export type RequestStatus = "pending" | "accepted" | "rejected";
 
 export interface CircleRequest {
   circleId: string;
+  userId?: string;
+  userName?: string;
+  userEmail?: string;
   status: RequestStatus;
   requestedAt: number;
   rejectionReason?: string;
@@ -43,6 +52,7 @@ export interface Circle {
   teacherExperience: string;
   teacherExperienceKey?: TranslationKey;
   teacherPhoto?: string;
+  createdBy?: string;
 }
 
 export interface StatusFilterOption {

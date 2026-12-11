@@ -7,11 +7,11 @@ import { THEME } from "@/constants/theme";
 import { getCollectionOfDua, getDua } from "@/constants/azkar";
 import { useDuaProgress } from "@/context/DuaProgressContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import RouteStub from "@/components/azkar/RouteStub";
-import DuaDetailCard from "@/components/azkar/DuaDetailCard";
-import FooterNote from "@/components/azkar/FooterNote";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import RouteStub from "@/features/azkar/components/RouteStub";
+import DuaDetailCard from "@/features/azkar/components/DuaDetailCard";
+import FooterNote from "@/features/azkar/components/FooterNote";
 
 const TAB_BAR_HEIGHT = 64;
 const DUA_QUOTE = "«وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ»";

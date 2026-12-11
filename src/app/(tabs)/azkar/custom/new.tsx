@@ -16,13 +16,13 @@ import { CUSTOM_AZKAR_QUOTE } from "@/constants/azkar";
 import { toEnglishDigits } from "@/utils/arabic";
 import { useCustomAzkar } from "@/context/CustomAzkarContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
-import AppTextArea from "@/components/ui/AppTextArea";
-import FormField from "@/components/ui/FormField";
-import InfoNote from "@/components/ui/InfoNote";
-import FooterNote from "@/components/azkar/FooterNote";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
+import AppTextArea from "@/shared/ui/AppTextArea";
+import FormField from "@/shared/ui/FormField";
+import InfoNote from "@/shared/ui/InfoNote";
+import FooterNote from "@/features/azkar/components/FooterNote";
 
 const TAB_BAR_HEIGHT = 64;
 const MAX_REPEAT = 9999;
@@ -73,7 +73,7 @@ export default function CustomDhikrFormScreen() {
         onBack={() => router.back()}
         logo={
           <Image
-            source={require("../../../../../assets/images/trtel_logo (1).png")}
+            source={require("../../../../assets/images/trtel_logo (1).png")}
             style={{ width: "100%", height: "100%" }}
             resizeMode="contain"
           />

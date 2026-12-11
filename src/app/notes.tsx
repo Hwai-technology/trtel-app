@@ -17,10 +17,10 @@ import { Plus } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import { useNotes, type Note } from "@/context/NotesContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import NoteCard from "@/components/quran/NoteCard";
-import AddNoteModal from "@/components/quran/AddNoteModal";
-import ConfirmDeleteModal from "@/components/quran/ConfirmDeleteModal";
+import AppBar from "@/shared/ui/AppBar";
+import NoteCard from "@/features/quran/components/NoteCard";
+import AddNoteModal from "@/features/quran/components/AddNoteModal";
+import ConfirmDeleteModal from "@/features/quran/components/ConfirmDeleteModal";
 
 type Panel = "none" | "edit" | "delete";
 

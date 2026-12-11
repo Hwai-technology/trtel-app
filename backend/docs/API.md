@@ -78,3 +78,32 @@ Allowed collections: `bookmarks`, `notes`, `saved_verses`, `favorites`, `downloa
 | `GET` | `/proxy/quran/page/:page` | Public | Proxies & caches AlQuran.cloud Mushaf page (`1..604`, 24h TTL) |
 | `GET` | `/proxy/reciters` | Public | Proxies & caches MP3Quran Arabic reciters (12h TTL) |
 | `GET` | `/proxy/adhkar` | Public | Proxies & caches Hisn al-Muslim Adhkar JSON (24h TTL) |
+
+## Live Lessons & Smart Turn Queue (Event-Driven)
+
+> **Architectural Rule**: REST is used for authoritative state transitions and normal browsing; Push Notifications alert offline students; WebSocket (`/ws/lessons`) is **exclusively** used while inside an active lesson session.
+
+| Method | Path | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/notifications/push-token` | Authenticated | Registers the user's Expo Push Token for offline lesson/turn alerts |
+| `GET` | `/circles/:circleId/active-lesson` | Teacher / Enrolled | Lightweight REST check for an active/paused lesson (no WebSocket) |
+| `POST` | `/circles/:circleId/lessons/start` | Teacher / Admin | Starts a live lesson, auto-generates Google Meet link, initializes FIFO queue, notifies offline students |
+| `GET` | `/lessons/:sessionId` | Teacher / Enrolled | Returns authoritative lesson snapshot & ordered queue |
+| `POST` | `/lessons/:sessionId/join` | Enrolled Student | Idempotently joins the FIFO waiting queue |
+| `POST` | `/lessons/:sessionId/leave` | Enrolled Student | Leaves the queue (clears active turn if held) |
+| `POST` | `/lessons/:sessionId/pause` | Teacher / Admin | Pauses an active lesson |
+| `POST` | `/lessons/:sessionId/resume` | Teacher / Admin | Resumes a paused lesson |
+| `POST` | `/lessons/:sessionId/next` | Teacher / Admin | Atomically assigns the next FIFO waiting student (guarded against concurrent requests) |
+| `POST` | `/lessons/:sessionId/select/:studentId` | Teacher / Admin | Assigns a specific waiting student |
+| `POST` | `/lessons/:sessionId/renotify` | Teacher / Admin | Re-notifies the currently notified student and resets acceptance timer |
+| `POST` | `/lessons/:sessionId/skip` | Teacher / Admin | Skips the current or specified student |
+| `POST` | `/lessons/:sessionId/end` | Teacher / Admin | Completes the lesson and terminates all room WebSocket connections |
+| `POST` | `/lessons/:sessionId/accept-turn` | Assigned Student | Accepts assigned turn and enters reading mode |
+| `POST` | `/lessons/:sessionId/finish-turn` | Assigned Student / Teacher | Marks active reading turn as `FINISHED` |
+
+### Scoped Lesson WebSocket Channel
+
+- **Endpoint**: `ws://localhost:4100/ws/lessons?sessionId=<sessionId>&token=<jwt>`
+- **Channel Namespace**: `lesson:{LessonSessionId}`
+- **Server → Client Events**: `SESSION_STATE_SYNC`, `LESSON_STARTED`, `LESSON_PAUSED`, `LESSON_RESUMED`, `QUEUE_UPDATED`, `TURN_ASSIGNED`, `TURN_NOTIFICATION`, `TURN_ACCEPTED`, `TURN_STARTED`, `TURN_FINISHED`, `TURN_SKIPPED`, `LESSON_COMPLETED`, `ERROR` (each with `eventId` and monotonic `seq`).
+- **Client → Server Events**: `REQUEST_SESSION_STATE`, `JOIN_LESSON`, `LEAVE_LESSON`, `ACCEPT_TURN`, `FINISH_TURN`.

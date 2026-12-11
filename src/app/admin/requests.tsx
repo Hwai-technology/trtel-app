@@ -4,13 +4,13 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import AppBar from "@/components/ui/AppBar";
+import AppBar from "@/shared/ui/AppBar";
 import { THEME } from "@/constants/theme";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
-import { styles } from "@/pages/admin/styles";
-import { RequestsTab } from "@/pages/admin/Tabs";
+import { styles } from "@/features/admin/pages/admin/styles";
+import { RequestsTab } from "@/features/admin/pages/admin/Tabs";
 
 const logo = (
   <Image

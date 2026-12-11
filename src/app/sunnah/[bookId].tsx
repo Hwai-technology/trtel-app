@@ -12,8 +12,8 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useLocalSearchParams } from "expo-router";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";

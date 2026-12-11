@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 
-import { usePersistedState } from "../hooks/usePersistedState";
+import { usePersistedState } from "@/hooks/usePersistedState";
 
 type DuaProgressValue = {
   isRead: (duaId: string) => boolean;

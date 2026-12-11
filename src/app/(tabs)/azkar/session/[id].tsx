@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
-import RouteStub from "@/components/azkar/RouteStub";
+import RouteStub from "@/features/azkar/components/RouteStub";
 import { useAdhkarData } from "@/hooks/useAdhkarData";
 import { useAzkarProgress } from "@/context/AzkarProgressContext";
 import { useTranslation } from "@/context/SettingsContext";

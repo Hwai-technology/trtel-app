@@ -9,12 +9,12 @@ import { THEME } from "@/constants/theme";
 import { normalizeArabic } from "@/utils/arabic";
 import { useCustomAzkar, type CustomDhikr } from "@/context/CustomAzkarContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
-import CustomDhikrCard from "@/components/azkar/CustomDhikrCard";
-import FooterNote from "@/components/azkar/FooterNote";
-import ConfirmDeleteModal from "@/components/quran/ConfirmDeleteModal";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
+import CustomDhikrCard from "@/features/azkar/components/CustomDhikrCard";
+import FooterNote from "@/features/azkar/components/FooterNote";
+import ConfirmDeleteModal from "@/features/quran/components/ConfirmDeleteModal";
 import { CUSTOM_AZKAR_QUOTE } from "@/constants/azkar";
 const TAB_BAR_HEIGHT = 64;
 const RECENT_MS = 24 * 60 * 60 * 1000; // "أضيف حديثاً" = آخر ٢٤ ساعة

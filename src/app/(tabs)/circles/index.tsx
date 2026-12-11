@@ -1,12 +1,21 @@
 import { useState } from "react";
-import { View, Text, Image, ScrollView, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
 import { router, type Href } from "expo-router";
-import { BadgeCheck, Search } from "lucide-react-native";
+import { BadgeCheck, PlusCircle, Search, X } from "lucide-react-native";
+import { useAuth } from "@/context/AuthContext";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { THEME } from "@/constants/theme";
@@ -15,22 +24,53 @@ import {
   type StatusFilter,
 } from "@/constants/circles";
 import { normalizeArabic, toEnglishDigits } from "@/utils/arabic";
-import AppBar from "@/components/ui/AppBar";
-import AppInput from "@/components/ui/AppInput";
-import AppFilterTabs from "@/components/ui/AppFilterTabs";
-import PortalCard from "@/components/circles/PortalCard";
-import SpaceCard from "@/components/circles/SpaceCard";
-import CircleCard from "@/components/circles/CircleCard";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
+import AppFilterTabs from "@/shared/ui/AppFilterTabs";
+import PortalCard from "@/features/circles/components/PortalCard";
+import SpaceCard from "@/features/circles/components/SpaceCard";
+import CircleCard from "@/features/circles/components/CircleCard";
 
 const TAB_BAR_HEIGHT = 64;
 
 export default function CirclesHomeScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { user, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
-  const { circles: allCircles, getStatus } = useCircleRequests();
+  const { circles: allCircles, getStatus, createCircle } = useCircleRequests();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newCategory, setNewCategory] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  const canCreateCircle = isTeacher || isAdmin;
+
+  const handleCreateCircle = async () => {
+    if (!newTitle.trim() || creating) return;
+    setCreating(true);
+    try {
+      const created = await createCircle({
+        title: newTitle.trim(),
+        category: newCategory.trim() || t("circles.hubTitle"),
+        description: newDesc.trim(),
+        meetingPlatform: "Google Meet",
+      });
+      setCreateOpen(false);
+      setNewTitle("");
+      setNewCategory("");
+      setNewDesc("");
+      if (created) {
+        go(`/joined-circle/${created.id}`);
+      }
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const statusOptions = STATUS_FILTERS.map((opt) => ({
     label: t(opt.labelKey),
@@ -41,11 +81,16 @@ export default function CirclesHomeScreen() {
   const pendingRequests = allCircles.filter(
     (c) => getStatus(c) === "pending",
   ).length;
-  const activeCircles = allCircles.filter(
-    (c) => getStatus(c) === "accepted",
-  ).length;
+  const activeCircles = allCircles.filter((c) => {
+    const isOwned =
+      canCreateCircle && (isAdmin || !c.createdBy || c.createdBy === user?.id);
+    return isOwned || getStatus(c) === "accepted";
+  }).length;
   const needle = normalizeArabic(toEnglishDigits(query));
   const circles = allCircles.filter((circle) => {
+    if (!canCreateCircle && circle.isActive === false && getStatus(circle) === "available") {
+      return false;
+    }
     const matchesStatus =
       statusFilter === "all" || getStatus(circle) === statusFilter;
 
@@ -87,6 +132,14 @@ export default function CirclesHomeScreen() {
           title={t("circles.heroTitle")}
           description={t("circles.heroDesc")}
         />
+
+        {canCreateCircle ? (
+          <AppButton
+            title={t("lesson.createCircleBtn")}
+            onPress={() => setCreateOpen(true)}
+            icon={<PlusCircle size={18} color="#FFFFFF" />}
+          />
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t("circles.mySpaces")}</Text>
@@ -137,20 +190,31 @@ export default function CirclesHomeScreen() {
           />
 
           <View style={styles.list}>
-            {circles.map((circle) => (
-              <CircleCard
-                key={circle.id}
-                circle={circle}
-                status={getStatus(circle)}
-                onPress={() =>
-                  go(
-                    getStatus(circle) === "accepted"
-                      ? `/joined-circle/${circle.id}`
-                      : `/circle-details/${circle.id}`,
-                  )
-                }
-              />
-            ))}
+            {circles.map((circle) => {
+              const isTeacherOwner =
+                isTeacher &&
+                (!circle.createdBy || circle.createdBy === user?.id);
+              const isManager = isAdmin || isTeacherOwner;
+              const badgeStatus = isAdmin
+                ? "admin"
+                : isTeacherOwner
+                  ? "owner"
+                  : getStatus(circle);
+              return (
+                <CircleCard
+                  key={circle.id}
+                  circle={circle}
+                  status={badgeStatus}
+                  onPress={() =>
+                    go(
+                      isManager || getStatus(circle) === "accepted"
+                        ? `/joined-circle/${circle.id}`
+                        : `/circle-details/${circle.id}`,
+                    )
+                  }
+                />
+              );
+            })}
 
             {circles.length === 0 && (
               <Text style={styles.empty}>
@@ -167,6 +231,48 @@ export default function CirclesHomeScreen() {
           <Text style={styles.footerNoteText}>{t("circles.footerTrust")}</Text>
         </View>
       </ScrollView>
+
+      <Modal
+        visible={createOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCreateOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {t("lesson.createCircleTitle")}
+              </Text>
+              <Pressable onPress={() => setCreateOpen(false)} hitSlop={8}>
+                <X size={20} color={THEME.colors.textSecondary} />
+              </Pressable>
+            </View>
+
+            <AppInput
+              value={newTitle}
+              onChangeText={setNewTitle}
+              placeholder={t("lesson.circleTitlePlaceholder")}
+            />
+            <AppInput
+              value={newCategory}
+              onChangeText={setNewCategory}
+              placeholder={t("lesson.circleCategoryPlaceholder")}
+            />
+            <AppInput
+              value={newDesc}
+              onChangeText={setNewDesc}
+              placeholder={t("lesson.circleDescPlaceholder")}
+            />
+
+            <AppButton
+              title={t("lesson.createCircleSubmit")}
+              disabled={creating || newTitle.trim().length < 3}
+              onPress={() => void handleCreateCircle()}
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -218,5 +324,27 @@ const styles = StyleSheet.create({
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 11,
     color: THEME.colors.textSecondary,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "center",
+    padding: 20,
+  },
+  modalCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: THEME.radius.lg,
+    padding: 18,
+    gap: 12,
+  },
+  modalHeader: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  modalTitle: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 16,
+    color: THEME.colors.text,
   },
 });

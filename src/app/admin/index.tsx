@@ -17,12 +17,12 @@ import {
   Users,
 } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
+import AppBar from "@/shared/ui/AppBar";
 import { THEME } from "@/constants/theme";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
-import { styles } from "@/pages/admin/styles";
+import { styles } from "@/features/admin/pages/admin/styles";
 
 const logo = (
   <Image

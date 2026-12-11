@@ -10,11 +10,11 @@ import { THEME } from "@/constants/theme";
 import { useAdhkarData } from "@/hooks/useAdhkarData";
 import { useAzkarProgress } from "@/context/AzkarProgressContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import RouteStub from "@/components/azkar/RouteStub";
-import CategoryProgressCard from "@/components/azkar/CategoryProgressCard";
-import ReadingCard, { type ReadingCardState } from "@/components/azkar/ReadingCard";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import RouteStub from "@/features/azkar/components/RouteStub";
+import CategoryProgressCard from "@/features/azkar/components/CategoryProgressCard";
+import ReadingCard, { type ReadingCardState } from "@/features/azkar/components/ReadingCard";
 
 const TAB_BAR_HEIGHT = 64;
 

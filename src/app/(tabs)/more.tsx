@@ -1,1 +1,1 @@
-export { default } from "@/pages/more";
+export { default } from "@/features/settings/pages/more";

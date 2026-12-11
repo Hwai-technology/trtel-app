@@ -2,10 +2,12 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
+import { registerDevicePushToken } from "@/services/lessonNotifications";
 
 import { STORAGE_KEYS } from "@/constants/storageKeys";
 import { usePersistedState } from "@/hooks/usePersistedState";
@@ -72,6 +74,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const user = session?.user ?? null;
   const token = session?.token ?? null;
+
+  useEffect(() => {
+    if (token) {
+      void registerDevicePushToken(token);
+    }
+  }, [token]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

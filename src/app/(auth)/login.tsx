@@ -20,8 +20,9 @@ import {
 } from "lucide-react-native";
 import { router, type Href } from "expo-router";
 
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
+import DevQuickFillBar from "@/features/auth/components/DevQuickFillBar";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "@/context/SettingsContext";
@@ -159,6 +160,15 @@ export default function LoginScreen() {
                 icon={<ArrowLeft size={18} color="#FFFFFF" />}
               />
             </View>
+
+            <DevQuickFillBar
+              onSelect={(devEmail, devPassword) => {
+                clearAuthError();
+                setLocalErrorKey(null);
+                setEmail(devEmail);
+                setPassword(devPassword);
+              }}
+            />
           </View>
 
           {/* Switch to Register */}

@@ -1,1 +1,1 @@
-export { default } from "@/pages/circle-details";
+export { default } from "@/features/circles/pages/circle-details";

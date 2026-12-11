@@ -1,5 +1,5 @@
 import { useTranslation } from "@/context/SettingsContext";
-import AdminUsersPage from "@/pages/admin/AdminUsersPage";
+import AdminUsersPage from "@/features/admin/pages/admin/AdminUsersPage";
 
 export default function AdminTeachersScreen() {
   const { t } = useTranslation();

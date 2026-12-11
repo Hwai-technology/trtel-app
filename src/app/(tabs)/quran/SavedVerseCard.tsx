@@ -2,7 +2,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Play, BookOpen } from "lucide-react-native";
 import { SavedVerse } from "@/context/SavedVersesContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppCardMenu from "@/components/ui/AppCardMenu";
+import AppCardMenu from "@/shared/ui/AppCardMenu";
 import { THEME } from "@/constants/theme";
 import { formatRelativeDate } from "@/utils/date";
 

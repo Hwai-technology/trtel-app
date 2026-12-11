@@ -6,7 +6,7 @@ import type {
   SavedVerse,
 } from "@/interfaces/quran/library.interface";
 
-import { usePersistedState } from "../hooks/usePersistedState";
+import { usePersistedState } from "@/hooks/usePersistedState";
 
 export type { NewSavedVerse, SavedVerse };
 

@@ -12,14 +12,15 @@ import {
   STATUS_FILTERS,
   type StatusFilter,
 } from "@/constants/circles";
+import { useAuth } from "@/context/AuthContext";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { normalizeArabic } from "@/utils/arabic";
-import AppBar from "@/components/ui/AppBar";
-import AppInput from "@/components/ui/AppInput";
-import AppFilterTabs from "@/components/ui/AppFilterTabs";
-import CircleCard from "@/components/circles/CircleCard";
+import AppBar from "@/shared/ui/AppBar";
+import AppInput from "@/shared/ui/AppInput";
+import AppFilterTabs from "@/shared/ui/AppFilterTabs";
+import CircleCard from "@/features/circles/components/CircleCard";
 
 const TAB_BAR_HEIGHT = 72;
 
@@ -34,6 +35,7 @@ const logo = (
 export default function AllCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
+  const { user, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles: allCircles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
@@ -87,7 +89,15 @@ export default function AllCirclesScreen() {
 
         <View style={styles.list}>
           {circles.map((circle) => {
-            const status = getStatus(circle);
+            const isTeacherOwner =
+              isTeacher &&
+              (!circle.createdBy || circle.createdBy === user?.id);
+            const isManager = isAdmin || isTeacherOwner;
+            const status = isAdmin
+              ? "admin"
+              : isTeacherOwner
+                ? "owner"
+                : getStatus(circle);
             return (
               <CircleCard
                 key={circle.id}
@@ -95,7 +105,7 @@ export default function AllCirclesScreen() {
                 status={status}
                 onPress={() =>
                   router.push(
-                    (status === "accepted"
+                    (isManager || getStatus(circle) === "accepted"
                       ? `/joined-circle/${circle.id}`
                       : `/circle-details/${circle.id}`) as Href,
                   )

@@ -3,7 +3,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { STORAGE_KEYS } from "@/constants/storageKeys";
 import type { Bookmark, NewBookmark } from "@/interfaces/quran/library.interface";
 
-import { usePersistedState } from "../hooks/usePersistedState";
+import { usePersistedState } from "@/hooks/usePersistedState";
 
 export type { Bookmark, NewBookmark };
 

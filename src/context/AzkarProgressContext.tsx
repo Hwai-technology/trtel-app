@@ -1,8 +1,8 @@
 import { createContext, useContext, type ReactNode } from "react";
 
-import { usePersistedState } from "../hooks/usePersistedState";
-import { dateKey } from "../utils/date";
-import type { AzkarCategory, Dhikr } from "../constants/azkar";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { dateKey } from "@/utils/date";
+import type { AzkarCategory, Dhikr } from "@/constants/azkar";
 
 export type SessionStatus = "in_progress" | "completed";
 

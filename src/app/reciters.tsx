@@ -1,1 +1,1 @@
-export { default } from "@/pages/reciters";
+export { default } from "@/features/quran/pages/reciters";

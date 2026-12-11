@@ -7,8 +7,8 @@ import { Bookmark } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import { useBookmarks } from "@/context/BookmarksContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import BookmarkCard from "@/components/quran/BookmarkCard";
+import AppBar from "@/shared/ui/AppBar";
+import BookmarkCard from "@/features/quran/components/BookmarkCard";
 
 const BROWN = "#8A5A24";
 

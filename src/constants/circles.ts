@@ -28,6 +28,8 @@ export const STATUS_LABEL_KEYS: Record<CircleStatus, TranslationKey> = {
   available: "circles.statusAvailable",
   pending: "circles.statusPending",
   rejected: "circles.statusRejected",
+  owner: "circles.statusOwner",
+  admin: "circles.statusAdmin",
 };
 
 export const STATUS_LABELS: Record<CircleStatus, string> = {
@@ -35,6 +37,8 @@ export const STATUS_LABELS: Record<CircleStatus, string> = {
   available: tAr("circles.statusAvailable"),
   pending: tAr("circles.statusPending"),
   rejected: tAr("circles.statusRejected"),
+  owner: tAr("circles.statusOwner"),
+  admin: tAr("circles.statusAdmin"),
 };
 
 export const STATUS_FILTERS: StatusFilterOption[] = [

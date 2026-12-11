@@ -1,1 +1,1 @@
-export { default } from "@/pages/tasbeeh";
+export { default } from "@/features/azkar/pages/tasbeeh";

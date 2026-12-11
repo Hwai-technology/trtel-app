@@ -5,7 +5,7 @@ import {
 } from "react-native-safe-area-context";
 import { Code2, Heart, Lightbulb, Palette, Sparkles } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
+import AppBar from "@/shared/ui/AppBar";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";

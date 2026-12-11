@@ -15,9 +15,9 @@ import { AtSign, Phone, Clock, ArrowLeft, BookOpen } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppOtpInput from "@/components/ui/AppOtpInput";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppOtpInput from "@/shared/ui/AppOtpInput";
 import { useResponsive } from "@/hooks/useResponsive";
 
 const OTP_LENGTH = 6;

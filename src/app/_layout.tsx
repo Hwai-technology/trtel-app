@@ -6,10 +6,11 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 
 import { THEME } from "@/constants/theme";
-import AppProviders from "@/components/AppProviders";
-import AppSplashScreen from "@/components/AppSplashScreen";
-import AppVersionGate from "@/components/AppVersionGate";
-import PrayerAlertModal from "@/components/PrayerAlertModal";
+import AppProviders from "@/core/providers/AppProviders";
+import AppSplashScreen from "@/core/components/AppSplashScreen";
+import AppVersionGate from "@/core/components/AppVersionGate";
+import PrayerAlertModal from "@/features/prayer/components/PrayerAlertModal";
+import LiveLessonAlertBanner from "@/features/live-lessons/components/LiveLessonAlertBanner";
 import { useAuth } from "@/context/AuthContext";
 import {
   goBackSafely,
@@ -63,6 +64,7 @@ function RootNavigator({
           <Stack.Screen name="circle-details/[id]" />
           <Stack.Screen name="circle-requests" />
           <Stack.Screen name="joined-circle/[id]" />
+          <Stack.Screen name="lesson/[sessionId]" />
           <Stack.Screen name="daily-question" />
           <Stack.Screen name="sunnah" />
         </Stack.Protected>
@@ -84,6 +86,7 @@ function RootNavigator({
 
       {!showSplash ? <AppVersionGate /> : null}
       {!showSplash ? <PrayerAlertModal /> : null}
+      {!showSplash ? <LiveLessonAlertBanner /> : null}
     </View>
   );
 }

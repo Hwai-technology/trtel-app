@@ -17,7 +17,7 @@ import { Heart, Bookmark, ArrowUpDown } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import { useSavedVerses } from "@/context/SavedVersesContext";
 import { useTranslation } from "@/context/SettingsContext";
-import AppBar from "@/components/ui/AppBar";
+import AppBar from "@/shared/ui/AppBar";
 import SavedVerseCard from "./(tabs)/quran/SavedVerseCard";
 
 

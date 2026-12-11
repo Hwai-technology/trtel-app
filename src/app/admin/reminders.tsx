@@ -14,16 +14,16 @@ import {
 } from "react-native-safe-area-context";
 import { Bell, Eye, EyeOff, Trash2 } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import type { ReminderItem } from "@/interfaces/shared/knowledge.interface";
-import { styles } from "@/pages/admin/styles";
+import { styles } from "@/features/admin/pages/admin/styles";
 import {
   createAdminReminderApi,
   deleteAdminReminderApi,

@@ -1,0 +1,45 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: tarteel-mongodb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: tarteel
+    volumes:
+      - tarteel_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tarteel-backend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "4100:4100"
+    environment:
+      PORT: "4100"
+      MONGO_URI: "mongodb://mongodb:27017/tarteel"
+      MONGO_DB_NAME: "tarteel"
+      JWT_SECRET: "${JWT_SECRET:-tarteel-dev-secret-change-in-production-32chars!}"
+      MEETING_BASE_URL: "${MEETING_BASE_URL:-https://meet.jit.si}"
+      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-Admin123!}"
+      SEED_TEACHER_PASSWORD: "${SEED_TEACHER_PASSWORD:-Teacher123!}"
+      SEED_STUDENT_PASSWORD: "${SEED_STUDENT_PASSWORD:-Student123!}"
+
+volumes:
+  tarteel_mongo_data:

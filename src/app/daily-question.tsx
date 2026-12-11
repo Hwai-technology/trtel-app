@@ -16,8 +16,8 @@ import {
 import * as Notifications from "expo-notifications";
 import { Bell, CheckCircle2, HelpCircle, XCircle } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
 import { STORAGE_KEYS } from "@/constants/storageKeys";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";

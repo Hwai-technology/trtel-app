@@ -14,10 +14,10 @@ import {
 } from "react-native-safe-area-context";
 import { Eye, EyeOff, PlusCircle, Trash2 } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppDropdown from "@/components/ui/AppDropdown";
-import AppInput from "@/components/ui/AppInput";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppDropdown from "@/shared/ui/AppDropdown";
+import AppInput from "@/shared/ui/AppInput";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "@/context/SettingsContext";
@@ -27,7 +27,7 @@ import type {
   AdminQuestion,
   QuestionType,
 } from "@/interfaces/shared/knowledge.interface";
-import { styles } from "@/pages/admin/styles";
+import { styles } from "@/features/admin/pages/admin/styles";
 import {
   createAdminQuestionApi,
   deleteAdminQuestionApi,

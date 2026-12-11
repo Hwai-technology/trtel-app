@@ -1,1 +1,1 @@
-export { default } from "@/pages/prayer-times";
+export { default } from "@/features/prayer/pages/prayer-times";

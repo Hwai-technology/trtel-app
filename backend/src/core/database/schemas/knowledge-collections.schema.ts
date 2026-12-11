@@ -1,0 +1,55 @@
+export const KNOWLEDGE_COLLECTION_SCHEMAS: Record<
+  string,
+  Record<string, unknown>
+> = {
+  questions: {
+    bsonType: "object",
+    required: [
+      "id",
+      "text",
+      "type",
+      "options",
+      "correctAnswer",
+      "isPublished",
+      "correctCount",
+      "incorrectCount",
+      "createdAt",
+      "updatedAt",
+    ],
+    additionalProperties: true,
+    properties: {
+      id: { bsonType: "string", minLength: 4, maxLength: 32 },
+      text: { bsonType: "string", minLength: 5, maxLength: 500 },
+      type: { enum: ["true_false", "multiple_choice", "single_choice"] },
+      options: {
+        bsonType: "array",
+        minItems: 2,
+        maxItems: 6,
+        items: { bsonType: "string", minLength: 1, maxLength: 200 },
+      },
+      correctAnswer: { bsonType: "string", minLength: 1, maxLength: 200 },
+      explanation: { bsonType: "string", maxLength: 600 },
+      category: { bsonType: "string", maxLength: 80 },
+      isPublished: { bsonType: "bool" },
+      correctCount: { bsonType: ["int", "long", "double"], minimum: 0 },
+      incorrectCount: { bsonType: ["int", "long", "double"], minimum: 0 },
+      createdAt: { bsonType: ["int", "long", "double"] },
+      updatedAt: { bsonType: ["int", "long", "double"] },
+    },
+  },
+  reminders: {
+    bsonType: "object",
+    required: ["id", "title", "message", "isPublished", "createdAt", "updatedAt"],
+    additionalProperties: true,
+    properties: {
+      id: { bsonType: "string", minLength: 4, maxLength: 32 },
+      title: { bsonType: "string", minLength: 2, maxLength: 120 },
+      message: { bsonType: "string", minLength: 4, maxLength: 600 },
+      category: { bsonType: "string", maxLength: 80 },
+      scheduledAt: { bsonType: ["int", "long", "double", "null"] },
+      isPublished: { bsonType: "bool" },
+      createdAt: { bsonType: ["int", "long", "double"] },
+      updatedAt: { bsonType: ["int", "long", "double"] },
+    },
+  },
+};

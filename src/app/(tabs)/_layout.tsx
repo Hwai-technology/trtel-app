@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { router, Tabs, usePathname, type Href } from "expo-router";
 
-import AppBottomNav, { type NavTab } from "@/components/ui/AppBottomNav";
+import AppBottomNav, { type NavTab } from "@/shared/ui/AppBottomNav";
 import { THEME } from "@/constants/theme";
 
 // اسم الملف ↔ اسم التاب

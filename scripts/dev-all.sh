@@ -49,9 +49,9 @@ is_port_open() {
 if is_port_open 27017; then
   echo "[tarteel] MongoDB is already running on 127.0.0.1:27017."
 else
-  if command -v docker >/dev/null 2>&1 && [ -f "$ROOT_DIR/docker-compose.yml" ]; then
-    echo "[tarteel] Starting MongoDB via Docker Compose..."
-    docker compose up -d || echo "[tarteel] Warning: could not start Docker MongoDB automatically."
+  if command -v docker >/dev/null 2>&1 && [ -f "$ROOT_DIR/backend/docker-compose.yml" ]; then
+    echo "[tarteel] Starting MongoDB via Docker Compose (backend/docker-compose.yml)..."
+    docker compose -f "$ROOT_DIR/backend/docker-compose.yml" up -d mongodb || echo "[tarteel] Warning: could not start Docker MongoDB automatically."
   else
     echo "[tarteel] Note: MongoDB is not running on 27017 (continuing anyway)."
   fi
@@ -100,21 +100,16 @@ case "$MODE" in
 
     adb reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
     adb reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || true
-    npx expo start --android "$@" &
-    EXPO_PID=$!
+    rm -rf /tmp/metro-* /tmp/haste-map-* "$ROOT_DIR/node_modules/.cache" >/dev/null 2>&1 || true
+    npx expo start --android --clear "$@"
     ;;
   web)
-    npx expo start --web "$@" &
-    EXPO_PID=$!
+    npx expo start --web --clear "$@"
     ;;
   ios)
-    npx expo run:ios "$@" &
-    EXPO_PID=$!
+    npx expo run:ios "$@"
     ;;
   start|*)
-    npx expo start "$@" &
-    EXPO_PID=$!
+    npx expo start --clear "$@"
     ;;
 esac
-
-wait "$EXPO_PID"

@@ -3,7 +3,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { STORAGE_KEYS } from "@/constants/storageKeys";
 import type { CustomDhikr } from "@/interfaces/azkar/azkar.interface";
 
-import { usePersistedState } from "../hooks/usePersistedState";
+import { usePersistedState } from "@/hooks/usePersistedState";
 
 export type { CustomDhikr };
 

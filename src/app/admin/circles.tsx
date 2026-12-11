@@ -6,17 +6,17 @@ import {
 } from "react-native-safe-area-context";
 import { PlusCircle, Search } from "lucide-react-native";
 
-import AppBar from "@/components/ui/AppBar";
-import AppButton from "@/components/ui/AppButton";
-import AppInput from "@/components/ui/AppInput";
+import AppBar from "@/shared/ui/AppBar";
+import AppButton from "@/shared/ui/AppButton";
+import AppInput from "@/shared/ui/AppInput";
 import { THEME } from "@/constants/theme";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
-import CirclesTab from "@/pages/admin/CirclesTab";
-import { filterAdminCircles } from "@/pages/admin/helpers";
-import { styles } from "@/pages/admin/styles";
+import CirclesTab from "@/features/admin/pages/admin/CirclesTab";
+import { filterAdminCircles } from "@/features/admin/pages/admin/helpers";
+import { styles } from "@/features/admin/pages/admin/styles";
 import { validateCreateCircleForm } from "@/utils/validation";
 
 const logo = (
