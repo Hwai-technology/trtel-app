@@ -47,6 +47,8 @@
     "reset-project": "node ./scripts/reset-project.js",
     "android": "bash ./scripts/dev-all.sh android",
     "android:dual": "bash ./scripts/run-two-emulators.sh",
+    "android:build": "bash ./scripts/build-install-android.sh debug",
+    "android:release": "bash ./scripts/build-install-android.sh release",
     "ios": "bash ./scripts/dev-all.sh ios",
     "web": "bash ./scripts/dev-all.sh web",
     "backend": "npm run start --prefix backend",
