@@ -33,6 +33,7 @@ export class ScopedLessonWsClient {
     sessionId: string,
     token: string,
     callbacks: LessonWsClientCallbacks,
+    autoJoinAsStudent = false,
   ) {
     this.service = new ScopedWebSocketService({
       url: buildLessonWebSocketUrl(sessionId, token),
@@ -43,6 +44,9 @@ export class ScopedLessonWsClient {
         LESSON_WS_CLOSE_CODES.LESSON_ENDED,
       ],
       onOpen: () => {
+        if (autoJoinAsStudent) {
+          this.service.send({ event: LessonClientEventType.JOIN_LESSON });
+        }
         this.service.send({
           event: LessonClientEventType.REQUEST_SESSION_STATE,
         });

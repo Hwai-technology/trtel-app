@@ -46,8 +46,6 @@ export function translate(
   });
 }
 
-export function formatNumber(value: number | string, locale: Locale): string {
-  return locale === "ar"
-    ? toArabicDigits(value)
-    : toEnglishDigits(String(value));
+export function formatNumber(value: number | string, _locale?: Locale): string {
+  return toEnglishDigits(String(value));
 }

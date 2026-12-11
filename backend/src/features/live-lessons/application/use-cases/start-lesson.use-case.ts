@@ -73,7 +73,7 @@ export class StartLessonUseCase {
       circleDefaultUrl: circle.meetingUrl,
       maxUrlLength: LESSON_LIMITS.MAX_MEETING_URL_LENGTH,
     });
-    const prepopulate = input.prepopulateQueue !== false;
+    const prepopulate = input.prepopulateQueue === true;
     const initialCount = prepopulate ? acceptedStudents.length : 0;
 
     const session: LessonSessionEntity = {

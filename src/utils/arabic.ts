@@ -1,8 +1,8 @@
 const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 
-// 286 ← "٢٨٦"
+// Always render standard Western/English digits (0-9) across all locales
 export function toArabicDigits(value: number | string) {
-  return String(value).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+  return toEnglishDigits(String(value));
 }
 
 // "١٨" ← "18" (مشان البحث بالرقم)

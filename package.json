@@ -53,6 +53,7 @@
     "backend:build": "npm run build --prefix backend",
     "backend:seed": "npm run seed --prefix backend",
     "typecheck": "npx tsc --noEmit && npm run typecheck --prefix backend",
+    "icons:generate": "bash ./scripts/generate-icons.sh",
     "lint": "expo lint"
   },
   "private": true

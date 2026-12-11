@@ -140,18 +140,24 @@ export function useLiveLessonSocket({
       setLoading(false);
       if (!snap || !ACTIVE_LESSON_STATUSES.includes(snap.session.status)) return;
 
-      const client = new ScopedLessonWsClient(sessionId, token, {
-        onStateChange: (state) => {
-          if (mountedRef.current) setConnectionState(state);
+      const isStudentParticipant = snap.session.teacherId !== currentUserId;
+      const client = new ScopedLessonWsClient(
+        sessionId,
+        token,
+        {
+          onStateChange: (state) => {
+            if (mountedRef.current) setConnectionState(state);
+          },
+          onEvent: handleEvent,
+          onReconnectCheck: async () => {
+            const latest = await refreshSnapshot();
+            return Boolean(
+              latest && ACTIVE_LESSON_STATUSES.includes(latest.session.status),
+            );
+          },
         },
-        onEvent: handleEvent,
-        onReconnectCheck: async () => {
-          const latest = await refreshSnapshot();
-          return Boolean(
-            latest && ACTIVE_LESSON_STATUSES.includes(latest.session.status),
-          );
-        },
-      });
+        isStudentParticipant,
+      );
       clientRef.current = client;
       client.connect();
     });
@@ -160,7 +166,7 @@ export function useLiveLessonSocket({
       mountedRef.current = false;
       disposeClient();
     };
-  }, [disposeClient, handleEvent, refreshSnapshot, sessionId, token]);
+  }, [currentUserId, disposeClient, handleEvent, refreshSnapshot, sessionId, token]);
 
   const applyLocalSnapshot = useCallback(
     (next: LessonSessionSnapshotDto) => {

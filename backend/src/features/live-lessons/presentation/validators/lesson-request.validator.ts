@@ -42,7 +42,7 @@ export function validateStartLessonBody(
       ? Number(body.turnTimeoutSeconds)
       : undefined;
   const prepopulateQueue =
-    typeof body.prepopulateQueue === "boolean" ? body.prepopulateQueue : true;
+    typeof body.prepopulateQueue === "boolean" ? body.prepopulateQueue : false;
 
   return { meetingUrl, turnTimeoutSeconds, prepopulateQueue };
 }

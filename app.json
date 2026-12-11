@@ -24,7 +24,7 @@
       "package": "com.hwaitechnology.tarteel",
       "backgroundColor": "#047464",
       "adaptiveIcon": {
-        "backgroundColor": "#F7F6EF",
+        "backgroundColor": "#047464",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
