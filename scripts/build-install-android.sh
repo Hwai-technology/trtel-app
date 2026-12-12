@@ -4,46 +4,91 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MODE="${1:-debug}"
 
-export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-21-temurin-jdk}"
+# Auto-detect Java 21 if JAVA_HOME is not explicitly provided
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "${JAVA_HOME}/bin/java" ]; then
+  if [ -x "$HOME/.jdk/jdk-21.0.6+7/bin/java" ]; then
+    export JAVA_HOME="$HOME/.jdk/jdk-21.0.6+7"
+  elif [ -x "/usr/lib/jvm/java-21-temurin-jdk/bin/java" ]; then
+    export JAVA_HOME="/usr/lib/jvm/java-21-temurin-jdk"
+  fi
+fi
+
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 BACKEND_PORT="${PORT:-4100}"
 PACKAGE_NAME="com.hwaitechnology.tarteel"
+OUTPUT_DIR="$ROOT_DIR/output"
+
+# Load root .env if present (so EXPO_PUBLIC_MONGO_GATEWAY_URL is bundled into the APK)
+if [ -f "$ROOT_DIR/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT_DIR/.env"
+  set +a
+fi
+
+# Read app version from app.json
+APP_VERSION="$(node -e "console.log(require('$ROOT_DIR/app.json').expo.version || '1.0.0')")"
+
+# Ensure native android directory exists
+if [ ! -d "$ROOT_DIR/android" ]; then
+  echo "[tarteel] Generating native Android project via Expo prebuild..."
+  (cd "$ROOT_DIR" && CI=1 npx expo prebuild --platform android --no-install)
+fi
+
+if [ -d "$ANDROID_HOME" ]; then
+  echo "sdk.dir=$ANDROID_HOME" > "$ROOT_DIR/android/local.properties"
+fi
 
 # 1. Regenerate all icon densities so the APK always carries the latest unified icon
-bash "$ROOT_DIR/scripts/generate-icons.sh"
+if command -v convert >/dev/null 2>&1; then
+  bash "$ROOT_DIR/scripts/generate-icons.sh"
+fi
 
 # 2. Build native Android APK
 cd "$ROOT_DIR/android"
 if [ "$MODE" = "release" ]; then
-  echo "[tarteel] Building Android Release APK..."
-  ./gradlew assembleRelease
-  APK_PATH="$ROOT_DIR/android/app/build/outputs/apk/release/app-release.apk"
+  echo "[tarteel] Building Android Release APK (v${APP_VERSION})..."
+  ./gradlew assembleRelease --no-daemon
+  GRADLE_APK="$ROOT_DIR/android/app/build/outputs/apk/release/app-release.apk"
+  OUTPUT_APK="$OUTPUT_DIR/tarteel-v${APP_VERSION}-release.apk"
 else
-  echo "[tarteel] Building Android Debug APK..."
-  ./gradlew assembleDebug
-  APK_PATH="$ROOT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
+  echo "[tarteel] Building Android Debug APK (v${APP_VERSION})..."
+  ./gradlew assembleDebug --no-daemon
+  GRADLE_APK="$ROOT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
+  OUTPUT_APK="$OUTPUT_DIR/tarteel-v${APP_VERSION}-debug.apk"
 fi
 
-if [ ! -f "$APK_PATH" ]; then
-  echo "[tarteel] APK not found at $APK_PATH"
+if [ ! -f "$GRADLE_APK" ]; then
+  echo "[tarteel] APK not found at $GRADLE_APK"
   exit 1
 fi
-echo "[tarteel] Built APK: $APK_PATH"
 
-# 3. Install & launch on ALL connected Android devices / emulators (1 or 2+ phones)
+# 3. Copy final APK to root output/ folder
+mkdir -p "$OUTPUT_DIR"
+cp -f "$GRADLE_APK" "$OUTPUT_APK"
+echo "[tarteel] Built APK saved to: $OUTPUT_APK"
+
+# 4. Install & launch on ALL connected Android devices / emulators (1 or 2+ phones)
+if ! command -v adb >/dev/null 2>&1; then
+  echo "[tarteel] adb not found. APK is ready at: $OUTPUT_APK"
+  exit 0
+fi
+
 DEVICES="$(adb devices | awk 'NR>1 && $2=="device" {print $1}')"
 if [ -z "$DEVICES" ]; then
-  echo "[tarteel] No running Android devices/emulators found. APK is ready at: $APK_PATH"
+  echo "[tarteel] No running Android devices/emulators found. APK is ready at: $OUTPUT_APK"
   exit 0
 fi
 
 for serial in $DEVICES; do
   echo "[tarteel] Installing Tarteel onto $serial..."
-  adb -s "$serial" install -r "$APK_PATH"
-  adb -s "$serial" reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
-  adb -s "$serial" reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || true
+  adb -s "$serial" install -r "$OUTPUT_APK"
+  if [ "$MODE" != "release" ]; then
+    adb -s "$serial" reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
+    adb -s "$serial" reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || true
+  fi
   echo "[tarteel] Launching $PACKAGE_NAME on $serial..."
   adb -s "$serial" shell monkey -p "$PACKAGE_NAME" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
 done

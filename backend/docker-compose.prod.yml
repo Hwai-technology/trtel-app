@@ -56,6 +56,7 @@ services:
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set (>=32 chars) in .env.prod — run ./scripts/generate-secrets.sh}"
       CORS_ORIGINS: "${CORS_ORIGINS:-https://trtel.orivex.eu}"
       MEETING_BASE_URL: "${MEETING_BASE_URL:-https://meet.jit.si}"
+      AUTO_SEED_ON_EMPTY: "${AUTO_SEED_ON_EMPTY:-true}"
       SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-}"
       SEED_TEACHER_PASSWORD: "${SEED_TEACHER_PASSWORD:-}"
       SEED_STUDENT_PASSWORD: "${SEED_STUDENT_PASSWORD:-}"
