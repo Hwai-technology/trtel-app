@@ -35,11 +35,11 @@ services:
       PORT: "4100"
       MONGO_URI: "mongodb://mongodb:27017/tarteel"
       MONGO_DB_NAME: "tarteel"
-      JWT_SECRET: "${JWT_SECRET:-tarteel-dev-secret-change-in-production-32chars!}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set (>=32 chars) in .env — run ./scripts/generate-secrets.sh}"
       MEETING_BASE_URL: "${MEETING_BASE_URL:-https://meet.jit.si}"
-      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-Admin123!}"
-      SEED_TEACHER_PASSWORD: "${SEED_TEACHER_PASSWORD:-Teacher123!}"
-      SEED_STUDENT_PASSWORD: "${SEED_STUDENT_PASSWORD:-Student123!}"
+      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-}"
+      SEED_TEACHER_PASSWORD: "${SEED_TEACHER_PASSWORD:-}"
+      SEED_STUDENT_PASSWORD: "${SEED_STUDENT_PASSWORD:-}"
 
 volumes:
   tarteel_mongo_data:

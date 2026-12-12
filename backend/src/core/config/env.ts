@@ -1,15 +1,9 @@
 import "dotenv/config";
 
-const DEV_DEFAULT_JWT_SECRET =
-  "tarteel-dev-secret-change-in-production-32chars!";
-
-const rawJwtSecret = process.env.JWT_SECRET || DEV_DEFAULT_JWT_SECRET;
-if (
-  process.env.NODE_ENV === "production" &&
-  (rawJwtSecret === DEV_DEFAULT_JWT_SECRET || rawJwtSecret.length < 32)
-) {
+const rawJwtSecret = (process.env.JWT_SECRET || "").trim();
+if (rawJwtSecret.length < 32) {
   throw new Error(
-    "[security] Fatal: JWT_SECRET must be set to a strong >=32-char secret in production.",
+    "[security] Fatal: JWT_SECRET must be set to a strong >=32-char secret (run ./scripts/generate-secrets.sh).",
   );
 }
 
@@ -34,9 +28,9 @@ export const ENV = {
     from: process.env.EMAIL_FROM || "Tarteel <no-reply@tarteel.app>",
   },
   seedPasswords: {
-    admin: process.env.SEED_ADMIN_PASSWORD || "Admin123!",
-    teacher: process.env.SEED_TEACHER_PASSWORD || "Teacher123!",
-    student: process.env.SEED_STUDENT_PASSWORD || "Student123!",
+    admin: (process.env.SEED_ADMIN_PASSWORD || "").trim(),
+    teacher: (process.env.SEED_TEACHER_PASSWORD || "").trim(),
+    student: (process.env.SEED_STUDENT_PASSWORD || "").trim(),
   },
 } as const;
 
