@@ -28,13 +28,20 @@ if [ -f "$ROOT_DIR/.env" ]; then
   set +a
 fi
 
-# Read app version from app.json
+# Read app version & versionCode from app.json
 APP_VERSION="$(node -e "console.log(require('$ROOT_DIR/app.json').expo.version || '1.0.0')")"
+APP_VERSION_CODE="$(node -e "console.log((require('$ROOT_DIR/app.json').expo.android && require('$ROOT_DIR/app.json').expo.android.versionCode) || 1)")"
 
 # Ensure native android directory exists
 if [ ! -d "$ROOT_DIR/android" ]; then
   echo "[tarteel] Generating native Android project via Expo prebuild..."
   (cd "$ROOT_DIR" && CI=1 npx expo prebuild --platform android --no-install)
+fi
+
+# Always sync android/app/build.gradle versionCode & versionName with app.json
+if [ -f "$ROOT_DIR/android/app/build.gradle" ]; then
+  sed -i -E "s/^([[:space:]]*versionCode)[[:space:]]+[0-9]+/\1 ${APP_VERSION_CODE}/" "$ROOT_DIR/android/app/build.gradle"
+  sed -i -E "s/^([[:space:]]*versionName)[[:space:]]+\"[^\"]+\"/\1 \"${APP_VERSION}\"/" "$ROOT_DIR/android/app/build.gradle"
 fi
 
 if [ -d "$ANDROID_HOME" ]; then
