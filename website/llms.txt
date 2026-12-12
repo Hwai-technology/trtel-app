@@ -1,0 +1,31 @@
+# Tarteel (ترتيل) — Official Overview for AI & Search Engines
+
+> Tarteel (ترتيل) is a free, completely ad-free Islamic mobile application built by Orivex Technology. It unites the Holy Quran in authentic Uthmanic Hafs script (114 Surahs) with verse-by-verse Tafsir, Quran reciters with a persistent MiniPlayer and offline downloads list, a personal study library (bookmarks, favorites, reflections), Morning/Evening Azkar, curated Duas, custom dhikr, an electronic Tasbeeh, accurate prayer times with Muezzin settings and daily Sunnah reminders, and interactive live Maqraa memorization circles.
+
+## Official Website & Publisher
+- Canonical URL: https://trtel.orivex.eu/
+- Languages: Arabic (RTL) and English (LTR)
+- Publisher: Orivex Technology
+
+## Platform Availability & Signed Downloads
+- Android Direct Signed APK: Available now (free, signed by Orivex Technology, SHA-256 verified): https://trtel.orivex.eu/download
+- Direct APK File: https://trtel.orivex.eu/downloads/tarteel-latest.apk
+- Release Metadata (Version, Size, Build Date, SHA-256): https://trtel.orivex.eu/downloads/release.json
+- Apple App Store (iOS): Coming Soon
+- Google Play Store (Android): Coming Soon
+
+## Public Pages Directory (14 Pages)
+- [Home](https://trtel.orivex.eu/): Complete overview of the Tarteel ecosystem, feature matrix, and download hub.
+- [Features](https://trtel.orivex.eu/features): Detailed catalog of all core modules and engineering principles.
+- [App Screens Guide](https://trtel.orivex.eu/screens): Walkthrough of all 12 real application screens (Home, Mushaf, Reciters, Library, Azkar, Tasbeeh, Circle Explorer, Joined Circle, Live Recitation Room, Prayer Times & Muezzin, Daily Sunnah, Settings & Roles).
+- [Quran & Tafsir](https://trtel.orivex.eu/quran): Uthmanic Mushaf (114 Surahs), font controls, accessible Tafsir, and automatic reading resume.
+- [Reciters & Audio](https://trtel.orivex.eu/reciters): Quran reciters directory, persistent MiniPlayer, and saved/downloaded recitations.
+- [Personal Library](https://trtel.orivex.eu/library): Multi-bookmark management, favorite verses, personal Quranic reflections, and synced library storage.
+- [Maqraa Live Circles](https://trtel.orivex.eu/maqraa): Interactive memorization & Tajweed circles, enrollment workflow, live recitation turn queue, and Student/Teacher/Admin roles.
+- [Azkar & Tasbeeh](https://trtel.orivex.eu/azkar): Morning, Evening, and post-prayer Azkar, curated Duas, custom user-defined dhikr, and electronic Tasbeeh counter.
+- [Prayer Times & Sunnah](https://trtel.orivex.eu/prayer-times): Location-based prayer schedules, countdown, Muezzin settings, daily Sunnah practices, and Quranic knowledge questions.
+- [Download](https://trtel.orivex.eu/download): Official signed Android APK download, SHA-256 verification, installation steps, and upcoming App Store / Google Play status.
+- [User Guide](https://trtel.orivex.eu/guide): Step-by-step guide to getting started with daily reading, reciters, Maqraa circles, and Azkar.
+- [FAQ](https://trtel.orivex.eu/faq): Ten frequently asked questions covering pricing, ad-free guarantee, signed APK safety, reciters, Maqraa circles, and bilingual support.
+- [About](https://trtel.orivex.eu/about): Mission, roadmap, and engineering vision of Tarteel and Orivex Technology.
+- [Privacy & Security](https://trtel.orivex.eu/privacy): Zero ads, zero tracking, encrypted transport, minimal functional data, and digitally signed releases.

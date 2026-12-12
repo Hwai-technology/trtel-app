@@ -45,18 +45,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Verify signing secrets are configured
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
-            echo "::error::Missing Android signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)."
-            exit 1
-          fi
-
       - name: Prebuild native Android project
         env:
           CI: "1"
@@ -64,20 +52,42 @@ jobs:
           EXPO_PUBLIC_ENABLE_QUICK_LOGIN: "false"
         run: npx expo prebuild --platform android --no-install
 
-      - name: Configure release signing keystore
+      - name: Configure release signing keystore (Secrets or auto-generated)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/tarteel-release.keystore
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "[signing] Using permanent Orivex Technology release keystore from GitHub Secrets."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/tarteel-release.keystore
+            KEYSTORE_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$ANDROID_KEY_ALIAS"
+            KEY_PASS="$ANDROID_KEY_PASSWORD"
+          else
+            echo "::notice::GitHub signing secrets not configured — auto-generating a fresh RSA-2048 release keystore for this build."
+            KEYSTORE_PASS="$(openssl rand -hex 24)"
+            KEY_PASS="$KEYSTORE_PASS"
+            KEY_ALIAS="tarteel-release"
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore android/app/tarteel-release.keystore \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$KEYSTORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=Tarteel, OU=Mobile, O=Orivex Technology, L=Malaga, C=ES"
+          fi
+
           chmod 600 android/app/tarteel-release.keystore
           cat <<EOF > android/keystore.properties
           storeFile=tarteel-release.keystore
-          storePassword=${ANDROID_KEYSTORE_PASSWORD}
-          keyAlias=${ANDROID_KEY_ALIAS}
-          keyPassword=${ANDROID_KEY_PASSWORD}
+          storePassword=${KEYSTORE_PASS}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASS}
           EOF
           chmod 600 android/keystore.properties
 

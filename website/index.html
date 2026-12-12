@@ -1,221 +1,454 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ترتيل — تطبيق القرآن الكريم، الأذكار، والمقرأة</title>
-  <meta name="description" content="تطبيق ترتيل للقرآن الكريم بالرسم العثماني، الأذكار اليومية، المسبحة الإلكترونية، وحلقات المقرأة المباشرة.">
-  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
-  <script defer src="/js/app.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ترتيل — تطبيق القرآن الكريم، القرّاء، الأذكار، والمقرأة التفاعلية | Tarteel</title>
+  <meta name="description" content="تطبيق ترتيل من Orivex Technology: منصة إسلامية شاملة وخالية من الإعلانات تجمع المصحف بالرسم العثماني، التفسير الميسّر، القرّاء والتلاوات الصوتية، المكتبة الشخصية، الأذكار والمسبحة، مواقيت الصلاة والمؤذن، وحلقات المقرأة المباشرة." />
+  <meta name="keywords" content="تطبيق ترتيل, تطبيق القرآن الكريم, المصحف العثماني, تلاوات قرآنية, أذكار الصباح والمساء, مسبحة إلكترونية, مواقيت الصلاة والمؤذن, مقرأة إلكترونية, حلقات تحفيظ, تحميل ترتيل APK, Tarteel App, Orivex Technology" />
+  <meta name="author" content="Orivex Technology" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="theme-color" content="#047464" />
+  <link rel="canonical" href="https://trtel.orivex.eu/" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ترتيل — Tarteel" />
+  <meta property="og:title" content="ترتيل — تطبيق القرآن الكريم، القرّاء، الأذكار، والمقرأة التفاعلية | Tarteel" />
+  <meta property="og:description" content="تطبيق ترتيل من Orivex Technology: منصة إسلامية شاملة وخالية من الإعلانات تجمع المصحف بالرسم العثماني، التفسير الميسّر، القرّاء والتلاوات الصوتية، المكتبة الشخصية، الأذكار والمسبحة، مواقيت الصلاة والمؤذن، وحلقات المقرأة المباشرة." />
+  <meta property="og:url" content="https://trtel.orivex.eu/" />
+  <meta property="og:image" content="https://trtel.orivex.eu/assets/images/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ترتيل — تطبيق القرآن الكريم، القرّاء، الأذكار، والمقرأة التفاعلية | Tarteel" />
+  <meta name="twitter:description" content="تطبيق ترتيل من Orivex Technology: منصة إسلامية شاملة وخالية من الإعلانات تجمع المصحف بالرسم العثماني، التفسير الميسّر، القرّاء والتلاوات الصوتية، المكتبة الشخصية، الأذكار والمسبحة، مواقيت الصلاة والمؤذن، وحلقات المقرأة المباشرة." />
+  <meta name="twitter:image" content="https://trtel.orivex.eu/assets/images/og-cover.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=3" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://trtel.orivex.eu/#organization",
+      "name": "Orivex Technology",
+      "url": "https://trtel.orivex.eu/",
+      "logo": "https://trtel.orivex.eu/assets/images/icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://trtel.orivex.eu/#website",
+      "url": "https://trtel.orivex.eu/",
+      "name": "ترتيل — Tarteel",
+      "description": "الموقع الرسمي لتطبيق ترتيل للقرآن الكريم، التلاوات الصوتية، الأذكار، مواقيت الصلاة، وحلقات المقرأة المباشرة.",
+      "inLanguage": [
+        "ar",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://trtel.orivex.eu/#organization"
+      }
+    },
+    {
+      "@type": "MobileApplication",
+      "@id": "https://trtel.orivex.eu/#app",
+      "name": "ترتيل — Tarteel",
+      "applicationCategory": "ReferenceApplication",
+      "operatingSystem": "Android 8.0+",
+      "softwareVersion": "1.0.0",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "downloadUrl": "https://trtel.orivex.eu/downloads/tarteel-latest.apk",
+      "installUrl": "https://trtel.orivex.eu/download",
+      "image": "https://trtel.orivex.eu/assets/images/og-cover.png",
+      "inLanguage": [
+        "ar",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://trtel.orivex.eu/#organization"
+      }
+    }
+  ]
+}
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">انتقل إلى المحتوى الرئيسي</a>
+
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="/" class="brand">
-        <img src="/assets/images/logo.png" alt="شعار ترتيل">
-        <div>
-          <span data-i18n="brand.name">ترتيل</span>
-          <span class="brand-sub" data-i18n="brand.tagline">رفيقك للقرآن والأذكار والمقرأة</span>
-        </div>
+      <a class="brand" href="/" aria-label="ترتيل — Tarteel">
+        <img class="brand-logo" src="/assets/images/logo.png" alt="ترتيل" width="72" height="46" />
       </a>
 
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="/" class="nav-link active" data-i18n="nav.home">الرئيسية</a>
-        <a href="/about" class="nav-link" data-i18n="nav.about">من نحن</a>
-        <a href="/download" class="nav-link" data-i18n="nav.download">تحميل التطبيق</a>
+      <nav aria-label="التنقل الرئيسي">
+        <ul class="nav-links">
+          <li><a href="/" class="active" data-i18n="nav.home">الرئيسية</a></li>
+          <li><a href="/features" data-i18n="nav.features">المزايا</a></li>
+          <li><a href="/screens" data-i18n="nav.screens">شاشات التطبيق</a></li>
+          <li><a href="/quran" data-i18n="nav.quran">المصحف</a></li>
+          <li><a href="/reciters" data-i18n="nav.reciters">القرّاء</a></li>
+          <li><a href="/maqraa" data-i18n="nav.maqraa">المقرأة</a></li>
+          <li><a href="/azkar" data-i18n="nav.azkar">الأذكار</a></li>
+          <li><a href="/prayer-times" data-i18n="nav.prayer">الصلاة والسنن</a></li>
+          <li><a href="/download" data-i18n="nav.download">التحميل</a></li>
+          <li><a href="/guide" data-i18n="nav.guide">دليل الاستخدام</a></li>
+          <li><a href="/faq" data-i18n="nav.faq">الأسئلة</a></li>
+        </ul>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" id="lang-toggle" class="lang-btn">English</button>
-        <a href="/download" class="btn btn-primary btn-sm" data-i18n="nav.download">تحميل التطبيق</a>
+        <button id="lang-toggle" class="lang-btn" type="button">English</button>
+        <a class="btn btn-primary btn-sm" href="/download" data-i18n="nav.cta">تحميل التطبيق</a>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
     </div>
-    <nav class="mobile-nav" aria-label="Mobile Navigation">
-      <a href="/" class="nav-link active" data-i18n="nav.home">الرئيسية</a>
-      <a href="/about" class="nav-link" data-i18n="nav.about">من نحن</a>
-      <a href="/download" class="nav-link" data-i18n="nav.download">تحميل التطبيق</a>
-    </nav>
+
+    <div id="mobile-nav" class="mobile-nav">
+      <ul class="mobile-nav-list">
+        <li><a href="/" class="active" data-i18n="nav.home">الرئيسية</a></li>
+        <li><a href="/features" data-i18n="nav.features">المزايا</a></li>
+        <li><a href="/screens" data-i18n="nav.screens">شاشات التطبيق</a></li>
+        <li><a href="/quran" data-i18n="nav.quran">المصحف</a></li>
+        <li><a href="/reciters" data-i18n="nav.reciters">القرّاء</a></li>
+        <li><a href="/maqraa" data-i18n="nav.maqraa">المقرأة</a></li>
+        <li><a href="/azkar" data-i18n="nav.azkar">الأذكار</a></li>
+        <li><a href="/prayer-times" data-i18n="nav.prayer">الصلاة والسنن</a></li>
+        <li><a href="/download" data-i18n="nav.download">التحميل</a></li>
+        <li><a href="/guide" data-i18n="nav.guide">دليل الاستخدام</a></li>
+        <li><a href="/faq" data-i18n="nav.faq">الأسئلة</a></li>
+        <li><a href="/library" data-i18n="nav.library">المكتبة الشخصية</a></li>
+        <li><a href="/about" data-i18n="nav.about">من نحن</a></li>
+        <li><a href="/privacy" data-i18n="nav.privacy">الخصوصية والأمان</a></li>
+      </ul>
+    </div>
   </header>
 
-  <main>
-    <!-- Clean Centered Hero (Zero Screenshots) -->
-    <section class="hero hero-centered">
-      <div class="container hero-centered-inner">
-        <div class="hero-emblem">
-          <img src="/assets/images/logo.png" alt="ترتيل">
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="badge">
+            <span class="badge-dot"></span>
+            <span data-i18n="hero.badge">الإصدار الرسمي الموقّع للأندرويد متاح الآن — مجاني وبدون إعلانات</span>
+          </div>
+
+          <h1>
+            <span data-i18n="hero.title1">منظومة </span><span class="highlight" data-i18n="hero.titleHighlight">ترتيل</span><span data-i18n="hero.title2"> المتكاملة للقرآن الكريم، التلاوات، الأذكار، وحلقات المقرأة</span>
+          </h1>
+
+          <p class="hero-lead" data-i18n="hero.desc">
+            تطبيق إسلامي شامل ومُتقَن يجمع المصحف بالرسم العثماني (114 سورة)، التفسير الميسّر، مكتبة القرّاء والتنزيلات الصوتية، العلامات والخواطر الشخصية، أذكار الصباح والمساء والمسبحة، مواقيت الصلاة والمؤذن، وحلقات المقرأة والتسميع المباشر في تجربة هادئة خالية تماماً من الإعلانات.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="hero.ctaDownload">تنزيل حزمة أندرويد الموقّعة مباشرة</span>
+            </a>
+            <a class="btn btn-outline" href="/screens" data-i18n="hero.ctaScreens">استكشف شرح شاشات التطبيق (12 شاشة)</a>
+            <a class="btn btn-outline" href="/features" data-i18n="hero.ctaFeatures">دليل المزايا الكامل</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <strong data-i18n="hero.stat1Val">114 سورة</strong>
+              <span data-i18n="hero.stat1Lbl">مصحف عثماني وتفسير ميسّر وتلاوات</span>
+            </div>
+            <div class="metric-item">
+              <strong data-i18n="hero.stat2Val">12 شاشة متكاملة</strong>
+              <span data-i18n="hero.stat2Lbl">قرآن، مقرأة، أذكار، صلاة، ومكتبة</span>
+            </div>
+            <div class="metric-item">
+              <strong data-i18n="hero.stat3Val">0 إعلانات</strong>
+              <span data-i18n="hero.stat3Lbl">مجاني بالكامل مع خصوصية تامة</span>
+            </div>
+            <div class="metric-item">
+              <strong data-i18n="hero.stat4Val">عربي وإنجليزي</strong>
+              <span data-i18n="hero.stat4Lbl">واجهة ثنائية اللغة بالكامل</span>
+            </div>
+          </div>
         </div>
 
-        <div class="pill-badge">
-          <span class="pill-dot"></span>
-          <span data-i18n="hero.badge">الإصدار الرسمي الموقّع للأندرويد متاح الآن</span>
+        <aside class="hero-deck" aria-label="الأركان الأساسية في تطبيق ترتيل">
+          <div class="deck-header">
+            <span class="deck-eyebrow" data-i18n="deck.eyebrow">هيكل منظومة ترتيل الرسمية</span>
+            <span class="deck-version">
+              <span data-i18n="deck.release">الإصدار الحالي</span>
+              <bdi dir="ltr" id="release-version">v1.0.0</bdi>
+            </span>
+          </div>
+
+          <div class="deck-pillars">
+            <a class="deck-pillar" href="/quran">
+              <span class="deck-pillar-code">01</span>
+              <h2 data-i18n="deck.p1Title">المصحف والتفسير والمكتبة</h2>
+              <p data-i18n="deck.p1Desc">رسم عثماني، تحكم بالخط، تفسير فوري، علامات مرجعية، آيات مفضلة، وخواطر شخصية.</p>
+            </a>
+
+            <a class="deck-pillar" href="/reciters">
+              <span class="deck-pillar-code">02</span>
+              <h2 data-i18n="deck.p2Title">القرّاء والمشغّل الصوتي</h2>
+              <p data-i18n="deck.p2Desc">استماع لتلاوات القرّاء مع مشغّل مصغّر وقوائم حفظ وتنزيل السور للاستماع دون انقطاع.</p>
+            </a>
+
+            <a class="deck-pillar" href="/maqraa">
+              <span class="deck-pillar-code">03</span>
+              <h2 data-i18n="deck.p3Title">المقرأة وحلقات التسميع المباشر</h2>
+              <p data-i18n="deck.p3Desc">استكشاف الحلقات، طلبات الانضمام، غرفة الجلسة المباشرة، وطابور الدور اللحظي مع المعلمين.</p>
+            </a>
+
+            <a class="deck-pillar" href="/azkar">
+              <span class="deck-pillar-code">04</span>
+              <h2 data-i18n="deck.p4Title">الأذكار والمسبحة والصلاة</h2>
+              <p data-i18n="deck.p4Desc">أذكار الصباح والمساء، أدعية مأثورة، مسبحة تفاعلية، مواقيت الصلاة والمؤذن، والسنن اليومية.</p>
+            </a>
+          </div>
+
+          <div class="deck-footer">
+            <span data-i18n="deck.stores">حزمة أندرويد الموقّعة متاحة الآن · متجر أبل وجوجل بلاي قريباً</span>
+            <a href="/download" data-i18n="deck.details">صفحة التحميل والتحقق ←</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Full-Width App Modules Overview -->
+    <section class="section section-surface">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-text">
+            <span class="section-tag" data-i18n="home.modTag">أقسام التطبيق الرئيسية</span>
+            <h2 data-i18n="home.modTitle">ثمانية أركان مترابطة تغطي احتياجات المسلم اليومية</h2>
+            <p data-i18n="home.modSub">لكل قسم في تطبيق ترتيل صفحة مخصصة في هذا الموقع تشرح تفاصيله وآلية عمله وخصائصه بدقة.</p>
+          </div>
+          <a class="btn btn-outline" href="/features" data-i18n="home.modAll">استعراض كل المزايا</a>
         </div>
 
-        <h1 class="hero-title">
-          <span data-i18n="hero.title1">تطبيق </span><span data-i18n="hero.titleHighlight">ترتيل</span><span data-i18n="hero.title2"> للقرآن الكريم، الأذكار، وحلقات التحفيظ</span>
-        </h1>
+        <div class="grid-4">
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">01 / القرآن</span></div>
+            <h3 data-i18n="f1.title">المصحف الشريف بالرسم العثماني</h3>
+            <p data-i18n="f1.desc">قراءة هادئة لـ 114 سورة بخط حفص العثماني الأصيل، تحكم مرن بحجم الخط، تفسير ميسّر لكل آية، ومتابعة تلقائية لآخر موضع قراءة.</p>
+            <a class="card-link" href="/quran" data-i18n="f1.more">تفاصيل المصحف والتفسير ←</a>
+          </article>
 
-        <p class="hero-desc" data-i18n="hero.desc">
-          تجربة روحانية هادئة وعصرية تجمع المصحف بالرسم العثماني، التفسير الميسّر، الأذكار اليومية، المسبحة الإلكترونية، وحلقات المقرأة التفاعلية في تطبيق واحد متكامل.
-        </p>
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">02 / الصوتيات</span></div>
+            <h3 data-i18n="fRec.title">القرّاء والتلاوات والتنزيلات</h3>
+            <p data-i18n="fRec.desc">تصفّح القرّاء واستمع للسور عبر مشغّل صوتي مصغّر مستمر، مع قوائم التلاوات المحفوظة والمنزّلة للاستماع السريع.</p>
+            <a class="card-link" href="/reciters" data-i18n="fRec.more">استكشف قسم القرّاء ←</a>
+          </article>
 
-        <div class="hero-cta-row">
-          <a href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download class="btn btn-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span data-i18n="hero.ctaDownload">تحميل APK موقّع مباشر</span>
-          </a>
-          <a href="#features" class="btn btn-outline" data-i18n="hero.ctaFeatures">اكتشف المميزات</a>
-        </div>
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">03 / المكتبة</span></div>
+            <h3 data-i18n="f2.title">المكتبة الشخصية والتدبّرات</h3>
+            <p data-i18n="f2.desc">احفظ العلامات المرجعية، اجمع الآيات المفضلة، ودوّن خواطرك وتدبّراتك الإيمانية والعلمية مرتبطة بالآيات مع مزامنة آمنة.</p>
+            <a class="card-link" href="/library" data-i18n="f2.more">تفاصيل المكتبة الشخصية ←</a>
+          </article>
 
-        <div class="hero-stats">
-          <div class="stat-item">
-            <strong data-i18n="hero.stat1Val">114 سورة</strong>
-            <span data-i18n="hero.stat1Lbl">مصحف بالرسم العثماني وتفسير ميسّر</span>
-          </div>
-          <div class="stat-item">
-            <strong data-i18n="hero.stat2Val">مقرأة مباشرة</strong>
-            <span data-i18n="hero.stat2Lbl">حلقات تحفيظ وتسميع مع المعلمين</span>
-          </div>
-          <div class="stat-item">
-            <strong data-i18n="hero.stat3Val">خصوصية تامة</strong>
-            <span data-i18n="hero.stat3Lbl">بدون إعلانات ومزامنة آمنة</span>
-          </div>
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">04 / المقرأة</span></div>
+            <h3 data-i18n="f4.title">المقرأة وحلقات التحفيظ المباشرة</h3>
+            <p data-i18n="f4.desc">اكتشف حلقات التحفيظ والتجويد، أرسل طلب الانضمام، ادخل جلسات التسميع المباشرة، وتابع ترتيب دورك لحظياً مع المعلم.</p>
+            <a class="card-link" href="/maqraa" data-i18n="f4.more">كيف تعمل المقرأة ←</a>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">05 / الذكر</span></div>
+            <h3 data-i18n="f3.title">الأذكار اليومية والأدعية والمسبحة</h3>
+            <p data-i18n="f3.desc">أذكار الصباح والمساء وما بعد الصلاة بعدّاد إنجاز يومي، مكتبة أدعية مأثورة، أذكار مخصصة، ومسبحة إلكترونية تفاعلية.</p>
+            <a class="card-link" href="/azkar" data-i18n="f3.more">استعرض قسم الأذكار ←</a>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">06 / الصلاة</span></div>
+            <h3 data-i18n="f5.title">مواقيت الصلاة والمؤذن والسنن</h3>
+            <p data-i18n="f5.desc">حساب دقيق لمواقيت الصلوات الخمس حسب موقعك، عدّاد للصلاة القادمة، قسم المؤذن، السنن الرواتب، والتذكيرات اليومية.</p>
+            <a class="card-link" href="/prayer-times" data-i18n="f5.more">تفاصيل الصلاة والسنن ←</a>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">07 / الشاشات</span></div>
+            <h3 data-i18n="fScr.title">شرح تفصيلي لكل شاشة في التطبيق</h3>
+            <p data-i18n="fScr.desc">جولة مكتوبة شاملة تشرح وظيفة كل شاشة داخل ترتيل من الشاشة الرئيسية حتى جلسة الدرس المباشر ولوحة الإعدادات.</p>
+            <a class="card-link" href="/screens" data-i18n="fScr.more">تصفّح دليل الشاشات ←</a>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">08 / الإرشاد</span></div>
+            <h3 data-i18n="fGui.title">دليل البدء والاستخدام الآمن</h3>
+            <p data-i18n="fGui.desc">خطوات عملية لبدء وردك اليومي، الانضمام لحلقات التحفيظ، التحقق من بصمة حزمة التحميل، وتحديث التطبيق بأمان.</p>
+            <a class="card-link" href="/guide" data-i18n="fGui.more">اقرأ دليل الاستخدام ←</a>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Features -->
-    <section id="features" class="section section-alt">
+    <!-- Full-Width Architecture & Specs Matrix -->
+    <section class="section">
       <div class="container">
-        <div class="section-header">
-          <span class="section-tag" data-i18n="features.tag">مزايا التطبيق</span>
-          <h2 class="section-title" data-i18n="features.title">كل ما يحتاجه المسلم في يومه بتصميم هادئ ومريح</h2>
-          <p class="section-subtitle" data-i18n="features.subtitle">صُمّم ترتيل ليكون سريعاً، منظماً، وخالياً من التشتيت، مع دعم كامل للغة العربية والإنجليزية.</p>
+        <div class="section-head">
+          <div class="section-head-text">
+            <span class="section-tag" data-i18n="why.tag">المواصفات الفنية والوظيفية</span>
+            <h2 data-i18n="why.title">جدول شامل لمكوّنات تطبيق ترتيل وحالة التوفر</h2>
+            <p data-i18n="why.subtitle">نظرة دقيقة ومباشرة على كل وظيفة يوفّرها التطبيق ومعايير الأمان والتوزيع المعتمدة.</p>
+          </div>
+          <a class="btn btn-outline" href="/privacy" data-i18n="nav.privacy">سياسة الخصوصية والأمان</a>
         </div>
 
-        <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </div>
-            <h3 data-i18n="f1.title">المصحف الشريف بالرسم العثماني</h3>
-            <p data-i18n="f1.desc">قراءة مريحة بخط حفص العثماني الأصيل، تحكم كامل بحجم الخط، التفسير الميسّر لكل آية، ومتابعة القراءة من آخر موضع تلقائياً.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <h3 data-i18n="f2.title">المكتبة الشخصية والعلامات</h3>
-            <p data-i18n="f2.desc">احفظ العلامات المرجعية، والآيات المفضلة، ودوّن خواطرك وتدبّراتك الشخصية على الآيات مع حفظ آمن ومزامنة سحابية.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-            </div>
-            <h3 data-i18n="f3.title">الأذكار والأدعية والمسبحة</h3>
-            <p data-i18n="f3.desc">أذكار الصباح والمساء مصنّفة مع متابعة الإنجاز اليومي، إمكانية إضافة أذكارك الخاصة، ومسبحة إلكترونية تفاعلية.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <h3 data-i18n="f4.title">المقرأة وحلقات التحفيظ المباشرة</h3>
-            <p data-i18n="f4.desc">استكشف حلقات التحفيظ والتجويد، قدّم طلب الانضمام، وتابع دورك المباشر في جلسات التسميع مع المعلم لحظياً.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-            <h3 data-i18n="f5.title">مواقيت الصلاة والتنبيهات</h3>
-            <p data-i18n="f5.desc">حساب دقيق لمواقيت الصلاة حسب موقعك الجغرافي مع تنبيهات منظمة للصلوات والأذكار اليومية.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            </div>
-            <h3 data-i18n="f6.title">الأسئلة المعرفية والتذكيرات</h3>
-            <p data-i18n="f6.desc">تحديات معرفية قرآنية وإيمانية يومية وتذكيرات لطيفة تعينك على المداومة والارتباط بكتاب الله.</p>
-          </article>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th data-i18n="tbl.col1">القسم / الشاشة</th>
+                <th data-i18n="tbl.col2">الوظائف والتفاصيل الفعلية داخل التطبيق</th>
+                <th data-i18n="tbl.col3">الصفحة المخصصة</th>
+                <th data-i18n="tbl.col4">الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong data-i18n="tbl.r1c1">المصحف والتفسير</strong></td>
+                <td data-i18n="tbl.r1c2">114 سورة بالرسم العثماني، بحث فوري، تغيير حجم الخط، التفسير الميسّر لكل آية، واستئناف تلقائي للقراءة</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/quran">/quran</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.rRec1">القرّاء والتلاوات الصوتية</strong></td>
+                <td data-i18n="tbl.rRec2">استعراض القرّاء وسور كل قارئ، مشغّل صوتي مصغّر مستمر، قوائم المحفوظات والتنزيلات الصوتية</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/reciters">/reciters</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.rLib1">المكتبة الشخصية</strong></td>
+                <td data-i18n="tbl.rLib2">علامات مرجعية متعددة، آيات مفضلة، تدوين الخواطر والتدبّرات، ومزامنة آمنة عبر الحساب</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/library">/library</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.r2c1">المقرأة والحلقات الحية</strong></td>
+                <td data-i18n="tbl.r2c2">استكشاف الحلقات، تفاصيل المعلم والموعد، طلبات الانضمام، غرفة الدرس المباشر، وطابور الدور اللحظي</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/maqraa">/maqraa</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.r3c1">الأذكار والأدعية والمسبحة</strong></td>
+                <td data-i18n="tbl.r3c2">أذكار الصباح والمساء وما بعد الصلاة، أدعية مختارة، إضافة أذكار شخصية، وعدّاد تسبيح تفاعلي</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/azkar">/azkar</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.rPr1">مواقيت الصلاة والمؤذن والسنن</strong></td>
+                <td data-i18n="tbl.rPr2">مواقيت الصلوات الخمس حسب الموقع، قسم المؤذن والتنبيهات، السنن اليومية، والأسئلة المعرفية</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/prayer-times">/prayer-times</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.r4c1">التوزيع الرسمي للأندرويد</strong></td>
+                <td data-i18n="tbl.r4c2">حزمة أندرويد رسمية موقّعة رقمياً من Orivex Technology مع بصمة SHA-256 وتحديث مستمر</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/download">/download</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.liveNow">متاح الآن</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.r5c1">متجر أبل وجوجل بلاي</strong></td>
+                <td data-i18n="tbl.r5c2">إصدارات المتاجر الرسمية لهواتف iPhone و iPad وأجهزة Android قيد التجهيز والمراجعة النهائية</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/download">/download</a></td>
+                <td><span class="status-pill soon" data-i18n="dl.comingSoon">قريباً</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
     <!-- Download Section -->
-    <section class="section">
+    <section class="section section-tint">
       <div class="container">
-        <div class="download-banner">
-          <div class="section-header" style="margin-bottom: 1rem;">
-            <h2 class="section-title" style="color: #FFFFFF;" data-i18n="dl.title">احصل على تطبيق ترتيل الآن</h2>
-            <p class="section-subtitle" style="color: rgba(255,255,255,0.85);" data-i18n="dl.subtitle">
-              يمكنك تحميل نسخة Android APK الموقّعة مباشرة من الموقع، بينما نجهّز الإطلاق الرسمي على متجري أبل وجوجل بلاي.
-            </p>
+        <div class="section-head">
+          <div class="section-head-text">
+            <span class="section-tag" data-i18n="dl.tag">التحميل الرسمي</span>
+            <h2 data-i18n="dl.title">احصل على تطبيق ترتيل الآن</h2>
+            <p data-i18n="dl.subtitle">حمّل حزمة أندرويد الرسمية الموقّعة مباشرة من الموقع، بينما نستكمل النشر الرسمي على متجري أبل وجوجل بلاي.</p>
           </div>
-
-          <div class="download-grid">
-            <div class="store-card featured-apk">
-              <div>
-                <div class="store-card-top">
-                  <div class="store-brand">
-                    <span class="store-icon-box" aria-hidden="true">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    </span>
-                    <h3 data-i18n="dl.apkTitle">Android APK مباشر</h3>
-                  </div>
-                  <span class="store-badge badge-live" data-i18n="dl.apkBadge">موقّع ومتاح الآن</span>
+          <a class="btn btn-outline" href="/download" data-i18n="dl.guideBtn">بيانات الإصدار وبصمة التحقق</a>
+        </div>
+        <div class="download-grid">
+          <article class="store-card featured">
+            <div>
+              <div class="store-header">
+                <div class="store-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.5.5 0 0 0-.86-.5l-1.88 3.24a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 0 0-.86.5L6.4 9.48A10.75 10.75 0 0 0 1 18h22a10.75 10.75 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
                 </div>
-                <p class="store-desc" style="margin-top: 0.9rem;" data-i18n="dl.apkDesc">
-                  حزمة رسمية موقّعة رقمياً من الموقع ومحدّثة تلقائياً مع كل إصدار جديد على الفرع الرئيسي.
-                </p>
+                <span class="status-pill live" data-i18n="dl.apkBadge">موقّع ومتاح الآن</span>
               </div>
-              <a href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download class="btn btn-primary" style="width: 100%;">
-                <span data-i18n="dl.apkBtn">تنزيل APK الموقّع الآن</span>
-              </a>
+              <h3 data-i18n="dl.apkTitle">تحميل حزمة أندرويد المباشرة</h3>
+              <p data-i18n="dl.apkDesc">نسخة أندرويد الرسمية (<bdi dir="ltr">APK</bdi>) موقّعة رقمياً بشهادة <bdi dir="ltr">Orivex Technology</bdi> ومفحوصة ببصمة <bdi dir="ltr">SHA-256</bdi> لتثبيت مباشر وآمن.</p>
             </div>
+            <a class="btn btn-primary btn-block" href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download data-i18n="dl.apkBtn">تنزيل حزمة أندرويد الموقّعة الآن</a>
+          </article>
 
-            <div class="store-card">
-              <div>
-                <div class="store-card-top">
-                  <div class="store-brand">
-                    <span class="store-icon-box" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.59.68-1.11 1.79-.97 2.84 1.04.08 2.09-.52 2.73-1.3z"/></svg>
-                    </span>
-                    <h3 data-i18n="dl.appleTitle">App Store</h3>
-                  </div>
-                  <span class="store-badge badge-soon" data-i18n="dl.comingSoon">قريباً</span>
+          <article class="store-card">
+            <div>
+              <div class="store-header">
+                <div class="store-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
                 </div>
-                <p class="store-desc" style="margin-top: 0.9rem;" data-i18n="dl.appleDesc">
-                  نسخة iOS لهواتف iPhone و iPad في مراحل المراجعة والتجهيز النهائي للنشر على متجر أبل.
-                </p>
+                <span class="status-pill soon" data-i18n="dl.comingSoon">قريباً</span>
               </div>
-              <span class="store-disabled-btn" aria-disabled="true" data-i18n="dl.comingSoonBtn">قريباً على المتجر</span>
+              <h3 data-i18n="dl.appleTitle">متجر أبل لأجهزة آيفون وآيباد</h3>
+              <p data-i18n="dl.appleDesc">إصدار <bdi dir="ltr">iOS</bdi> الرسمي في مراحل المراجعة والتجهيز النهائي للنشر على <bdi dir="ltr">App Store</bdi> بأعلى معايير الأداء.</p>
             </div>
+            <span class="btn btn-disabled btn-block" aria-disabled="true" data-i18n="dl.comingSoonBtn">قريباً على المتجر الرسمي</span>
+          </article>
 
-            <div class="store-card">
-              <div>
-                <div class="store-card-top">
-                  <div class="store-brand">
-                    <span class="store-icon-box" aria-hidden="true">
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-17c0-.83.67-1.5 1.5-1.5.31 0 .61.1.86.28l14.18 8.5c.71.43.71 1.45 0 1.88l-14.18 8.5A1.5 1.5 0 0 1 3 20.5z"/></svg>
-                    </span>
-                    <h3 data-i18n="dl.googleTitle">Google Play</h3>
-                  </div>
-                  <span class="store-badge badge-soon" data-i18n="dl.comingSoon">قريباً</span>
+          <article class="store-card">
+            <div>
+              <div class="store-header">
+                <div class="store-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a1.62 1.62 0 0 1-.61-1.27V3.084c0-.51.236-.97.609-1.27zm11.25 11.25l2.742 2.742-11.09 6.326 8.348-9.068zm3.743-3.19l2.63 1.5c.756.432.756 1.522 0 1.954l-2.63 1.5-2.992-2.992 2.992-1.962zM6.51 1.868l11.09 6.326-2.742 2.742-8.348-9.068z"/></svg>
                 </div>
-                <p class="store-desc" style="margin-top: 0.9rem;" data-i18n="dl.googleDesc">
-                  النشر الرسمي على متجر جوجل بلاي قادم قريباً لتسهيل التحديثات التلقائية لجميع المستخدمين.
-                </p>
+                <span class="status-pill soon" data-i18n="dl.comingSoon">قريباً</span>
               </div>
-              <span class="store-disabled-btn" aria-disabled="true" data-i18n="dl.comingSoonBtn">قريباً على المتجر</span>
+              <h3 data-i18n="dl.googleTitle">متجر جوجل بلاي</h3>
+              <p data-i18n="dl.googleDesc">الإدراج الرسمي على <bdi dir="ltr">Google Play</bdi> قادم قريباً لتوفير التحديثات التلقائية عبر المتجر لجميع مستخدمي أندرويد.</p>
             </div>
-          </div>
+            <span class="btn btn-disabled btn-block" aria-disabled="true" data-i18n="dl.comingSoonBtn">قريباً على المتجر الرسمي</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Band -->
+    <section class="section section-emerald">
+      <div class="container cta-band">
+        <div>
+          <span class="section-tag" data-i18n="cta.tag">تطوير Orivex Technology</span>
+          <h2 data-i18n="cta.title">ابدأ رحلتك اليومية مع كتاب الله بتطبيق هادئ وخالٍ من الإعلانات</h2>
+          <p data-i18n="cta.desc">استكشف شرح شاشات التطبيق أو انتقل مباشرة لصفحة التحميل لتثبيت النسخة الرسمية الموقّعة على جهازك الأندرويد.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-gold" href="/download" data-i18n="nav.download">صفحة التحميل الرسمية</a>
+          <a class="btn btn-light" href="/screens" data-i18n="nav.screens">شرح شاشات التطبيق</a>
+          <a class="btn btn-light" href="/about" data-i18n="nav.about">من نحن</a>
         </div>
       </div>
     </section>
@@ -223,25 +456,61 @@
 
   <footer class="footer">
     <div class="container">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <img src="/assets/images/logo.png" alt="ترتيل">
-          <div>
-            <strong data-i18n="brand.name">ترتيل</strong>
-            <span data-i18n="brand.tagline">رفيقك للقرآن والأذكار والمقرأة</span>
-          </div>
+      <div class="footer-grid">
+        <div>
+          <span class="footer-brand-badge">
+            <img src="/assets/images/logo.png" alt="ترتيل" width="56" height="36" />
+          </span>
+          <p class="footer-desc" data-i18n="footer.about">منصة إسلامية متكاملة وخالية من الإعلانات تجمع المصحف بالرسم العثماني، التفسير الميسّر، التلاوات الصوتية للقرّاء، المكتبة الشخصية، الأذكار والمسبحة، مواقيت الصلاة والمؤذن، وحلقات المقرأة التفاعلية — مطوّرة بعناية من Orivex Technology.</p>
         </div>
-        <div class="footer-links">
-          <a href="/" data-i18n="nav.home">الرئيسية</a>
-          <a href="/about" data-i18n="nav.about">من نحن</a>
-          <a href="/download" data-i18n="nav.download">تحميل التطبيق</a>
-          <a href="https://orivex.eu" target="_blank" rel="noopener noreferrer">Orivex Technology</a>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.colQuran">القرآن والاستماع</h3>
+          <ul>
+            <li><a href="/quran" data-i18n="nav.quran">المصحف والتفسير</a></li>
+            <li><a href="/reciters" data-i18n="nav.reciters">القرّاء والتلاوات</a></li>
+            <li><a href="/library" data-i18n="nav.library">المكتبة الشخصية</a></li>
+            <li><a href="/maqraa" data-i18n="nav.maqraa">المقرأة والحلقات</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.colDaily">العبادات اليومية</h3>
+          <ul>
+            <li><a href="/azkar" data-i18n="nav.azkar">الأذكار والمسبحة</a></li>
+            <li><a href="/prayer-times" data-i18n="nav.prayer">مواقيت الصلاة والسنن</a></li>
+            <li><a href="/screens" data-i18n="nav.screens">شرح شاشات التطبيق</a></li>
+            <li><a href="/features" data-i18n="nav.features">دليل المزايا الكامل</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.colSupport">التحميل والدعم</h3>
+          <ul>
+            <li><a href="/download" data-i18n="nav.download">تحميل التطبيق الرسمي</a></li>
+            <li><a href="/guide" data-i18n="nav.guide">دليل الاستخدام</a></li>
+            <li><a href="/faq" data-i18n="nav.faq">الأسئلة الشائعة</a></li>
+            <li><a href="/about" data-i18n="nav.about">من نحن</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer.colLegal">الشفافية والموارد</h3>
+          <ul>
+            <li><a href="/privacy" data-i18n="nav.privacy">الخصوصية والأمان</a></li>
+            <li><a href="/sitemap.xml">Sitemap XML</a></li>
+            <li><a href="/llms.txt">AI Overview (llms.txt)</a></li>
+            <li><a href="/robots.txt">Robots Policy</a></li>
+          </ul>
         </div>
       </div>
-      <div class="footer-bottom" data-i18n="footer.rights">
-        © 2026 تطبيق ترتيل — جميع الحقوق محفوظة لشركة Orivex Technology
+
+      <div class="footer-bottom">
+        <p data-i18n="footer.rights">© 2026 تطبيق ترتيل — جميع الحقوق محفوظة لشركة Orivex Technology</p>
+        <p><bdi dir="ltr">trtel.orivex.eu</bdi></p>
       </div>
     </div>
   </footer>
+  <script src="/js/app.js?v=3" defer></script>
 </body>
 </html>

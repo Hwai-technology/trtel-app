@@ -1,0 +1,23 @@
+{
+  "name": "ترتيل — Tarteel",
+  "short_name": "ترتيل",
+  "description": "تطبيق القرآن الكريم بالرسم العثماني، التفسير الميسّر، الأذكار اليومية، والمقرأة التفاعلية من Orivex Technology.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f6ef",
+  "theme_color": "#047464",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

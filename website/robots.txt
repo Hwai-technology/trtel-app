@@ -1,0 +1,32 @@
+# Tarteel Official Website — Robots Policy
+# https://trtel.orivex.eu
+
+User-agent: *
+Allow: /
+
+# Explicitly welcome major search & AI answer engines (SEO + GEO)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://trtel.orivex.eu/sitemap.xml

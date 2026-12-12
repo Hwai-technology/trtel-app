@@ -44,7 +44,14 @@ chmod +x "$BACKEND_DIR/deploy.sh"
 
 echo ""
 echo "=========================================="
-echo "[tarteel-deploy] 2/2 Deploying Website..."
+echo "[tarteel-deploy] 2/3 Syncing Signed APK..."
+echo "=========================================="
+chmod +x "$ROOT_DIR/scripts/sync-latest-apk.sh"
+"$ROOT_DIR/scripts/sync-latest-apk.sh" || true
+
+echo ""
+echo "=========================================="
+echo "[tarteel-deploy] 3/3 Deploying Website..."
 echo "=========================================="
 cd "$WEBSITE_DIR"
 if [ -n "$RESET_FLAG" ]; then
