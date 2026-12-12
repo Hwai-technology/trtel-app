@@ -1,0 +1,70 @@
+# Standalone Production Docker Compose for Tarteel Backend (trtel.orivex.eu)
+# - Uses dedicated uncommon internal port 18410 (no host ports bound -> zero conflict)
+# - MongoDB is completely isolated on tarteel_internal (never exposed on host or port 27017)
+# - Connects backend to shared external network caddy_proxy for Caddy reverse_proxy
+#
+# Usage:
+#   cp .env.prod.example .env.prod   # set a strong >=32-char JWT_SECRET
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: tarteel-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: "${MONGO_DB_NAME:-tarteel}"
+    volumes:
+      - tarteel_prod_mongo_data:/data/db
+    networks:
+      - tarteel_internal
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tarteel-backend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    expose:
+      - "18410"
+    # Optional: uncomment only if testing locally without Caddy
+    # ports:
+    #   - "127.0.0.1:18410:18410"
+    environment:
+      NODE_ENV: "production"
+      PORT: "18410"
+      MONGO_URI: "mongodb://mongodb:27017/${MONGO_DB_NAME:-tarteel}"
+      MONGO_DB_NAME: "${MONGO_DB_NAME:-tarteel}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set (>=32 chars) in .env.prod}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-https://trtel.orivex.eu}"
+      MEETING_BASE_URL: "${MEETING_BASE_URL:-https://meet.jit.si}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASS: "${SMTP_PASS:-}"
+      EMAIL_FROM: "${EMAIL_FROM:-Tarteel <no-reply@orivex.eu>}"
+    networks:
+      - tarteel_internal
+      - caddy_proxy
+
+networks:
+  tarteel_internal:
+    internal: true
+  caddy_proxy:
+    external: true
+
+volumes:
+  tarteel_prod_mongo_data:
