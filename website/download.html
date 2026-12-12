@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تحميل التطبيق — ترتيل</title>
+  <meta name="description" content="حمّل تطبيق ترتيل بصيغة Android APK موقّع مباشرة من الموقع الرسمي. قريباً على App Store و Google Play.">
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/app.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <img src="/assets/images/logo.png" alt="شعار ترتيل">
+        <div>
+          <span data-i18n="brand.name">ترتيل</span>
+          <span class="brand-sub" data-i18n="brand.tagline">رفيقك للقرآن والأذكار والمقرأة</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/" class="nav-link" data-i18n="nav.home">الرئيسية</a>
+        <a href="/about" class="nav-link" data-i18n="nav.about">من نحن</a>
+        <a href="/download" class="nav-link active" data-i18n="nav.download">تحميل التطبيق</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="lang-toggle" class="lang-btn">English</button>
+        <a href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download class="btn btn-primary btn-sm" data-i18n="hero.ctaDownload">تحميل APK موقّع مباشر</a>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <a href="/" class="nav-link" data-i18n="nav.home">الرئيسية</a>
+      <a href="/about" class="nav-link" data-i18n="nav.about">من نحن</a>
+      <a href="/download" class="nav-link active" data-i18n="nav.download">تحميل التطبيق</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="section-tag" data-i18n="dl.tag">التحميل الرسمي</span>
+        <h1 class="section-title" data-i18n="dl.title">احصل على تطبيق ترتيل الآن</h1>
+        <p class="section-subtitle" style="max-width: 660px; margin: 0 auto;" data-i18n="dl.subtitle">
+          يمكنك تحميل نسخة Android APK الموقّعة مباشرة من الموقع، بينما نجهّز الإطلاق الرسمي على متجري أبل وجوجل بلاي.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 1rem;">
+      <div class="container">
+        <div class="download-banner">
+          <div class="download-grid" style="margin-top: 0;">
+            <!-- Direct Signed APK -->
+            <div class="store-card featured-apk">
+              <div>
+                <div class="store-card-top">
+                  <div class="store-brand">
+                    <span class="store-icon-box" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </span>
+                    <h3 data-i18n="dl.apkTitle">Android APK مباشر</h3>
+                  </div>
+                  <span class="store-badge badge-live" data-i18n="dl.apkBadge">موقّع ومتاح الآن</span>
+                </div>
+
+                <p class="store-desc" style="margin: 0.9rem 0 1rem;" data-i18n="dl.apkDesc">
+                  حزمة رسمية موقّعة رقمياً من الموقع ومحدّثة تلقائياً مع كل إصدار جديد على الفرع الرئيسي.
+                </p>
+
+                <div class="meta-box">
+                  <div class="meta-row">
+                    <span data-i18n="meta.version">الإصدار الحالي</span>
+                    <strong id="release-version">v1.0.0</strong>
+                  </div>
+                  <div class="meta-row">
+                    <span data-i18n="meta.size">حجم الملف</span>
+                    <strong id="release-size">—</strong>
+                  </div>
+                  <div class="meta-row">
+                    <span data-i18n="meta.updated">تاريخ البناء</span>
+                    <strong id="release-date">—</strong>
+                  </div>
+                  <div class="meta-row">
+                    <span data-i18n="meta.signed">التوقيع الرقمي</span>
+                    <strong id="release-signed">Orivex Technology</strong>
+                  </div>
+                  <div>
+                    <div class="meta-row"><span data-i18n="meta.sha">بصمة التحقق SHA-256</span></div>
+                    <div class="sha-box" id="release-sha256">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <a href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download class="btn btn-primary" style="width: 100%;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="dl.apkBtn">تنزيل APK الموقّع الآن</span>
+              </a>
+            </div>
+
+            <!-- Apple App Store (Coming Soon) -->
+            <div class="store-card">
+              <div>
+                <div class="store-card-top">
+                  <div class="store-brand">
+                    <span class="store-icon-box" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.59.68-1.11 1.79-.97 2.84 1.04.08 2.09-.52 2.73-1.3z"/></svg>
+                    </span>
+                    <h3 data-i18n="dl.appleTitle">App Store</h3>
+                  </div>
+                  <span class="store-badge badge-soon" data-i18n="dl.comingSoon">قريباً</span>
+                </div>
+                <p class="store-desc" style="margin-top: 1rem;" data-i18n="dl.appleDesc">
+                  نسخة iOS لهواتف iPhone و iPad في مراحل المراجعة والتجهيز النهائي للنشر على متجر أبل.
+                </p>
+              </div>
+              <span class="store-disabled-btn" aria-disabled="true" data-i18n="dl.comingSoonBtn">قريباً على المتجر</span>
+            </div>
+
+            <!-- Google Play (Coming Soon) -->
+            <div class="store-card">
+              <div>
+                <div class="store-card-top">
+                  <div class="store-brand">
+                    <span class="store-icon-box" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-17c0-.83.67-1.5 1.5-1.5.31 0 .61.1.86.28l14.18 8.5c.71.43.71 1.45 0 1.88l-14.18 8.5A1.5 1.5 0 0 1 3 20.5z"/></svg>
+                    </span>
+                    <h3 data-i18n="dl.googleTitle">Google Play</h3>
+                  </div>
+                  <span class="store-badge badge-soon" data-i18n="dl.comingSoon">قريباً</span>
+                </div>
+                <p class="store-desc" style="margin-top: 1rem;" data-i18n="dl.googleDesc">
+                  النشر الرسمي على متجر جوجل بلاي قادم قريباً لتسهيل التحديثات التلقائية لجميع المستخدمين.
+                </p>
+              </div>
+              <span class="store-disabled-btn" aria-disabled="true" data-i18n="dl.comingSoonBtn">قريباً على المتجر</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Install Steps -->
+        <div class="section-header" style="margin-top: 4rem; margin-bottom: 1.5rem;">
+          <span class="section-tag" data-i18n="steps.tag">دليل التثبيت</span>
+          <h2 class="section-title" data-i18n="steps.title">كيف تثبّت ملف APK على هاتفك الأندرويد؟</h2>
+        </div>
+
+        <div class="steps-list">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h4 data-i18n="s1.title">تنزيل الحزمة الموقّعة</h4>
+            <p data-i18n="s1.desc">اضغط على زر «تنزيل APK الموقّع الآن» لتحميل أحدث نسخة رسمية مباشرة من الموقع.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h4 data-i18n="s2.title">السماح بالتثبيت</h4>
+            <p data-i18n="s2.desc">عند فتح الملف، اسمح للمتصفح بتثبيت التطبيقات من هذا المصدر إذا طلب نظام أندرويد ذلك.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h4 data-i18n="s3.title">ابدأ رحلتك مع ترتيل</h4>
+            <p data-i18n="s3.desc">افتح التطبيق واستمتع بالمصحف، الأذكار، والمقرأة مباشرة مع تحديثات مستمرة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="/assets/images/logo.png" alt="ترتيل">
+          <div>
+            <strong data-i18n="brand.name">ترتيل</strong>
+            <span data-i18n="brand.tagline">رفيقك للقرآن والأذكار والمقرأة</span>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="/" data-i18n="nav.home">الرئيسية</a>
+          <a href="/about" data-i18n="nav.about">من نحن</a>
+          <a href="/download" data-i18n="nav.download">تحميل التطبيق</a>
+          <a href="https://orivex.eu" target="_blank" rel="noopener noreferrer">Orivex Technology</a>
+        </div>
+      </div>
+      <div class="footer-bottom" data-i18n="footer.rights">
+        © 2026 تطبيق ترتيل — جميع الحقوق محفوظة لشركة Orivex Technology
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

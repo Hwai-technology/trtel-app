@@ -1,0 +1,159 @@
+name: Build & Publish Signed Android APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "backend/**"
+  workflow_dispatch:
+
+concurrency:
+  group: android-release-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-signed-apk:
+    name: Build Signed Release APK & Publish to Website Feed
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify signing secrets are configured
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Missing Android signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)."
+            exit 1
+          fi
+
+      - name: Prebuild native Android project
+        env:
+          CI: "1"
+          EXPO_PUBLIC_MONGO_GATEWAY_URL: "https://trtel.orivex.eu/api"
+          EXPO_PUBLIC_ENABLE_QUICK_LOGIN: "false"
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Configure release signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/tarteel-release.keystore
+          chmod 600 android/app/tarteel-release.keystore
+          cat <<EOF > android/keystore.properties
+          storeFile=tarteel-release.keystore
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+          chmod 600 android/keystore.properties
+
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            let src = fs.readFileSync(p, "utf8");
+            const releaseSigning = `
+        release {
+            def keystorePropertiesFile = rootProject.file("keystore.properties")
+            if (keystorePropertiesFile.exists()) {
+                def keystoreProps = new Properties()
+                keystoreProps.load(new FileInputStream(keystorePropertiesFile))
+                storeFile file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }`;
+            src = src.replace(/(signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\})/, `$1${releaseSigning}`);
+            src = src.replace(/(release\s*\{[\s\S]*?)signingConfig signingConfigs\.debug/, "$1signingConfig signingConfigs.release");
+            fs.writeFileSync(p, src, "utf8");
+          '
+
+      - name: Build Signed Release APK
+        env:
+          EXPO_PUBLIC_MONGO_GATEWAY_URL: "https://trtel.orivex.eu/api"
+          EXPO_PUBLIC_ENABLE_QUICK_LOGIN: "false"
+        run: |
+          cd android
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK signature & generate release.json
+        run: |
+          mkdir -p output
+          APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+          APP_VERSION="$(node -e "console.log(require('./app.json').expo.version || '1.0.0')")"
+          cp -f "$APK_SRC" "output/tarteel-latest.apk"
+          cp -f "$APK_SRC" "output/tarteel-v${APP_VERSION}-release.apk"
+
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs "output/tarteel-latest.apk"
+
+          APK_SHA="$(sha256sum output/tarteel-latest.apk | awk '{print $1}')"
+          APK_BYTES="$(stat -c%s output/tarteel-latest.apk)"
+          APK_MB="$(awk "BEGIN {printf \"%.1f\", ${APK_BYTES} / 1048576}")"
+          GIT_SHA="${GITHUB_SHA::7}"
+          BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+          cat <<EOF > output/release.json
+          {
+            "appName": "Tarteel",
+            "version": "${APP_VERSION}",
+            "fileName": "tarteel-latest.apk",
+            "downloadUrl": "/downloads/tarteel-latest.apk",
+            "sizeBytes": ${APK_BYTES},
+            "sizeMB": "${APK_MB} MB",
+            "sha256": "${APK_SHA}",
+            "minAndroid": "Android 8.0+",
+            "signedBy": "Orivex Technology",
+            "commit": "${GIT_SHA}",
+            "builtAt": "${BUILT_AT}"
+          }
+          EOF
+          cat output/release.json
+
+      - name: Publish rolling 'latest' GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APP_VERSION="$(node -e "console.log(require('./app.json').expo.version || '1.0.0')")"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest output/tarteel-latest.apk output/release.json --clobber
+            gh release edit latest \
+              --title "Tarteel v${APP_VERSION} (Latest Signed APK)" \
+              --notes "Automated signed Android release from commit \`${GITHUB_SHA::7}\`."
+          else
+            gh release create latest output/tarteel-latest.apk output/release.json \
+              --title "Tarteel v${APP_VERSION} (Latest Signed APK)" \
+              --notes "Automated signed Android release from commit \`${GITHUB_SHA::7}\`."
+          fi

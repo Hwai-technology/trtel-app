@@ -68,10 +68,39 @@ if [ ! -f "$GRADLE_APK" ]; then
   exit 1
 fi
 
-# 3. Copy final APK to root output/ folder
+# 3. Copy final APK to root output/ folder & update website download metadata
 mkdir -p "$OUTPUT_DIR"
 cp -f "$GRADLE_APK" "$OUTPUT_APK"
+chmod 644 "$OUTPUT_APK"
 echo "[tarteel] Built APK saved to: $OUTPUT_APK"
+
+if [ "$MODE" = "release" ]; then
+  LATEST_APK="$OUTPUT_DIR/tarteel-latest.apk"
+  cp -f "$OUTPUT_APK" "$LATEST_APK"
+  chmod 644 "$LATEST_APK"
+  APK_SHA="$(sha256sum "$LATEST_APK" | awk '{print $1}')"
+  APK_BYTES="$(stat -c%s "$LATEST_APK")"
+  APK_MB="$(awk "BEGIN {printf \"%.1f\", ${APK_BYTES} / 1048576}")"
+  GIT_SHA="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo "local")"
+  BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  cat <<EOF > "$OUTPUT_DIR/release.json"
+{
+  "appName": "Tarteel",
+  "version": "${APP_VERSION}",
+  "fileName": "tarteel-latest.apk",
+  "downloadUrl": "/downloads/tarteel-latest.apk",
+  "sizeBytes": ${APK_BYTES},
+  "sizeMB": "${APK_MB} MB",
+  "sha256": "${APK_SHA}",
+  "minAndroid": "Android 8.0+",
+  "signedBy": "Orivex Technology",
+  "commit": "${GIT_SHA}",
+  "builtAt": "${BUILT_AT}"
+}
+EOF
+  chmod 644 "$OUTPUT_DIR/release.json"
+  echo "[tarteel] Updated website download feed: $LATEST_APK + $OUTPUT_DIR/release.json"
+fi
 
 # 4. Install & launch on ALL connected Android devices / emulators (1 or 2+ phones)
 if ! command -v adb >/dev/null 2>&1; then

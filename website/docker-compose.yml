@@ -1,0 +1,33 @@
+# Standalone Docker Compose for Tarteel Website (https://trtel.orivex.eu)
+# - Uses dedicated uncommon internal port 18430 (no host ports bound -> zero conflict)
+# - Mounts ../output read-only at /usr/share/nginx/html/downloads so any newly built
+#   or auto-downloaded signed APK appears immediately on /download without rebuilding
+# - Connects strictly to external network caddy_proxy under unique name 'tarteel-web'
+
+name: tarteel-web-stack
+
+services:
+  tarteel-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tarteel-web
+    hostname: tarteel-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "18430"
+    volumes:
+      - ../output:/usr/share/nginx/html/downloads:ro
+    networks:
+      - caddy_proxy
+
+networks:
+  caddy_proxy:
+    external: true
