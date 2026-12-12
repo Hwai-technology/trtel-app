@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=7" />
+  <link rel="stylesheet" href="/css/style.css?v=8" />
 
   <script type="application/ld+json">
 {
@@ -248,57 +248,81 @@
           <article class="card">
             <div class="card-header-row"><span class="card-code">01 / القرآن</span></div>
             <h3 data-i18n="f1.title">المصحف الشريف بالرسم العثماني</h3>
-            <p data-i18n="f1.desc">قراءة هادئة لـ 114 سورة بخط حفص العثماني الأصيل، تحكم مرن بحجم الخط، تفسير ميسّر لكل آية، ومتابعة تلقائية لآخر موضع قراءة.</p>
-            <a class="card-link" href="/quran" data-i18n="f1.more">تفاصيل المصحف والتفسير ←</a>
+            <p data-i18n="f1.desc">قراءة هادئة لـ 114 سورة بخط حفص العثماني الأصيل، تحكم مرن بحجم الخط، تلوين لحظي للآية والكلمة مع القارئ، تفسير ميسّر، وعلامة مرجعية ديناميكية.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/quran" data-i18n="f1.more">تفاصيل المصحف والتفسير ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="quran" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
 
           <article class="card">
             <div class="card-header-row"><span class="card-code">02 / الصوتيات</span></div>
             <h3 data-i18n="fRec.title">القرّاء والتلاوات والتنزيلات</h3>
-            <p data-i18n="fRec.desc">تصفّح القرّاء واستمع للسور عبر مشغّل صوتي مصغّر مستمر، مع قوائم التلاوات المحفوظة والمنزّلة للاستماع السريع.</p>
-            <a class="card-link" href="/reciters" data-i18n="fRec.more">استكشف قسم القرّاء ←</a>
+            <p data-i18n="fRec.desc">أكثر من 245 قارئاً بمختلف الروايات (حفص، ورش، قالون، مجوّد، معلم) مع مطابقة دقيقة لهوية الصوت، مشغّل مصغّر مستمر، وتنزيل للاستماع بلا إنترنت.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/reciters" data-i18n="fRec.more">استكشف قسم القرّاء ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="reciters" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
 
           <article class="card">
             <div class="card-header-row"><span class="card-code">03 / المكتبة</span></div>
             <h3 data-i18n="f2.title">المكتبة الشخصية والتدبّرات</h3>
             <p data-i18n="f2.desc">احفظ العلامات المرجعية، اجمع الآيات المفضلة، ودوّن خواطرك وتدبّراتك الإيمانية والعلمية مرتبطة بالآيات مع مزامنة آمنة.</p>
-            <a class="card-link" href="/library" data-i18n="f2.more">تفاصيل المكتبة الشخصية ←</a>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/library" data-i18n="f2.more">تفاصيل المكتبة الشخصية ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="library" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
 
           <article class="card">
             <div class="card-header-row"><span class="card-code">04 / المقرأة</span></div>
             <h3 data-i18n="f4.title">المقرأة وحلقات التحفيظ المباشرة</h3>
-            <p data-i18n="f4.desc">اكتشف حلقات التحفيظ والتجويد، أرسل طلب الانضمام، ادخل جلسات التسميع المباشرة، وتابع ترتيب دورك لحظياً مع المعلم.</p>
-            <a class="card-link" href="/maqraa" data-i18n="f4.more">كيف تعمل المقرأة ←</a>
+            <p data-i18n="f4.desc">حلقات تحفيظ وتجويد بمزامنة لحظية فورية لطلبات الانضمام والقبول وإدارة الطلاب، وغرفة تسميع مباشر بنظام طابور دور مع المعلم.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/maqraa" data-i18n="f4.more">كيف تعمل المقرأة ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="maqraa" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
 
           <article class="card">
             <div class="card-header-row"><span class="card-code">05 / الذكر</span></div>
             <h3 data-i18n="f3.title">الأذكار اليومية والأدعية والمسبحة</h3>
-            <p data-i18n="f3.desc">أذكار الصباح والمساء وما بعد الصلاة بعدّاد إنجاز يومي، مكتبة أدعية مأثورة، أذكار مخصصة، ومسبحة إلكترونية تفاعلية.</p>
-            <a class="card-link" href="/azkar" data-i18n="f3.more">استعرض قسم الأذكار ←</a>
+            <p data-i18n="f3.desc">أذكار الصباح والمساء وما بعد الصلاة بعدّاد إنجاز يومي، مكتبة أدعية مأثورة، «أذكاري الخاصة» بقوالب تكرار سريعة (1، 3، 7، 33، 100)، ومسبحة إلكترونية.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/azkar" data-i18n="f3.more">استعرض قسم الأذكار ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="azkar" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
 
           <article class="card">
             <div class="card-header-row"><span class="card-code">06 / الصلاة</span></div>
             <h3 data-i18n="f5.title">مواقيت الصلاة والمؤذن والسنن</h3>
-            <p data-i18n="f5.desc">حساب دقيق لمواقيت الصلوات الخمس حسب موقعك، عدّاد للصلاة القادمة، قسم المؤذن، السنن الرواتب، والتذكيرات اليومية.</p>
-            <a class="card-link" href="/prayer-times" data-i18n="f5.more">تفاصيل الصلاة والسنن ←</a>
+            <p data-i18n="f5.desc">حساب تلقائي لمواقيت الصلوات وطريقة الحساب حسب GPS، عدّاد للصلاة القادمة، 8 أصوات مؤذّنين حقيقيين (مكة، المدينة، الأقصى، العفاسي وغيرهم)، والسنن اليومية.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/prayer-times" data-i18n="f5.more">تفاصيل الصلاة والسنن ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="prayer" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
 
           <article class="card">
-            <div class="card-header-row"><span class="card-code">07 / الشاشات</span></div>
+            <div class="card-header-row"><span class="card-code">07 / الأمان</span></div>
+            <h3 data-i18n="fSec.title">وضع الضيف، البصمة، واستعادة الحساب</h3>
+            <p data-i18n="fSec.desc">تصفّح القرآن والأذكار والصلاة كضيف دون حساب، أو سجّل الدخول بالبصمة مع استعادة كلمة المرور عبر البريد الإلكتروني وتحديد الدولة تلقائياً.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/features" data-i18n="fSec.more">تفاصيل الأمان والحساب ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="security" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">08 / الشاشات</span></div>
             <h3 data-i18n="fScr.title">شرح تفصيلي لكل شاشة في التطبيق</h3>
-            <p data-i18n="fScr.desc">جولة مكتوبة شاملة تشرح وظيفة كل شاشة داخل ترتيل من الشاشة الرئيسية حتى جلسة الدرس المباشر ولوحة الإعدادات.</p>
-            <a class="card-link" href="/screens" data-i18n="fScr.more">تصفّح دليل الشاشات ←</a>
-          </article>
-
-          <article class="card">
-            <div class="card-header-row"><span class="card-code">08 / الإرشاد</span></div>
-            <h3 data-i18n="fGui.title">دليل البدء والاستخدام الآمن</h3>
-            <p data-i18n="fGui.desc">خطوات عملية لبدء وردك اليومي، الانضمام لحلقات التحفيظ، تثبيت النسخة الرسمية، وتحديث التطبيق بأمان.</p>
-            <a class="card-link" href="/guide" data-i18n="fGui.more">اقرأ دليل الاستخدام ←</a>
+            <p data-i18n="fScr.desc">جولة مكتوبة شاملة تشرح وظيفة كل شاشة داخل ترتيل من الشاشة الرئيسية حتى جلسة الدرس المباشر، العمل دون إنترنت، ولوحة الإعدادات.</p>
+            <div class="card-footer-actions">
+              <a class="card-link" href="/screens" data-i18n="fScr.more">تصفّح دليل الشاشات ←</a>
+              <button type="button" class="card-preview-btn" data-feature-modal="offline" data-i18n="modal.previewBtn">معاينة سريعة</button>
+            </div>
           </article>
         </div>
       </div>
@@ -359,8 +383,14 @@
               </tr>
               <tr>
                 <td><strong data-i18n="tbl.rPr1">مواقيت الصلاة والمؤذن والسنن</strong></td>
-                <td data-i18n="tbl.rPr2">مواقيت الصلوات الخمس حسب الموقع، قسم المؤذن والتنبيهات، السنن اليومية، والأسئلة المعرفية</td>
+                <td data-i18n="tbl.rPr2">مواقيت الصلوات الخمس حسب موقع GPS وطريقة الحساب الإقليمية، 8 أصوات مؤذّنين حقيقيين، السنن اليومية، والأسئلة المعرفية</td>
                 <td><a class="card-link" style="padding:0;margin:0" href="/prayer-times">/prayer-times</a></td>
+                <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="tbl.rSec1">وضع الضيف، البصمة، واستعادة الحساب</strong></td>
+                <td data-i18n="tbl.rSec2">تصفّح القرآن والأذكار والصلاة دون حساب، دخول سريع بالبصمة، استعادة كلمة المرور عبر البريد (OTP 6 أرقام)، واختيار الدولة تلقائياً من الموقع الجغرافي</td>
+                <td><a class="card-link" style="padding:0;margin:0" href="/features">/features</a></td>
                 <td><span class="status-pill live" data-i18n="tbl.live">متاح بالكامل</span></td>
               </tr>
               <tr>
@@ -519,6 +549,6 @@
       </div>
     </div>
   </footer>
-  <script src="/js/app.js?v=9" defer></script>
+  <script src="/js/app.js?v=10" defer></script>
 </body>
 </html>

@@ -15,17 +15,17 @@
 - Google Play Store (Android): Coming Soon
 
 ## Public Pages Directory (14 Pages)
-- [Home](https://trtel.orivex.eu/): Complete overview of the Tarteel ecosystem, feature matrix, and download hub.
-- [Features](https://trtel.orivex.eu/features): Detailed catalog of all core modules and engineering principles.
+- [Home](https://trtel.orivex.eu/): Complete overview of the Tarteel ecosystem, feature matrix, interactive feature previews, and download hub.
+- [Features](https://trtel.orivex.eu/features): Detailed catalog of all core modules including Guest Mode, Biometric Login, 6-digit Email Password Reset, real-time ayah/word highlighting, offline resilience, and engineering principles.
 - [App Screens Guide](https://trtel.orivex.eu/screens): Walkthrough of all 12 real application screens (Home, Mushaf, Reciters, Library, Azkar, Tasbeeh, Circle Explorer, Joined Circle, Live Recitation Room, Prayer Times & Muezzin, Daily Sunnah, Settings & Roles).
-- [Quran & Tafsir](https://trtel.orivex.eu/quran): Uthmanic Mushaf (114 Surahs), font controls, accessible Tafsir, and automatic reading resume.
-- [Reciters & Audio](https://trtel.orivex.eu/reciters): Quran reciters directory, persistent MiniPlayer, and saved/downloaded recitations.
+- [Quran & Tafsir](https://trtel.orivex.eu/quran): Uthmanic Mushaf (114 Surahs), font controls, millisecond-accurate live ayah & word highlighting with auto page-turn, dynamic reading bookmark, and accessible Tafsir.
+- [Reciters & Audio](https://trtel.orivex.eu/reciters): 245+ verified Quran reciters across Riwayat (Hafs, Warsh, Qaloon, Mujawwad, Muallim), strict audio identity verification, persistent MiniPlayer, and offline downloads.
 - [Personal Library](https://trtel.orivex.eu/library): Multi-bookmark management, favorite verses, personal Quranic reflections, and synced library storage.
-- [Maqraa Live Circles](https://trtel.orivex.eu/maqraa): Interactive memorization & Tajweed circles, enrollment workflow, live recitation turn queue, and Student/Teacher/Admin roles.
-- [Azkar & Tasbeeh](https://trtel.orivex.eu/azkar): Morning, Evening, and post-prayer Azkar, curated Duas, custom user-defined dhikr, and electronic Tasbeeh counter.
-- [Prayer Times & Sunnah](https://trtel.orivex.eu/prayer-times): Location-based prayer schedules, countdown, Muezzin settings, daily Sunnah practices, and Quranic knowledge questions.
-- [Download](https://trtel.orivex.eu/download): Official signed Android APK live download, installation steps, and upcoming App Store / Google Play status.
+- [Maqraa Live Circles](https://trtel.orivex.eu/maqraa): Interactive memorization & Tajweed circles with real-time WebSocket event sync, instant teacher join-request notifications, approve/reject/remove student management with mandatory reason & bilingual email alerts, live recitation turn queue, and Guest Mode access protection.
+- [Azkar & Tasbeeh](https://trtel.orivex.eu/azkar): Morning, Evening, and post-prayer Azkar, curated Duas, redesigned Custom Azkar with quick repeat presets (1, 3, 7, 33, 100), and electronic Tasbeeh counter.
+- [Prayer Times & Sunnah](https://trtel.orivex.eu/prayer-times): GPS-based automatic prayer schedules and regional calculation methods, live countdown, 8 authentic Muezzin voices (Makkah, Madinah, Al-Aqsa, Al-Afasy, Abdul Basit, Al-Qatami, Sheikh Muhammad Rifat Egypt, Fajr), daily Sunnah practices, and Quranic knowledge questions.
+- [Download](https://trtel.orivex.eu/download): Official signed Android APK live rolling download, installation steps, and upcoming App Store / Google Play status.
 - [User Guide](https://trtel.orivex.eu/guide): Step-by-step guide to getting started with daily reading, reciters, Maqraa circles, and Azkar.
-- [FAQ](https://trtel.orivex.eu/faq): Ten frequently asked questions covering pricing, ad-free guarantee, signed APK safety, reciters, Maqraa circles, and bilingual support.
+- [FAQ](https://trtel.orivex.eu/faq): Twelve frequently asked questions covering pricing, ad-free guarantee, Guest Mode, Biometric Login, live ayah highlighting, 8 authentic Muezzins, signed APK safety, Maqraa circles, and bilingual support.
 - [About](https://trtel.orivex.eu/about): Mission, roadmap, and engineering vision of Tarteel and Orivex Technology.
-- [Privacy & Security](https://trtel.orivex.eu/privacy): Zero ads, zero tracking, encrypted transport, minimal functional data, and digitally signed releases.
+- [Privacy & Security](https://trtel.orivex.eu/privacy): Zero ads, zero tracking, encrypted transport, minimal functional data, biometric session security, and digitally signed releases.

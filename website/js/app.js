@@ -58,25 +58,28 @@
       "home.modAll": "استعراض كل المزايا",
 
       "f1.title": "المصحف الشريف بالرسم العثماني",
-      "f1.desc": "قراءة هادئة لـ 114 سورة بخط حفص العثماني الأصيل، تحكم مرن بحجم الخط، تفسير ميسّر لكل آية، ومتابعة تلقائية لآخر موضع قراءة.",
+      "f1.desc": "قراءة هادئة لـ 114 سورة بخط حفص العثماني الأصيل، تحكم مرن بحجم الخط، تلوين لحظي للآية والكلمة مع القارئ، تفسير ميسّر، وعلامة مرجعية ديناميكية.",
       "f1.more": "تفاصيل المصحف والتفسير ←",
       "fRec.title": "القرّاء والتلاوات والتنزيلات",
-      "fRec.desc": "تصفّح القرّاء واستمع للسور عبر مشغّل صوتي مصغّر مستمر، مع قوائم التلاوات المحفوظة والمنزّلة للاستماع السريع.",
+      "fRec.desc": "أكثر من 245 قارئاً بمختلف الروايات (حفص، ورش، قالون، مجوّد، معلم) مع مطابقة دقيقة لهوية الصوت، مشغّل مصغّر مستمر، وتنزيل للاستماع بلا إنترنت.",
       "fRec.more": "استكشف قسم القرّاء ←",
       "f2.title": "المكتبة الشخصية والتدبّرات",
       "f2.desc": "احفظ العلامات المرجعية، اجمع الآيات المفضلة، ودوّن خواطرك وتدبّراتك الإيمانية والعلمية مرتبطة بالآيات مع مزامنة آمنة.",
       "f2.more": "تفاصيل المكتبة الشخصية ←",
       "f3.title": "الأذكار اليومية والأدعية والمسبحة",
-      "f3.desc": "أذكار الصباح والمساء وما بعد الصلاة بعدّاد إنجاز يومي، مكتبة أدعية مأثورة، أذكار مخصصة، ومسبحة إلكترونية تفاعلية.",
+      "f3.desc": "أذكار الصباح والمساء وما بعد الصلاة بعدّاد إنجاز يومي، مكتبة أدعية مأثورة، «أذكاري الخاصة» بقوالب تكرار سريعة (1، 3، 7، 33، 100)، ومسبحة إلكترونية.",
       "f3.more": "استعرض قسم الأذكار ←",
       "f4.title": "المقرأة وحلقات التحفيظ المباشرة",
-      "f4.desc": "اكتشف حلقات التحفيظ والتجويد، أرسل طلب الانضمام، ادخل جلسات التسميع المباشرة، وتابع ترتيب دورك لحظياً مع المعلم.",
+      "f4.desc": "حلقات تحفيظ وتجويد بمزامنة لحظية فورية لطلبات الانضمام والقبول وإدارة الطلاب، وغرفة تسميع مباشر بنظام طابور دور مع المعلم.",
       "f4.more": "كيف تعمل المقرأة ←",
       "f5.title": "مواقيت الصلاة والمؤذن والسنن",
-      "f5.desc": "حساب دقيق لمواقيت الصلوات الخمس حسب موقعك، عدّاد للصلاة القادمة، قسم المؤذن، السنن الرواتب، والتذكيرات اليومية.",
+      "f5.desc": "حساب تلقائي لمواقيت الصلوات وطريقة الحساب حسب GPS، عدّاد للصلاة القادمة، 8 أصوات مؤذّنين حقيقيين (مكة، المدينة، الأقصى، العفاسي وغيرهم)، والسنن اليومية.",
       "f5.more": "تفاصيل الصلاة والسنن ←",
+      "fSec.title": "وضع الضيف، البصمة، واستعادة الحساب",
+      "fSec.desc": "تصفّح القرآن والأذكار والصلاة كضيف دون حساب، أو سجّل الدخول بالبصمة مع استعادة كلمة المرور عبر البريد الإلكتروني وتحديد الدولة تلقائياً.",
+      "fSec.more": "تفاصيل الأمان والحساب ←",
       "fScr.title": "شرح تفصيلي لكل شاشة في التطبيق",
-      "fScr.desc": "جولة مكتوبة شاملة تشرح وظيفة كل شاشة داخل ترتيل من الشاشة الرئيسية حتى جلسة الدرس المباشر ولوحة الإعدادات.",
+      "fScr.desc": "جولة مكتوبة شاملة تشرح وظيفة كل شاشة داخل ترتيل من الشاشة الرئيسية حتى جلسة الدرس المباشر، العمل دون إنترنت، ولوحة الإعدادات.",
       "fScr.more": "تصفّح دليل الشاشات ←",
       "fGui.title": "دليل البدء والاستخدام الآمن",
       "fGui.desc": "خطوات عملية لبدء وردك اليومي، الانضمام لحلقات التحفيظ، تثبيت النسخة الرسمية، وتحديث التطبيق بأمان.",
@@ -102,7 +105,9 @@
       "tbl.r3c1": "الأذكار والأدعية والمسبحة",
       "tbl.r3c2": "أذكار الصباح والمساء وما بعد الصلاة، أدعية مختارة، إضافة أذكار شخصية، وعدّاد تسبيح تفاعلي",
       "tbl.rPr1": "مواقيت الصلاة والمؤذن والسنن",
-      "tbl.rPr2": "مواقيت الصلوات الخمس حسب الموقع، قسم المؤذن والتنبيهات، السنن اليومية، والأسئلة المعرفية",
+      "tbl.rPr2": "مواقيت الصلوات الخمس حسب موقع GPS وطريقة الحساب الإقليمية، 8 أصوات مؤذّنين حقيقيين، السنن اليومية، والأسئلة المعرفية",
+      "tbl.rSec1": "وضع الضيف، البصمة، واستعادة الحساب",
+      "tbl.rSec2": "تصفّح القرآن والأذكار والصلاة دون حساب، دخول سريع بالبصمة، استعادة كلمة المرور عبر البريد (OTP 6 أرقام)، واختيار الدولة تلقائياً من الموقع الجغرافي",
       "tbl.r4c1": "التوزيع الرسمي للأندرويد",
       "tbl.r4c2": "حزمة أندرويد رسمية موقّعة رقمياً من Orivex Technology مع تحديث تلقائي مستمر",
       "tbl.r5c1": "متجر أبل وجوجل بلاي",
@@ -245,9 +250,19 @@
       "fp.b3i3": "مسبحة إلكترونية تحفظ إنجازك اليومي والإجمالي تلقائياً.",
       "fp.b4Title": "مواقيت الصلاة والمؤذن والسنن والتذكيرات",
       "fp.b4Desc": "تنظيم يومك حول الصلوات الخمس والسنن الرواتب والأسئلة المعرفية اليومية بتذكيرات هادئة غير مزعجة.",
-      "fp.b4i1": "مواقيت دقيقة حسب موقعك مع عدّاد تنازلي للصلاة القادمة.",
-      "fp.b4i2": "قسم مخصص للمؤذن وإعدادات التنبيه والسنن النبوية اليومية.",
-      "fp.b4i3": "أسئلة معرفية وتذكيرات قرآنية يومية تعين على المداومة.",
+      "fp.b4i1": "مواقيت دقيقة تلقائياً حسب موقع GPS مع اختيار طريقة الحساب الإقليمية وعدّاد تنازلي للصلاة القادمة.",
+      "fp.b4i2": "8 أصوات مؤذّنين حقيقيين موثّقين (الحرم المكي، المسجد النبوي، المسجد الأقصى، العفاسي، عبد الباسط، القطامي، محمد رفعت، وأذان الفجر).",
+      "fp.b4i3": "سنن نبوية يومية وأسئلة معرفية وتذكيرات قرآنية تعين على المداومة.",
+      "fp.b5Title": "وضع الضيف، البصمة، واستعادة كلمة المرور",
+      "fp.b5Desc": "مرونة كاملة في الدخول والأمان: استخدم التطبيق فوراً كضيف، أو فعّل البصمة لحماية حسابك مع استعادة فورية عبر البريد الإلكتروني.",
+      "fp.b5i1": "وضع الضيف يفتح المصحف والقرّاء والأذكار والصلاة مباشرة، مع حماية المقرأة للحسابات المسجّلة فقط.",
+      "fp.b5i2": "تسجيل دخول سريع بالبصمة (Biometric) مع تجديد آمن للجلسة دون حفظ كلمات المرور بنص مكشوف.",
+      "fp.b5i3": "استعادة كلمة المرور برمز تحقق من 6 أرقام عبر البريد (عربي وإنجليزي) وتعيين علم الدولة ورمز الاتصال تلقائياً من الموقع الجغرافي.",
+      "fp.b6Title": "تتبع القراءة اللحظي والعمل دون انقطاع",
+      "fp.b6Desc": "بنية هندسية موثوقة تضمن تزامن تلوين الكلمة والآية مع القارئ، واستمرار القراءة والذكر حتى عند ضعف الشبكة أو صيانة الخادم.",
+      "fp.b6i1": "تلوين متوازٍ ودقيق للآية والكلمة المتلوة بالميلي ثانية مع تقليب تلقائي لصفحات المصحف.",
+      "fp.b6i2": "مؤشر حالة اتصال ذكي ينبّهك عند انقطاع الإنترنت أو الصيانة مع بقاء المصحف والأذكار والتنزيلات جاهزة محلياً.",
+      "fp.b6i3": "تحقق تلقائي من أحدث إصدار موقّع لضمان وصول الإصلاحات والمزايا الجديدة فور صدورها.",
       "fp.archTag": "المعايير الهندسية",
       "fp.archTitle": "لماذا يتميز تطبيق ترتيل بالجودة والثبات؟",
       "fp.q1Title": "تصميم مريح للعين",
@@ -347,8 +362,8 @@
       "pt.subtitle": "أدوات يومية متكاملة تربط جدول يومك بأوقات الصلوات الخمس وتذكّرك بالسنن الرواتب والورد القرآني بهدوء وانتظام.",
       "pt.c1t": "مواقيت الصلوات الخمس",
       "pt.c1d": "عرض واضح لأوقات الفجر والشروق والظهر والعصر والمغرب والعشاء حسب موقعك الجغرافي مع التاريخ الهجري والميلادي.",
-      "pt.c2t": "العدّاد التنازلي وقسم المؤذن",
-      "pt.c2d": "مؤشر حي للوقت المتبقي على الصلاة القادمة مع قسم مخصص لاختيار إعدادات المؤذن وتنبيهات الأذان.",
+      "pt.c2t": "8 أصوات مؤذّنين حقيقيين والعدّاد التنازلي",
+      "pt.c2d": "عدّاد حي للوقت المتبقي على الصلاة القادمة مع 8 أصوات أذان حقيقية موثّقة: المسجد الحرام (مكة)، المسجد النبوي (المدينة)، المسجد الأقصى (القدس)، مشاري العفاسي، عبد الباسط عبد الصمد، ناصر القطامي، الشيخ محمد رفعت (الأذان المصري)، وأذان الفجر.",
       "pt.c3t": "السنن النبوية والرواتب",
       "pt.c3d": "صفحة مخصصة للسنن اليومية تساعدك على إحياء السنن الواردة مع الصلوات وفي تفاصيل اليوم والليلة.",
       "pt.c4t": "التذكيرات والأسئلة المعرفية",
@@ -389,6 +404,14 @@
       "faq.a9": "يكفي زيارة صفحة التحميل على trtel.orivex.eu/download وتنزيل أحدث حزمة APK وتثبيتها مباشرة فوق النسخة المثبتة، وبما أن التوقيع الرقمي موحّد سيتم التحديث بسلاسة دون فقدان بياناتك.",
       "faq.q10": "من الجهة المطوّرة والمشرفة على تطبيق ترتيل؟",
       "faq.a10": "يُطوّر تطبيق ترتيل وتُدار بنيته التقنية بالكامل من قِبل Orivex Technology وفق أعلى معايير الجودة والأمان وحماية الخصوصية.",
+      "faq.q11": "هل يمكن استخدام التطبيق كضيف دون إنشاء حساب؟ وماذا عن البصمة؟",
+      "faq.a11": "نعم، يمكنك المتابعة كضيف لاستخدام المصحف والقرّاء والأذكار والمسبحة ومواقيت الصلاة والسنن مباشرة، بينما يتطلب قسم المقرأة إنشاء حساب لحماية خصوصية الحلقات والمعلمين. كما يدعم التطبيق تسجيل الدخول السريع بالبصمة واستعادة كلمة المرور برمز من 6 أرقام عبر البريد الإلكتروني.",
+      "faq.q12": "هل يدعم ترتيل تلوين الآيات مع القارئ وأصوات المؤذّنين الحقيقية؟",
+      "faq.a12": "نعم، يعتمد ترتيل على توقيت دقيق بالميلي ثانية لتلوين الآية والكلمة المتلوة بالتوازي مع القارئ وتقليب صفحات المصحف تلقائياً، كما يضم قسم المؤذن 8 أصوات حقيقية (الحرم المكي، المسجد النبوي، المسجد الأقصى، العفاسي، عبد الباسط، القطامي، محمد رفعت، وأذان الفجر).",
+      "modal.previewBtn": "معاينة سريعة",
+      "modal.close": "إغلاق",
+      "modal.openFullPage": "الانتقال للصفحة التفصيلية ←",
+      "nav.drawerTitle": "التنقل في ترتيل",
 
       "about.tag": "عن المنصة",
       "about.title": "رسالتنا الهندسية والروحانية في بناء تطبيق ترتيل",
@@ -685,9 +708,19 @@
       "fp.b3i3": "Digital Tasbeeh automatically saving daily and total counts.",
       "fp.b4Title": "Prayer Times, Muezzin, Sunnah & Knowledge",
       "fp.b4Desc": "Daily utilities anchoring your day around the five prayers, Sunnah practices, and Quranic learning.",
-      "fp.b4i1": "Accurate location-based times with next-prayer countdown.",
-      "fp.b4i2": "Dedicated Muezzin preferences and daily Sunnah guide.",
-      "fp.b4i3": "Daily Quranic knowledge questions and gentle reminders.",
+      "fp.b4i1": "Automatic GPS prayer times with regional calculation method detection and live next-prayer countdown.",
+      "fp.b4i2": "8 authentic verified Muezzin voices (Makkah, Madinah, Al-Aqsa, Al-Afasy, Abdul Basit, Al-Qatami, Sheikh Muhammad Rifat Egypt, and Fajr Adhan).",
+      "fp.b4i3": "Daily Prophetic Sunnah practices, Quranic knowledge questions, and gentle reminders.",
+      "fp.b5Title": "Guest Mode, Biometric Login & Account Recovery",
+      "fp.b5Desc": "Seamless onboarding and strong security: browse immediately as a guest or sign in with biometrics and email recovery.",
+      "fp.b5i1": "Guest Mode unlocks the Mushaf, Reciters, Azkar, and Prayer Times immediately while keeping Maqraa protected for registered accounts.",
+      "fp.b5i2": "Fast Biometric (Fingerprint/Face) login backed by secure token refresh with zero plaintext passwords stored.",
+      "fp.b5i3": "6-digit email OTP password recovery (Arabic & English) plus automatic country flag & dial code detection from GPS.",
+      "fp.b6Title": "Real-Time Recitation Sync & Offline Resilience",
+      "fp.b6Desc": "Engineered for millisecond-accurate verse/word highlighting and uninterrupted worship even offline or during maintenance.",
+      "fp.b6i1": "Parallel millisecond-accurate ayah and word highlighting with automatic Mushaf page turning.",
+      "fp.b6i2": "Smart connectivity & maintenance banner keeping the Mushaf, Azkar, and downloaded surahs fully usable offline.",
+      "fp.b6i3": "Automatic version checks notify you immediately whenever a new signed build is published.",
       "fp.archTag": "Engineering Standards",
       "fp.archTitle": "Built for Calm Focus, Speed, and Reliability",
       "fp.q1Title": "Eye-Friendly Palette",
@@ -710,10 +743,15 @@
       "qp.c3Desc": "Tarteel remembers your last Surah and Ayah and surfaces it right on the Home screen.",
       "qp.c4Title": "Fast Surah & Juz Search",
       "qp.c4Desc": "Jump instantly to any Surah by name or number with Meccan/Medinan labels and verse counts.",
-      "qp.c5Title": "Connected to Your Personal Library",
-      "qp.c5Desc": "Bookmark, favorite, or attach a reflection note directly from the reading screen.",
-      "qp.c6Title": "100% Pure Reading Environment",
-      "qp.c6Desc": "Zero ads, zero clutter—just the Quranic text and helpful study tools.",
+      "fSec.title": "Guest Mode, Biometrics & Account Security",
+      "fSec.desc": "Read the Mushaf, Azkar, and Prayer Times instantly as a guest, or sign in with Biometrics, 6-digit email recovery, and GPS country detection.",
+      "fSec.more": "Security & Account Details →",
+      "tbl.rSec1": "Guest Mode, Biometrics & Recovery",
+      "tbl.rSec2": "Instant Guest Mode for Quran/Azkar/Prayer, Biometric sign-in, 6-digit bilingual email password reset, and automatic GPS country code detection",
+      "qp.c5Title": "Live Ayah & Word Highlighting + Dynamic Bookmark",
+      "qp.c5Desc": "Millisecond-accurate ayah and word highlighting stays synchronized with the reciter, auto-turns Mushaf pages, and updates your dynamic reading bookmark automatically.",
+      "qp.c6Title": "Personal Library Link & 100% Pure Environment",
+      "qp.c6Desc": "Bookmark, favorite, or attach reflection notes directly from any Ayah — with zero ads or pop-ups.",
       "qp.deep1t": "Designed Around Uninterrupted Daily Reading",
       "qp.deep1d": "Tarteel minimizes every tap between opening the app and continuing your daily portion. Your quick-resume card sits at the top of the Home screen, while Reciters and your Personal Library stay one tap away.",
 
@@ -760,15 +798,15 @@
       "mp.st2": "Follow real-time recitation turn order inside live lessons.",
       "mp.st3": "Seamless access to the Mushaf and Tafsir in the same app.",
       "mp.teacherTag": "Teacher Role",
-      "mp.teacherTitle": "Effortless Session Control",
-      "mp.te1": "Review and approve student enrollment requests.",
-      "mp.te2": "Open and close live sessions and advance student turns instantly.",
-      "mp.te3": "Keep every class focused, organized, and on schedule.",
-      "mp.adminTag": "Admin Role",
-      "mp.adminTitle": "Structured Maqraa Governance",
-      "mp.ad1": "Create circles, assign teachers, and manage schedules.",
-      "mp.ad2": "Manage users and role permissions securely.",
-      "mp.ad3": "Maintain a safe, respectful learning environment.",
+      "mp.teacherTitle": "Real-Time Student & Circle Management",
+      "mp.te1": "Receive join requests instantly via WebSocket, push notification, and bilingual email; approve or reject with a reason.",
+      "mp.te2": "Manage enrolled students and remove a student with a mandatory reason delivered instantly via email and live alert.",
+      "mp.te3": "Start and close live sessions and manage the real-time recitation queue smoothly.",
+      "mp.adminTag": "Admin Role & Privacy",
+      "mp.adminTitle": "Complete Maqraa Governance & Protection",
+      "mp.ad1": "Create circles, assign teachers, and manage schedules with strict role separation.",
+      "mp.ad2": "Maqraa is locked for Guests — requires a registered account to protect teachers and students.",
+      "mp.ad3": "Real-time synchronization across join, approve, reject, and removal events in Arabic & English.",
 
       "az.tag": "Daily Remembrance",
       "az.title": "Morning & Evening Azkar, Curated Duas, Custom Dhikr & Tasbeeh",
@@ -777,8 +815,8 @@
       "az.c1Desc": "Clearly formatted Azkar for morning, evening, and after prayer with tap counters and completion indicators.",
       "az.c2Title": "Curated Dua Library",
       "az.c2Desc": "Authentic Quranic and Prophetic supplications categorized for daily occasions.",
-      "az.c3Title": "Custom Personal Dhikr",
-      "az.c3Desc": "Add your own dhikr entries with personalized daily target counts.",
+      "az.c3Title": "Custom Azkar with Quick Repeat Presets",
+      "az.c3Desc": "Add personal dhikr in one tap via the floating button or hero card using quick repeat presets (1, 3, 7, 33, 100).",
       "az.c4Title": "Interactive Electronic Tasbeeh",
       "az.c4Desc": "Responsive touch Tasbeeh automatically saving daily and total counts offline.",
 
@@ -787,8 +825,8 @@
       "pt.subtitle": "Integrated daily tools anchoring your schedule around the five prayers, Prophetic Sunnah practices, and Quranic knowledge.",
       "pt.c1t": "Five Daily Prayer Times",
       "pt.c1d": "Accurate Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha times by location with Hijri and Gregorian dates.",
-      "pt.c2t": "Countdown & Muezzin Section",
-      "pt.c2d": "Live countdown to the next prayer paired with a dedicated Muezzin and notification section.",
+      "pt.c2t": "8 Authentic Muezzin Voices & Countdown",
+      "pt.c2d": "Live next-prayer countdown paired with 8 verified authentic Adhan recordings: Makkah, Madinah, Al-Aqsa, Mishary Al-Afasy, Abdul Basit, Nasser Al-Qatami, Sheikh Muhammad Rifat (Egypt), and Fajr Adhan.",
       "pt.c3t": "Daily Sunnah Practices",
       "pt.c3d": "Dedicated Sunnah view helping you revive daily Prophetic practices.",
       "pt.c4t": "Reminders & Knowledge Questions",
@@ -829,6 +867,14 @@
       "faq.a9": "Simply download the latest signed APK from trtel.orivex.eu/download and install it over your existing app—the consistent digital signature upgrades cleanly while preserving your data.",
       "faq.q10": "Who develops and maintains Tarteel?",
       "faq.a10": "Tarteel is engineered and operated by Orivex Technology under strict privacy, quality, and security standards.",
+      "faq.q11": "Can I use Tarteel as a Guest without an account? Does it support Biometrics?",
+      "faq.a11": "Yes. Guest Mode gives immediate access to the Mushaf, Reciters, Azkar, Tasbeeh, Prayer Times, and Sunnah while keeping Maqraa protected for signed-in accounts. Registered users also get fast Biometric login and 6-digit email password recovery.",
+      "faq.q12": "Does Tarteel highlight verses in sync with the reciter and include real Muezzin voices?",
+      "faq.a12": "Yes. Tarteel uses millisecond-accurate audio timing to highlight the active ayah and word in parallel with the reciter and auto-turn pages, and offers 8 verified Muezzin recordings (Makkah, Madinah, Al-Aqsa, Al-Afasy, Abdul Basit, Al-Qatami, Sheikh Muhammad Rifat, and Fajr).",
+      "modal.previewBtn": "Quick Preview",
+      "modal.close": "Close",
+      "modal.openFullPage": "Open Full Page →",
+      "nav.drawerTitle": "Explore Tarteel",
 
       "about.tag": "About the Platform",
       "about.title": "Our Engineering & Spiritual Mission Behind Tarteel",
@@ -999,6 +1045,9 @@
     if (cachedReleaseMeta) {
       renderReleaseMeta(cachedReleaseMeta);
     }
+    if (openFeatureModalKey) {
+      renderFeatureModalContent(openFeatureModalKey);
+    }
   }
 
   function initLang() {
@@ -1016,14 +1065,413 @@
     }
   }
 
+  let closeMobileDrawerFn = null;
+  let closeAiPanelFn = null;
+  let openFeatureModalKey = null;
+
+  const FEATURE_MODALS = {
+    quran: {
+      href: "/quran",
+      ar: {
+        tag: "01 / المصحف الشريف والتفسير",
+        title: "المصحف العثماني بتلوين لحظي للآية والكلمة",
+        summary: "114 سورة برسم مجمع الملك فهد (15 سطراً) مع تلوين متوازٍ بالميلي ثانية أثناء تلاوة القارئ، تقليب تلقائي للصفحة، وتفسير ميسّر بلمسة واحدة.",
+        points: [
+          "تتبع دقيق بالميلي ثانية يلوّن الآية والكلمة المتلوة دون تأخير.",
+          "علامة مرجعية ديناميكية تتحرك تلقائياً مع قراءتك وتعيدك من الصفحة الرئيسية.",
+          "تحكم مريح بحجم الخط وبحث فوري باسم السورة أو رقمها.",
+          "تفسير ميسّر وحفظ المفضلة والخواطر مباشرة من نافذة الآية."
+        ]
+      },
+      en: {
+        tag: "01 / Holy Mushaf & Tafsir",
+        title: "Uthmanic Mushaf with Millisecond Live Sync",
+        summary: "All 114 Surahs in authentic 15-line Madinah layout with real-time ayah & word highlighting, automatic page turning, and one-tap Tafsir.",
+        points: [
+          "Millisecond-accurate timing highlights the spoken ayah and word with zero lag.",
+          "Dynamic reading bookmark automatically tracks where you stopped.",
+          "Adjustable Uthmanic font size and instant Surah/number search.",
+          "One-tap Tafsir, favorites, bookmarks, and personal reflections per verse."
+        ]
+      }
+    },
+    reciters: {
+      href: "/reciters",
+      ar: {
+        tag: "02 / القرّاء والتلاوات الصوتية",
+        title: "أكثر من 245 قارئاً بروايات متعددة وهوية صوت موثّقة",
+        summary: "استمع لأشهر القرّاء عبر مختلف الروايات (حفص، ورش، قالون، المجوّد، المصحف المعلم) مع تحقق صارم يضمن تطابق القارئ والرواية مع الملف الصوتي دائماً.",
+        points: [
+          "فصل تام لكل رواية ومصحف (بدون تداخل بين روايات نفس القارئ).",
+          "مشغّل صوتي مصغّر مستمر أثناء تصفح المصحف أو الأذكار.",
+          "حفظ التلاوات المفضلة وتنزيل السور للاستماع بدون إنترنت.",
+          "الحفاظ التلقائي على القارئ والرواية المختارة عند التنقل بين السور."
+        ]
+      },
+      en: {
+        tag: "02 / Reciters & Audio",
+        title: "245+ Verified Reciters Across Multiple Riwayat",
+        summary: "Stream and download recitations across Hafs, Warsh, Qaloon, Mujawwad, and Muallim with strict audio identity validation guaranteeing the played voice always matches your choice.",
+        points: [
+          "Strict composite identity per reciter and Riwayah — zero cross-Riwayah collisions.",
+          "Persistent bottom MiniPlayer across the Mushaf and app tabs.",
+          "Dedicated Saved & Offline Downloads lists for offline listening.",
+          "Preserves your selected reciter and Riwayah across surah switches and reloads."
+        ]
+      }
+    },
+    library: {
+      href: "/library",
+      ar: {
+        tag: "03 / المكتبة الشخصية",
+        title: "علاماتك المرجعية، الآيات المفضلة، ومفكرة التدبّرات",
+        summary: "مساحة هادئة ومنظمة لحفظ مواضع ختمتك وحفظك ومراجعتك، مع مفكرة تدبّرات وخواطر مرتبطة بكل آية ومزامنة آمنة عبر حسابك.",
+        points: [
+          "علامة قراءة ديناميكية إلى جانب علامات مرجعية متعددة.",
+          "تجميع الآيات المفضلة مرتّبة حسب السور.",
+          "كتابة وتعديل وحذف الخواطر والتدبّرات المرتبطة بكل آية.",
+          "خصوصية كاملة ومزامنة سحابية عند تسجيل الدخول."
+        ]
+      },
+      en: {
+        tag: "03 / Personal Library",
+        title: "Bookmarks, Favorite Verses & Reflection Notes",
+        summary: "A calm study sanctuary organizing your Khatmah, memorization bookmarks, favorite verses, and personal reflections securely linked to your account.",
+        points: [
+          "Dynamic reading marker alongside multiple custom bookmarks.",
+          "Favorite verses grouped cleanly by Surah.",
+          "Write, edit, and revisit personal reflections anchored to each Ayah.",
+          "Strictly private with cloud sync when signed in."
+        ]
+      }
+    },
+    maqraa: {
+      href: "/maqraa",
+      ar: {
+        tag: "04 / المقرأة التفاعلية المباشرة",
+        title: "حلقات تحفيظ بمزامنة لحظية وإدارة كاملة للمعلم",
+        summary: "منظومة حلقات قرآنية متكاملة تربط الطالب بالمعلم عبر WebSocket لحظي، مع إشعارات فورية وبريدية لكل حدث وطابور تسميع منظم.",
+        points: [
+          "مزامنة لحظية فورية لطلبات الانضمام والقبول والرفض والخروج دون إعادة تحميل.",
+          "إشعار فوري وبريد إلكتروني للشيخ عند كل طلب انضمام جديد لحلقته.",
+          "إخراج الطالب من الحلقة يتطلب سبباً إلزامياً يصل للطالب فوراً بالبريد وإشعار لحظي.",
+          "قفل المقرأة في وضع الضيف لحماية خصوصية الحلقات والمعلمين والطلاب."
+        ]
+      },
+      en: {
+        tag: "04 / Live Interactive Maqraa",
+        title: "Real-Time Memorization Circles & Teacher Controls",
+        summary: "Full Quran circle management powered by live WebSocket synchronization, instant push & bilingual email notifications, and organized recitation turn queues.",
+        points: [
+          "Instant real-time sync for join requests, approvals, rejections, and removals.",
+          "Immediate teacher notifications (push + email) for every new student request.",
+          "Removing a student requires a mandatory reason sent via bilingual email & live alert.",
+          "Protected behind account sign-in (locked for Guest Mode) for classroom privacy."
+        ]
+      }
+    },
+    azkar: {
+      href: "/azkar",
+      ar: {
+        tag: "05 / الأذكار والأدعية والمسبحة",
+        title: "أذكار يومية منظمة وأذكاري الخاصة بقوالب سريعة",
+        summary: "حصن المسلم اليومي بتصميم مريح يشمل أذكار الصباح والمساء وما بعد الصلاة، أدعية مأثورة، مسبحة تفاعلية، وقسم «أذكاري الخاصة» المطوّر.",
+        points: [
+          "عدّاد لمس تفاعلي وشريط إنجاز لكل فئة من الأذكار.",
+          "إضافة أذكار خاصة بسرعة عبر قوالب التكرار الجاهزة (1، 3، 7، 33، 100).",
+          "مسبحة إلكترونية تحفظ عدّك اليومي والإجمالي محلياً بدون إنترنت.",
+          "أدعية قرآنية ونبوية مرتبة حسب الأحوال اليومية."
+        ]
+      },
+      en: {
+        tag: "05 / Azkar, Duas & Tasbeeh",
+        title: "Daily Azkar & Redesigned Custom Dhikr",
+        summary: "Morning, Evening, and post-prayer Azkar, curated Duas, electronic Tasbeeh, and the redesigned Custom Azkar studio.",
+        points: [
+          "Interactive tap counters and daily completion progress bars.",
+          "Create personal dhikr quickly with one-tap repeat presets (1, 3, 7, 33, 100).",
+          "Offline-ready electronic Tasbeeh saving daily and lifetime totals.",
+          "Curated Quranic and Prophetic supplications for every occasion."
+        ]
+      }
+    },
+    prayer: {
+      href: "/prayer-times",
+      ar: {
+        tag: "06 / مواقيت الصلاة والمؤذن والسنن",
+        title: "مواقيت دقيقة من GPS و8 أصوات مؤذّنين حقيقيين",
+        summary: "تحديد تلقائي لموقعك وطريقة الحساب الإقليمية، عدّاد حي للصلاة القادمة، و8 تسجيلات أذان حقيقية موثّقة مع السنن اليومية.",
+        points: [
+          "تحديث تلقائي للمواقيت وطريقة الحساب حسب إحداثيات GPS الممنوحة.",
+          "8 أصوات أذان حقيقية: الحرم المكي، المسجد النبوي، الأقصى، العفاسي، عبد الباسط، القطامي، محمد رفعت، وأذان الفجر.",
+          "تنبيهات أذان قابلة للتخصيص لكل صلاة مع وضع رمضان.",
+          "قسم مخصص للسنن الرواتب والأسئلة المعرفية اليومية."
+        ]
+      },
+      en: {
+        tag: "06 / Prayer Times & Muezzin",
+        title: "GPS Prayer Schedules & 8 Authentic Muezzin Voices",
+        summary: "Automatic GPS-based prayer calculation with regional method selection, live countdown, 8 verified authentic Adhan voices, and daily Sunnah reminders.",
+        points: [
+          "Automatically detects GPS coordinates and regional calculation method.",
+          "8 real Adhan recordings: Makkah, Madinah, Al-Aqsa, Al-Afasy, Abdul Basit, Al-Qatami, Sheikh Muhammad Rifat, and Fajr.",
+          "Per-prayer notification controls and Ramadan mode.",
+          "Daily Prophetic Sunnah guide and Quranic knowledge quizzes."
+        ]
+      }
+    },
+    security: {
+      href: "/features",
+      ar: {
+        tag: "07 / وضع الضيف والأمان والحساب",
+        title: "دخول مرن كضيف أو بالبصمة مع استعادة آمنة عبر البريد",
+        summary: "ابدأ القراءة والذكر فوراً كضيف، وعند إنشاء حسابك تحصل على دخول سريع بالبصمة، استعادة كلمة المرور برمز 6 أرقام، وتحديد تلقائي لعلم الدولة.",
+        points: [
+          "وضع الضيف يتيح المصحف والقرّاء والأذكار والصلاة مباشرة دون تسجيل.",
+          "تسجيل دخول سريع بالبصمة (Biometric) مع تجديد موثّق للجلسة.",
+          "استعادة كلمة المرور عبر رمز من 6 أرقام بالبريد الإلكتروني (عربي / إنجليزي).",
+          "تعيين علم الدولة ورمز الاتصال تلقائياً في التسجيل من الموقع الجغرافي مع قائمة دول العالم الكاملة."
+        ]
+      },
+      en: {
+        tag: "07 / Guest Mode & Security",
+        title: "Flexible Guest Mode, Biometrics & Email Recovery",
+        summary: "Start immediately as a guest, or create an account to unlock Maqraa circles, Biometric sign-in, 6-digit email password recovery, and GPS country auto-detection.",
+        points: [
+          "Guest Mode unlocks Mushaf, Reciters, Azkar, and Prayer Times immediately.",
+          "Fast Biometric (Fingerprint/Face) sign-in with verified token refresh.",
+          "6-digit OTP email password recovery in both Arabic and English.",
+          "Automatic country flag & phone dial code detection from GPS across all world countries."
+        ]
+      }
+    },
+    offline: {
+      href: "/download",
+      ar: {
+        tag: "08 / التحديث اللحظي والعمل دون انقطاع",
+        title: "جاهزية محلية دائمة وتوزيع تلقائي للإصدارات الموقّعة",
+        summary: "يستمر المصحف والأذكار والتنزيلات في العمل حتى عند انقطاع الإنترنت أو صيانة الخادم، مع إشعار تلقائي عند صدور نسخة موقّعة جديدة.",
+        points: [
+          "مؤشر ذكي لحالة الاتصال أو الصيانة دون تعطيل القراءة أو الذكر المحلي.",
+          "بناء وتوقيع تلقائي لحزمة أندرويد (APK) بشهادة Orivex Technology مع كل تحديث.",
+          "تحقق تلقائي داخل التطبيق لضمان حصولك على أحدث الإصلاحات والأمان.",
+          "مجاني 100% وخالٍ تماماً من الإعلانات أو التتبع التجاري."
+        ]
+      },
+      en: {
+        tag: "08 / Live Updates & Offline Resilience",
+        title: "Always-Ready Offline Worship & Rolling Signed Builds",
+        summary: "Keep reading the Mushaf, Azkar, and downloaded surahs even offline or during maintenance, while receiving automatic alerts for every new signed release.",
+        points: [
+          "Smart connectivity and maintenance banner without blocking local worship.",
+          "Every update automatically builds and signs a verified Orivex Technology APK.",
+          "Built-in version checks keep every user safely up to date.",
+          "100% free with zero advertisements or commercial trackers."
+        ]
+      }
+    }
+  };
+
   function initMobileNav() {
     const toggle = document.getElementById("menu-toggle");
     const panel = document.getElementById("mobile-nav");
     if (!toggle || !panel) return;
 
+    // Upgrade mobile nav into a true animated slide-over drawer with backdrop + header
+    let backdrop = document.getElementById("mobile-nav-backdrop");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "mobile-nav-backdrop";
+      backdrop.className = "mobile-nav-backdrop";
+      document.body.appendChild(backdrop);
+    }
+
+    if (!panel.querySelector(".mobile-nav-head")) {
+      const head = document.createElement("div");
+      head.className = "mobile-nav-head";
+      head.innerHTML =
+        '<span class="mobile-nav-title" data-i18n="nav.drawerTitle">التنقل في ترتيل</span>' +
+        '<button type="button" class="mobile-nav-close" id="mobile-nav-close" aria-label="Close">×</button>';
+      panel.insertBefore(head, panel.firstChild);
+    }
+
+    // Move panel directly under body so fixed positioning is never clipped by sticky navbar backdrop-filter
+    if (panel.parentElement !== document.body) {
+      document.body.appendChild(panel);
+    }
+
+    const closeBtn = document.getElementById("mobile-nav-close");
+
+    const setDrawerState = (open) => {
+      if (open && closeAiPanelFn) closeAiPanelFn();
+      panel.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+      document.body.classList.toggle("drawer-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+
+    closeMobileDrawerFn = () => setDrawerState(false);
+
     toggle.addEventListener("click", () => {
-      const isOpen = panel.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(isOpen));
+      setDrawerState(!panel.classList.contains("open"));
+    });
+    backdrop.addEventListener("click", () => setDrawerState(false));
+    if (closeBtn) closeBtn.addEventListener("click", () => setDrawerState(false));
+
+    panel.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setDrawerState(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panel.classList.contains("open")) {
+        setDrawerState(false);
+      }
+    });
+  }
+
+  function renderFeatureModalContent(key) {
+    const entry = FEATURE_MODALS[key];
+    if (!entry) return;
+    const lang = document.documentElement.lang === "en" ? "en" : "ar";
+    const dict = I18N[lang] || I18N.ar;
+    const copy = entry[lang] || entry.ar;
+
+    const tagEl = document.getElementById("tarteel-modal-tag");
+    const titleEl = document.getElementById("tarteel-modal-title");
+    const summaryEl = document.getElementById("tarteel-modal-summary");
+    const listEl = document.getElementById("tarteel-modal-points");
+    const linkEl = document.getElementById("tarteel-modal-link");
+    const closeFootEl = document.getElementById("tarteel-modal-close-foot");
+
+    if (tagEl) tagEl.textContent = copy.tag;
+    if (titleEl) titleEl.textContent = copy.title;
+    if (summaryEl) summaryEl.textContent = copy.summary;
+    if (listEl) {
+      listEl.innerHTML = "";
+      copy.points.forEach((pt) => {
+        const li = document.createElement("li");
+        const mark = document.createElement("span");
+        mark.className = "check-mark";
+        mark.textContent = "✓";
+        const span = document.createElement("span");
+        span.textContent = pt;
+        li.appendChild(mark);
+        li.appendChild(span);
+        listEl.appendChild(li);
+      });
+    }
+    if (linkEl) {
+      linkEl.setAttribute("href", entry.href);
+      linkEl.textContent = dict["modal.openFullPage"];
+    }
+    if (closeFootEl) {
+      closeFootEl.textContent = dict["modal.close"];
+    }
+  }
+
+  function initFeatureModal() {
+    const triggers = document.querySelectorAll("[data-feature-modal]");
+    if (triggers.length === 0) return;
+
+    let backdrop = document.getElementById("tarteel-detail-modal");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "tarteel-detail-modal";
+      backdrop.className = "tarteel-modal-backdrop";
+      backdrop.setAttribute("role", "dialog");
+      backdrop.setAttribute("aria-modal", "true");
+      backdrop.setAttribute("aria-labelledby", "tarteel-modal-title");
+      backdrop.innerHTML =
+        '<div class="tarteel-modal-dialog">' +
+        '  <div class="tarteel-modal-head">' +
+        "    <div>" +
+        '      <span class="tarteel-modal-tag" id="tarteel-modal-tag"></span>' +
+        '      <h3 class="tarteel-modal-title" id="tarteel-modal-title"></h3>' +
+        "    </div>" +
+        '    <button type="button" class="tarteel-modal-close" id="tarteel-modal-close" aria-label="Close">×</button>' +
+        "  </div>" +
+        '  <div class="tarteel-modal-body">' +
+        '    <p class="tarteel-modal-summary" id="tarteel-modal-summary"></p>' +
+        '    <ul class="tarteel-modal-points" id="tarteel-modal-points"></ul>' +
+        "  </div>" +
+        '  <div class="tarteel-modal-foot">' +
+        '    <button type="button" class="btn btn-outline btn-sm" id="tarteel-modal-close-foot"></button>' +
+        '    <a class="btn btn-primary btn-sm" id="tarteel-modal-link" href="/features"></a>' +
+        "  </div>" +
+        "</div>";
+      document.body.appendChild(backdrop);
+    }
+
+    const closeModal = () => {
+      openFeatureModalKey = null;
+      backdrop.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    };
+
+    const openModal = (key) => {
+      if (!FEATURE_MODALS[key]) return;
+      if (closeMobileDrawerFn) closeMobileDrawerFn();
+      if (closeAiPanelFn) closeAiPanelFn();
+      openFeatureModalKey = key;
+      renderFeatureModalContent(key);
+      backdrop.classList.add("open");
+      document.body.classList.add("modal-open");
+    };
+
+    triggers.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-feature-modal");
+        if (key) openModal(key);
+      });
+    });
+
+    const closeX = document.getElementById("tarteel-modal-close");
+    const closeFoot = document.getElementById("tarteel-modal-close-foot");
+    if (closeX) closeX.addEventListener("click", closeModal);
+    if (closeFoot) closeFoot.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && backdrop.classList.contains("open")) {
+        closeModal();
+      }
+    });
+  }
+
+  function initScrollReveal() {
+    if (
+      typeof window.IntersectionObserver !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const targets = document.querySelectorAll(
+      ".card, .store-card, .prose-card, .metric-item, .faq-item, .spec-table-wrap, .release-meta, .hero-deck"
+    );
+    if (targets.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-in");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+
+    targets.forEach((el, idx) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        return;
+      }
+      el.classList.add("reveal-ready");
+      el.style.transitionDelay = `${(idx % 4) * 45}ms`;
+      observer.observe(el);
     });
   }
 
@@ -1171,9 +1619,12 @@
 
     const togglePanel = (forceState) => {
       const next = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      if (next && closeMobileDrawerFn) closeMobileDrawerFn();
       panel.classList.toggle("open", next);
       fab.setAttribute("aria-expanded", String(next));
     };
+
+    closeAiPanelFn = () => togglePanel(false);
 
     fab.addEventListener("click", () => togglePanel());
     if (closeBtn) closeBtn.addEventListener("click", () => togglePanel(false));
@@ -1196,7 +1647,7 @@
 
         const reply = document.createElement("div");
         reply.id = "tarteel-ai-reply";
-        reply.className = "ai-msg ai-msg-notice";
+        reply.className = "ai-msg ai-msg-notice ai-msg-pop";
         const strong = document.createElement("strong");
         strong.setAttribute("data-i18n", "ai.maintTitle");
         strong.textContent = dict["ai.maintTitle"];
@@ -1213,8 +1664,10 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initAiWidget();
-    initLang();
     initMobileNav();
+    initFeatureModal();
+    initLang();
+    initScrollReveal();
     initReleaseControls();
     void loadReleaseMeta();
   });
