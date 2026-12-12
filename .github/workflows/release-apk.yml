@@ -7,6 +7,8 @@ on:
       - "docs/**"
       - "*.md"
       - "backend/**"
+      - "website/**"
+      - "output/**"
   workflow_dispatch:
 
 concurrency:
@@ -79,26 +81,7 @@ jobs:
           EOF
           chmod 600 android/keystore.properties
 
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/build.gradle";
-            let src = fs.readFileSync(p, "utf8");
-            const releaseSigning = `
-        release {
-            def keystorePropertiesFile = rootProject.file("keystore.properties")
-            if (keystorePropertiesFile.exists()) {
-                def keystoreProps = new Properties()
-                keystoreProps.load(new FileInputStream(keystorePropertiesFile))
-                storeFile file(keystoreProps["storeFile"])
-                storePassword keystoreProps["storePassword"]
-                keyAlias keystoreProps["keyAlias"]
-                keyPassword keystoreProps["keyPassword"]
-            }
-        }`;
-            src = src.replace(/(signingConfigs\s*\{\s*debug\s*\{[\s\S]*?\})/, `$1${releaseSigning}`);
-            src = src.replace(/(release\s*\{[\s\S]*?)signingConfig signingConfigs\.debug/, "$1signingConfig signingConfigs.release");
-            fs.writeFileSync(p, src, "utf8");
-          '
+          node scripts/configure-android-signing.mjs
 
       - name: Build Signed Release APK
         env:

@@ -125,11 +125,20 @@ sync_latest_apk_from_github() {
     return 0
   fi
 
-  local remote_sha local_sha
+  local remote_sha local_sha failed_sha_file="/tmp/tarteel-apk-failed.sha"
   remote_sha="$(grep -oE '"sha256"\s*:\s*"[0-9a-f]+"' "$tmp_meta" | head -n 1 | cut -d'"' -f4 || true)"
   local_sha="$( [ -f "$output_dir/release.json" ] && grep -oE '"sha256"\s*:\s*"[0-9a-f]+"' "$output_dir/release.json" | head -n 1 | cut -d'"' -f4 || true )"
 
-  if [ -n "$remote_sha" ] && [ "$remote_sha" = "$local_sha" ] && [ -f "$output_dir/tarteel-latest.apk" ]; then
+  # Anti-loop guard: never re-download if already synced OR if this exact remote SHA previously failed verification
+  if [ -z "$remote_sha" ]; then
+    rm -f "$tmp_meta"
+    return 0
+  fi
+  if [ "$remote_sha" = "$local_sha" ] && [ -f "$output_dir/tarteel-latest.apk" ]; then
+    rm -f "$tmp_meta"
+    return 0
+  fi
+  if [ -f "$failed_sha_file" ] && [ "$(cat "$failed_sha_file" 2>/dev/null || true)" = "$remote_sha" ]; then
     rm -f "$tmp_meta"
     return 0
   fi
@@ -139,11 +148,13 @@ sync_latest_apk_from_github() {
   if curl -fsSL "${auth_args[@]}" "${base_url}/tarteel-latest.apk" -o "$tmp_apk"; then
     local actual_sha
     actual_sha="$(sha256sum "$tmp_apk" | awk '{print $1}')"
-    if [ -n "$remote_sha" ] && [ "$actual_sha" != "$remote_sha" ]; then
-      log "ERROR: Downloaded APK SHA-256 mismatch — discarding corrupt download."
+    if [ "$actual_sha" != "$remote_sha" ]; then
+      log "ERROR: Downloaded APK SHA-256 mismatch — recording failed SHA to prevent retry loop."
+      printf '%s\n' "$remote_sha" > "$failed_sha_file"
       rm -f "$tmp_apk" "$tmp_meta"
       return 1
     fi
+    rm -f "$failed_sha_file"
     chmod 644 "$tmp_apk" "$tmp_meta"
     mv -f "$tmp_apk" "$output_dir/tarteel-latest.apk"
     mv -f "$tmp_meta" "$output_dir/release.json"
@@ -175,14 +186,36 @@ trap cleanup_maintenance EXIT INT TERM
 
 log "New update detected on ${REMOTE}/${BRANCH}: ${LOCAL_SHA:0:7} -> ${REMOTE_SHA:0:7}"
 
-# Enable maintenance page in Caddy (instant, zero reload)
-MAINT_DIR="$(dirname "$MAINTENANCE_FLAG")"
-if [ -d "$MAINT_DIR" ]; then
-  printf 'updating %s -> %s at %s\n' "${LOCAL_SHA:0:7}" "${REMOTE_SHA:0:7}" "$(date -Iseconds)" > "$MAINTENANCE_FLAG"
-  MAINT_ENABLED=1
-  log "Maintenance mode enabled ($MAINTENANCE_FLAG)."
+# Determine which components actually changed to avoid unnecessary rebuilds
+CHANGED_FILES=""
+if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
+  CHANGED_FILES="$(git diff --name-only "$LOCAL_SHA" "$REMOTE_SHA")"
+fi
+
+NEED_BACKEND=0
+NEED_WEBSITE=0
+if [ "$FORCE_DEPLOY" -eq 1 ]; then
+  NEED_BACKEND=1
+  NEED_WEBSITE=1
 else
-  log "Warning: maintenance directory '$MAINT_DIR' not found — continuing without maintenance flag."
+  if printf '%s\n' "$CHANGED_FILES" | grep -q '^backend/'; then
+    NEED_BACKEND=1
+  fi
+  if printf '%s\n' "$CHANGED_FILES" | grep -q '^website/'; then
+    NEED_WEBSITE=1
+  fi
+fi
+
+# Enable maintenance page in Caddy ONLY when backend or website is actually rebuilding
+if [ "$NEED_BACKEND" -eq 1 ] || [ "$NEED_WEBSITE" -eq 1 ]; then
+  MAINT_DIR="$(dirname "$MAINTENANCE_FLAG")"
+  if [ -d "$MAINT_DIR" ]; then
+    printf 'updating %s -> %s at %s\n' "${LOCAL_SHA:0:7}" "${REMOTE_SHA:0:7}" "$(date -Iseconds)" > "$MAINTENANCE_FLAG"
+    MAINT_ENABLED=1
+    log "Maintenance mode enabled ($MAINTENANCE_FLAG)."
+  else
+    log "Warning: maintenance directory '$MAINT_DIR' not found — continuing without maintenance flag."
+  fi
 fi
 
 # Pull latest changes cleanly
@@ -191,16 +224,22 @@ if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
   git pull --ff-only "$REMOTE" "$BRANCH"
 fi
 
-# Build & deploy Tarteel backend (waits until healthy)
-log "Running ./deploy.sh..."
-cd "$BACKEND_DIR"
-chmod +x ./deploy.sh
-./deploy.sh
+# Build & deploy Tarteel backend ONLY if backend/ changed (or --force)
+if [ "$NEED_BACKEND" -eq 1 ]; then
+  log "backend/ changed — running ./deploy.sh..."
+  cd "$BACKEND_DIR"
+  chmod +x ./deploy.sh
+  ./deploy.sh
+else
+  log "No changes in backend/ — skipping backend rebuild."
+fi
 
-# Build & deploy Tarteel static website (tarteel-web:18430)
-if [ -f "$REPO_ROOT/website/docker-compose.yml" ]; then
-  log "Updating tarteel-web container..."
+# Build & deploy Tarteel static website ONLY if website/ changed (or --force)
+if [ "$NEED_WEBSITE" -eq 1 ] && [ -f "$REPO_ROOT/website/docker-compose.yml" ]; then
+  log "website/ changed — updating tarteel-web container..."
   (cd "$REPO_ROOT/website" && docker compose up -d --build)
+else
+  log "No changes in website/ — skipping website rebuild."
 fi
 
 # Sync latest signed APK into website downloads folder
