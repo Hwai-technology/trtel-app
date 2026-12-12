@@ -403,7 +403,24 @@
       "footer.colDaily": "العبادات اليومية",
       "footer.colSupport": "التحميل والدعم",
       "footer.colLegal": "الشفافية والموارد",
-      "footer.rights": "© 2026 تطبيق ترتيل — جميع الحقوق محفوظة لشركة Orivex Technology"
+      "footer.rights": "© 2026 تطبيق ترتيل — جميع الحقوق محفوظة لشركة Orivex Technology",
+      "ai.fab": "مساعد ترتيل الذكي",
+      "ai.title": "مساعد ترتيل الذكي",
+      "ai.sub": "جولة تعريفية · قيد التحديث للأسئلة التفاعلية",
+      "ai.welcomeTitle": "أهلاً ومرحباً بك في ترتيل!",
+      "ai.welcomeBody": "يسعدني الترحيب بك في الموقع الرسمي لتطبيق ترتيل، رفيقك اليومي الهادئ مع كتاب الله وذكره، المطوّر بعناية من Orivex Technology ومجاني بالكامل بدون أي إعلانات.",
+      "ai.ideaTitle": "فكرة تطبيق ترتيل باختصار",
+      "ai.ideaBody": "وُلد ترتيل ليجمع كل ما يحتاجه المسلم في يومه داخل تطبيق واحد منظم وسريع بدلاً من التشتّت بين عدة تطبيقات:",
+      "ai.b1": "المصحف الشريف بالرسم العثماني (114 سورة) مع التفسير الميسّر ومكتبة العلامات والخواطر.",
+      "ai.b2": "القرّاء والتلاوات الصوتية مع مشغّل مصغّر مستمر وقوائم المحفوظات والتنزيلات.",
+      "ai.b3": "المقرأة وحلقات التحفيظ والتسميع المباشر مع المعلمين بنظام دور لحظي.",
+      "ai.b4": "الأذكار اليومية، الأدعية المأثورة، المسبحة الإلكترونية، ومواقيت الصلاة والمؤذن والسنن.",
+      "ai.linkDownload": "تحميل التطبيق الآن",
+      "ai.linkScreens": "استعراض شاشات التطبيق",
+      "ai.maintTitle": "ملاحظة حول الأسئلة التفاعلية",
+      "ai.maintBody": "المعذرة، نحن حالياً قيد التحديث والصيانة لتطوير المساعد الذكي، لذا لا أستقبل الأسئلة حالياً وسأجيب على جميع أسئلتكم في المستقبل القريب بإذن الله.",
+      "ai.placeholder": "الأسئلة غير متاحة حالياً (قيد التحديث)...",
+      "ai.send": "إرسال"
     },
     en: {
       dir: "ltr",
@@ -806,7 +823,24 @@
       "footer.colDaily": "Daily Worship",
       "footer.colSupport": "Download & Support",
       "footer.colLegal": "Trust & Resources",
-      "footer.rights": "© 2026 Tarteel — All rights reserved by Orivex Technology"
+      "footer.rights": "© 2026 Tarteel — All rights reserved by Orivex Technology",
+      "ai.fab": "Tarteel AI Guide",
+      "ai.title": "Tarteel AI Assistant",
+      "ai.sub": "Welcome Guide · Interactive Q&A Under Upgrade",
+      "ai.welcomeTitle": "Welcome to Tarteel!",
+      "ai.welcomeBody": "Glad to welcome you to the official website of Tarteel — your calm, 100% free and ad-free daily companion for the Holy Quran, Azkar, and live memorization circles by Orivex Technology.",
+      "ai.ideaTitle": "What Tarteel Is All About",
+      "ai.ideaBody": "Tarteel unites every essential daily Islamic tool inside one serene, distraction-free application:",
+      "ai.b1": "Uthmanic Mushaf (114 Surahs) with verse-by-verse Tafsir, bookmarks, and personal reflections.",
+      "ai.b2": "Quran Reciters with a persistent MiniPlayer and Saved & Downloaded recitations.",
+      "ai.b3": "Live Maqraa memorization circles with teachers and real-time recitation turn queues.",
+      "ai.b4": "Morning/Evening Azkar, curated Duas, electronic Tasbeeh, accurate Prayer Times, Muezzin, and daily Sunnah.",
+      "ai.linkDownload": "Download Signed APK",
+      "ai.linkScreens": "Explore App Screens",
+      "ai.maintTitle": "Interactive Q&A Notice",
+      "ai.maintBody": "Apologies — we are currently upgrading and maintaining the AI assistant, so questions are not accepted right now. I will be ready to answer all your questions in the near future.",
+      "ai.placeholder": "Questions temporarily paused (under upgrade)...",
+      "ai.send": "Send"
     }
   };
 
@@ -820,6 +854,13 @@
       const key = el.getAttribute("data-i18n");
       if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
         el.textContent = dict[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+        el.setAttribute("placeholder", dict[key]);
       }
     });
 
@@ -901,7 +942,125 @@
     }
   }
 
+  function initAiWidget() {
+    if (document.getElementById("tarteel-ai-fab")) return;
+
+    const fab = document.createElement("button");
+    fab.id = "tarteel-ai-fab";
+    fab.type = "button";
+    fab.className = "ai-fab";
+    fab.setAttribute("aria-expanded", "false");
+    fab.setAttribute("aria-controls", "tarteel-ai-panel");
+    fab.innerHTML =
+      '<span class="ai-fab-icon" aria-hidden="true">' +
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8L12 3z"/>' +
+      '<path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>' +
+      "</svg></span>" +
+      '<span data-i18n="ai.fab">مساعد ترتيل الذكي</span>';
+
+    const panel = document.createElement("aside");
+    panel.id = "tarteel-ai-panel";
+    panel.className = "ai-panel";
+    panel.setAttribute("aria-label", "Tarteel AI Guide");
+    panel.innerHTML =
+      '<div class="ai-panel-head">' +
+      '  <div class="ai-head-info">' +
+      '    <span class="ai-fab-icon" aria-hidden="true">' +
+      '      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '        <path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8L12 3z"/>' +
+      "      </svg>" +
+      "    </span>" +
+      "    <div>" +
+      '      <div class="ai-head-title" data-i18n="ai.title">مساعد ترتيل الذكي</div>' +
+      '      <div class="ai-head-sub" data-i18n="ai.sub">جولة تعريفية · قيد التحديث للأسئلة التفاعلية</div>' +
+      "    </div>" +
+      "  </div>" +
+      '  <button type="button" class="ai-close-btn" id="tarteel-ai-close" aria-label="Close">×</button>' +
+      "</div>" +
+      '<div class="ai-panel-body" id="tarteel-ai-body">' +
+      '  <div class="ai-msg">' +
+      '    <strong data-i18n="ai.welcomeTitle">أهلاً ومرحباً بك في ترتيل!</strong>' +
+      '    <span data-i18n="ai.welcomeBody"></span>' +
+      "  </div>" +
+      '  <div class="ai-msg">' +
+      '    <strong data-i18n="ai.ideaTitle">فكرة تطبيق ترتيل باختصار</strong>' +
+      '    <span data-i18n="ai.ideaBody"></span>' +
+      '    <ul class="ai-msg-list">' +
+      '      <li><span class="ai-msg-bullet">▪</span><span data-i18n="ai.b1"></span></li>' +
+      '      <li><span class="ai-msg-bullet">▪</span><span data-i18n="ai.b2"></span></li>' +
+      '      <li><span class="ai-msg-bullet">▪</span><span data-i18n="ai.b3"></span></li>' +
+      '      <li><span class="ai-msg-bullet">▪</span><span data-i18n="ai.b4"></span></li>' +
+      "    </ul>" +
+      '    <div class="ai-quick-links">' +
+      '      <a href="/download" data-i18n="ai.linkDownload">تحميل التطبيق الآن</a>' +
+      '      <a href="/screens" data-i18n="ai.linkScreens">استعراض شاشات التطبيق</a>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="ai-msg ai-msg-notice" id="tarteel-ai-notice">' +
+      '    <strong data-i18n="ai.maintTitle">ملاحظة حول الأسئلة التفاعلية</strong>' +
+      '    <span data-i18n="ai.maintBody"></span>' +
+      "  </div>" +
+      "</div>" +
+      '<div class="ai-panel-foot">' +
+      '  <form class="ai-input-form" id="tarteel-ai-form">' +
+      '    <input type="text" class="ai-input" id="tarteel-ai-input" autocomplete="off" data-i18n-placeholder="ai.placeholder" placeholder="الأسئلة غير متاحة حالياً (قيد التحديث)..." />' +
+      '    <button type="submit" class="ai-send-btn" data-i18n="ai.send">إرسال</button>' +
+      "  </form>" +
+      "</div>";
+
+    document.body.appendChild(panel);
+    document.body.appendChild(fab);
+
+    const closeBtn = document.getElementById("tarteel-ai-close");
+    const form = document.getElementById("tarteel-ai-form");
+    const input = document.getElementById("tarteel-ai-input");
+    const bodyEl = document.getElementById("tarteel-ai-body");
+
+    const togglePanel = (forceState) => {
+      const next = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      panel.classList.toggle("open", next);
+      fab.setAttribute("aria-expanded", String(next));
+    };
+
+    fab.addEventListener("click", () => togglePanel());
+    if (closeBtn) closeBtn.addEventListener("click", () => togglePanel(false));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panel.classList.contains("open")) {
+        togglePanel(false);
+      }
+    });
+
+    if (form && input && bodyEl) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        input.value = "";
+        const lang = document.documentElement.lang === "en" ? "en" : "ar";
+        const dict = I18N[lang] || I18N.ar;
+
+        const existingReply = document.getElementById("tarteel-ai-reply");
+        if (existingReply) existingReply.remove();
+
+        const reply = document.createElement("div");
+        reply.id = "tarteel-ai-reply";
+        reply.className = "ai-msg ai-msg-notice";
+        const strong = document.createElement("strong");
+        strong.setAttribute("data-i18n", "ai.maintTitle");
+        strong.textContent = dict["ai.maintTitle"];
+        const span = document.createElement("span");
+        span.setAttribute("data-i18n", "ai.maintBody");
+        span.textContent = dict["ai.maintBody"];
+        reply.appendChild(strong);
+        reply.appendChild(span);
+        bodyEl.appendChild(reply);
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initAiWidget();
     initLang();
     initMobileNav();
     void loadReleaseMeta();
