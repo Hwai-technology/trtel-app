@@ -83,7 +83,8 @@
         }
       ],
       "expo-asset",
-      "./plugins/withAndroidArabicTextFix"
+      "./plugins/withAndroidArabicTextFix",
+      "./plugins/withReactNativeMainActivityFix"
     ],
     "experiments": {
       "typedRoutes": true,
