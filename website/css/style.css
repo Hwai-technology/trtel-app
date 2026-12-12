@@ -29,7 +29,8 @@
   --shadow-md: 0 8px 22px rgba(3, 82, 70, 0.09);
   --shadow-lg: 0 14px 36px rgba(3, 82, 70, 0.14);
 
-  --gutter: clamp(16px, 2vw, 32px);
+  --gutter: clamp(16px, 3vw, 48px);
+  --container-max: 1840px;
   --nav-height: 78px;
 }
 
@@ -81,11 +82,11 @@ bdi {
   unicode-bidi: isolate;
 }
 
-/* Edge-to-edge full-screen container (zero outer side margins) */
+/* Full-width responsive container with balanced breathing room on all screen sizes */
 .container {
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  max-width: var(--container-max);
+  margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
@@ -1204,9 +1205,15 @@ bdi {
 }
 
 /* =========================================================
-   Responsive Breakpoints
+   Responsive Breakpoints (Mobile -> Tablet -> Laptop -> Desktop -> Ultrawide)
    ========================================================= */
-@media (max-width: 1280px) {
+@media (min-width: 1600px) {
+  :root {
+    --gutter: clamp(40px, 3.2vw, 64px);
+  }
+}
+
+@media (max-width: 1360px) {
   .nav-links {
     display: none;
   }
@@ -1214,7 +1221,9 @@ bdi {
   .menu-toggle {
     display: inline-flex;
   }
+}
 
+@media (max-width: 1180px) {
   .hero-grid {
     grid-template-columns: 1fr;
   }
@@ -1233,6 +1242,11 @@ bdi {
 }
 
 @media (max-width: 900px) {
+  :root {
+    --gutter: clamp(16px, 3.5vw, 28px);
+  }
+
+  .grid-2,
   .grid-3,
   .download-grid,
   .release-meta-grid {
@@ -1248,7 +1262,17 @@ bdi {
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+    --nav-height: 68px;
+  }
+
+  .brand-logo {
+    height: 38px;
+    min-width: 58px;
+  }
+
   .grid-2,
   .grid-3,
   .grid-4,
@@ -1259,6 +1283,13 @@ bdi {
     grid-template-columns: 1fr;
   }
 
+  .card,
+  .store-card,
+  .hero-deck,
+  .release-meta {
+    padding: 20px;
+  }
+
   .nav-actions .btn-primary {
     display: none;
   }
@@ -1266,5 +1297,11 @@ bdi {
   .hero-actions .btn,
   .cta-actions .btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .hero-metrics {
+    grid-template-columns: 1fr;
   }
 }
