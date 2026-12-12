@@ -12,6 +12,17 @@ FAILED_SHA_FILE="${FAILED_SHA_FILE:-/tmp/tarteel-apk-failed.sha}"
 
 mkdir -p "$OUTPUT_DIR"
 
+# If Docker previously auto-created output/ as root:root, fix ownership or report clearly
+if [ ! -w "$OUTPUT_DIR" ]; then
+  if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    sudo chown -R "$(id -u):$(id -g)" "$OUTPUT_DIR"
+  else
+    echo "[apk-sync] ERROR: '$OUTPUT_DIR' is not writable by $(id -un) (likely created by Docker as root)." >&2
+    echo "[apk-sync] Fix once with: sudo chown -R \$(id -u):\$(id -g) \"$OUTPUT_DIR\"" >&2
+    exit 1
+  fi
+fi
+
 remote_url="$(git -C "$ROOT_DIR" remote get-url "$REMOTE" 2>/dev/null || true)"
 repo_slug="$(printf '%s' "$remote_url" | sed -E 's#^(git@github\.com:|https://github\.com/)##; s#\.git$##')"
 if [ -z "$repo_slug" ] || [[ "$repo_slug" != */* ]]; then
@@ -27,9 +38,10 @@ fi
 
 cache_bust="$(date +%s)"
 tmp_meta="$OUTPUT_DIR/.release.json.tmp"
-if ! curl -fsSL "${auth_args[@]}" "${base_url}/release.json?ts=${cache_bust}" -o "$tmp_meta" 2>/dev/null; then
+http_code="$(curl -sSL -w '%{http_code}' "${auth_args[@]}" "${base_url}/release.json?ts=${cache_bust}" -o "$tmp_meta" || echo "000")"
+if [ "$http_code" != "200" ]; then
   rm -f "$tmp_meta"
-  echo "[apk-sync] No GitHub Release 'latest' found yet for ${repo_slug} — keeping existing local output/."
+  echo "[apk-sync] Release feed unavailable (HTTP ${http_code}) for ${repo_slug}@latest — keeping existing local output/."
   exit 0
 fi
 

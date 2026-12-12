@@ -860,12 +860,20 @@
     const signedEl = document.getElementById("release-signed");
     const shaEl = document.getElementById("release-sha256");
     const dlLinks = document.querySelectorAll("[data-apk-download]");
+    const FALLBACK_APK_URL =
+      "https://github.com/Hwai-technology/trtel-app/releases/download/latest/tarteel-latest.apk";
 
     if (!versionEl && dlLinks.length === 0) return;
 
     try {
       const res = await fetch("/downloads/release.json", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) {
+        dlLinks.forEach((a) => {
+          a.setAttribute("href", FALLBACK_APK_URL);
+          a.removeAttribute("download");
+        });
+        return;
+      }
       const meta = await res.json();
 
       if (versionEl && meta.version) versionEl.textContent = `v${meta.version}`;
@@ -886,7 +894,10 @@
         });
       }
     } catch {
-      // Static fallback link (/downloads/tarteel-latest.apk) remains active
+      dlLinks.forEach((a) => {
+        a.setAttribute("href", FALLBACK_APK_URL);
+        a.removeAttribute("download");
+      });
     }
   }
 
