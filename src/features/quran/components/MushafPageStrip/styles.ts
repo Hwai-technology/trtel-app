@@ -23,10 +23,38 @@ export const styles = StyleSheet.create({
     flex: 1,
     textAlign: "right",
   },
+  centerCluster: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 8,
+  },
   centerGroup: {
     flexDirection: "row-reverse",
     alignItems: "center",
     gap: 4,
+  },
+  listenPill: {
+    flexDirection: "row-reverse",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: "#E5F3EE",
+    borderWidth: 1,
+    borderColor: "#BFE1D6",
+  },
+  listenPillActive: {
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
+  },
+  listenPillText: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 11,
+    color: THEME.colors.primary,
+  },
+  listenPillTextActive: {
+    color: "#FFFFFF",
   },
   left: {
     flex: 1,

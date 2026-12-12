@@ -122,6 +122,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   const audioModeConfiguredRef = useRef(false);
   const playRequestIdRef = useRef(0);
   const activePlayerRequestIdRef = useRef(0);
+  const pendingSeekSecondsRef = useRef<number | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const currentTrackRef = useRef<ActiveTrack | null>(null);
   const isPlayingRef = useRef(false);
@@ -264,6 +265,11 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
 
         setIsBuffering(Boolean(status.isBuffering && !status.playing));
         if (status.isLoaded) {
+          if (pendingSeekSecondsRef.current !== null) {
+            const targetSec = pendingSeekSecondsRef.current;
+            pendingSeekSecondsRef.current = null;
+            void player.seekTo(targetSec).catch(() => {});
+          }
           setIsPlaying(Boolean(status.playing));
         }
       });
@@ -449,6 +455,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
     cancelInFlight();
     playRequestIdRef.current += 1;
     activePlayerRequestIdRef.current = playRequestIdRef.current;
+    pendingSeekSecondsRef.current = null;
     ayahQueueRef.current = null;
     disposePlayer();
     setCurrentTrack(null);
@@ -570,6 +577,12 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
 
       // Immediately clear previous source & metadata before async work begins
       ayahQueueRef.current = null;
+      pendingSeekSecondsRef.current =
+        typeof initialSeekSeconds === "number" &&
+        Number.isFinite(initialSeekSeconds) &&
+        initialSeekSeconds > 0
+          ? initialSeekSeconds
+          : null;
       disposePlayer();
       setCurrentTrack(null);
       setActiveTimings(null);
@@ -627,6 +640,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
           initialSeekSeconds > 0
         ) {
           try {
+            setCurrentTime(initialSeekSeconds);
             await player.seekTo(initialSeekSeconds);
           } catch {}
         }
@@ -905,32 +919,63 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   );
 
   const playFromAyah = useCallback(
-    async (surahId: number, ayahNumber: number) => {
+    async (
+      surahId: number,
+      ayahNumber: number,
+      override?: { reciter: Reciter; moshaf?: ReciterMoshaf },
+    ): Promise<boolean> => {
       const surahInfo = SURAHS.find((s) => s.id === surahId);
       const totalAyahs = surahInfo?.versesCount ?? ayahNumber;
       const clampedAyah = Math.min(totalAyahs, Math.max(1, ayahNumber));
 
-      // Use user's selected reciter (or the currently active track's reciter); never substitute an unrelated reciter
-      const activeChoice =
-        restorePersistedRecitation(recitersRef.current, lastReciterChoice) ??
-        (currentTrackRef.current
+      // Resolve explicit override first, then user's persisted selection, then active track; never silently switch reciters
+      let activeChoice =
+        override && (override.moshaf ?? override.reciter.moshaf)
           ? resolveCanonicalRecitation(
               recitersRef.current,
-              currentTrackRef.current.reciterId,
-              currentTrackRef.current.moshafId,
-            )
-          : null) ??
-        (recitersRef.current[0]
-          ? {
-              reciter: recitersRef.current[0],
-              moshaf: recitersRef.current[0].moshaf,
-              recitationKey: recitersRef.current[0].moshaf.recitationKey,
+              override.reciter.id,
+              (override.moshaf ?? override.reciter.moshaf).id,
+            ) ?? {
+              reciter: override.reciter,
+              moshaf: override.moshaf ?? override.reciter.moshaf,
+              recitationKey: buildRecitationKey(
+                override.reciter.id,
+                (override.moshaf ?? override.reciter.moshaf).id,
+              ),
             }
-          : null);
+          : restorePersistedRecitation(recitersRef.current, lastReciterChoice) ??
+            (currentTrackRef.current
+              ? resolveCanonicalRecitation(
+                  recitersRef.current,
+                  currentTrackRef.current.reciterId,
+                  currentTrackRef.current.moshafId,
+                )
+              : null) ??
+            (recitersRef.current[0]
+              ? {
+                  reciter: recitersRef.current[0],
+                  moshaf: recitersRef.current[0].moshaf,
+                  recitationKey: recitersRef.current[0].moshaf.recitationKey,
+                }
+              : null);
 
-      if (!activeChoice) {
+      if (!activeChoice || activeChoice.moshaf.reciterId !== activeChoice.reciter.id) {
         setErrorKey("errors.verseReciterUnavailable");
-        return;
+        return false;
+      }
+
+      if (override) {
+        setLastReciterChoice({
+          reciterId: activeChoice.reciter.id,
+          moshafId: activeChoice.moshaf.id,
+          recitationKey: activeChoice.recitationKey,
+          rewayaId: activeChoice.moshaf.rewayaId,
+        });
+      }
+
+      // If starting at Ayah 1, play the verified full surah directly (with real-time ayah timing)
+      if (clampedAyah === 1) {
+        return playValidatedSurah(activeChoice.reciter, activeChoice.moshaf, surahId);
       }
 
       // Strategy A: Try exact MP3Quran ayah timing for the selected reciter/moshaf & seek directly to the ayah
@@ -951,7 +996,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
         );
         if (started) {
           setActiveTimings(timings);
-          return;
+          return true;
         }
       }
 
@@ -965,7 +1010,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
         );
         if (!matched) {
           setErrorKey("errors.verseReciterUnavailable");
-          return;
+          return false;
         }
 
         await playVerseStep(
@@ -982,11 +1027,13 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
           },
           clampedAyah,
         );
+        return true;
       } catch (err) {
         setErrorKey(classifyErrorKey(err, "errors.verseReciterUnavailable"));
+        return false;
       }
     },
-    [lastReciterChoice, playValidatedSurah, playVerseStep],
+    [lastReciterChoice, playValidatedSurah, playVerseStep, setLastReciterChoice],
   );
 
   playNextAyahRef.current = () => {
@@ -994,6 +1041,14 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
     if (!q) return;
     if (q.ayahNumber < q.totalAyahs) {
       void playVerseStep(q, q.ayahNumber + 1);
+    } else if (q.surahId < 114) {
+      const nextSurahId = q.surahId + 1;
+      const nextTotal =
+        SURAHS.find((s) => s.id === nextSurahId)?.versesCount ?? 1;
+      void playVerseStep(
+        { ...q, surahId: nextSurahId, ayahNumber: 1, totalAyahs: nextTotal },
+        1,
+      );
     } else {
       ayahQueueRef.current = null;
       setActiveAyah(null);

@@ -215,7 +215,11 @@ export interface QuranAudioContextValue {
     moshafId: number,
     riwayah?: string,
   ) => Promise<boolean>;
-  playFromAyah: (surahId: number, ayahNumber: number) => Promise<void>;
+  playFromAyah: (
+    surahId: number,
+    ayahNumber: number,
+    override?: { reciter: Reciter; moshaf?: ReciterMoshaf },
+  ) => Promise<boolean>;
   togglePlayPause: () => void;
   stopAudio: () => void;
 }

@@ -47,6 +47,35 @@ export const styles = StyleSheet.create({
     color: THEME.colors.errorText,
     textAlign: "right",
   },
+  startModeRow: {
+    flexDirection: "row-reverse",
+    gap: 8,
+  },
+  startModeBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: THEME.radius.sm,
+    backgroundColor: THEME.colors.cardInner,
+    borderWidth: 1,
+    borderColor: THEME.colors.stroke,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  startModeBtnActive: {
+    backgroundColor: "#E5F3EE",
+    borderColor: THEME.colors.primary,
+  },
+  startModeText: {
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 12,
+    color: THEME.colors.textSecondary,
+    textAlign: "center",
+  },
+  startModeTextActive: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    color: THEME.colors.primary,
+  },
   quickCard: {
     flexDirection: "row-reverse",
     alignItems: "center",

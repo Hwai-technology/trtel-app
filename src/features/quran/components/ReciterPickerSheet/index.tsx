@@ -32,6 +32,8 @@ import { styles } from "./styles";
 type Props = {
   visible: boolean;
   surahId: number | null;
+  /** Optional starting ayah number on the user's current Mushaf page */
+  startAyahNumber?: number | null;
   onClose: () => void;
 };
 
@@ -53,9 +55,10 @@ const RIWAYAH_KEYS: { key: TranslationKey; value: RiwayahFilter }[] = [
 export default function ReciterPickerSheet({
   visible,
   surahId,
+  startAyahNumber,
   onClose,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, formatDigits } = useTranslation();
   const {
     reciters,
     loadingReciters,
@@ -64,11 +67,17 @@ export default function ReciterPickerSheet({
     error,
     clearError,
     playSurah,
+    playFromAyah,
   } = useQuranAudio();
 
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"all" | "favorites">("all");
   const [riwayahFilter, setRiwayahFilter] = useState<RiwayahFilter>("all");
+  const [startMode, setStartMode] = useState<"fromAyah" | "fromStart">(
+    "fromAyah",
+  );
+
+  const hasStartAyah = Boolean(startAyahNumber && startAyahNumber > 1);
 
   const surah = useMemo(
     () => SURAHS.find((s) => s.id === surahId) ?? null,
@@ -123,7 +132,11 @@ export default function ReciterPickerSheet({
   const handleSelect = (reciter: Reciter, moshaf: ReciterMoshaf) => {
     if (!surahId) return;
     onClose();
-    void playSurah(reciter, surahId, moshaf);
+    if (hasStartAyah && startMode === "fromAyah" && startAyahNumber) {
+      void playFromAyah(surahId, startAyahNumber, { reciter, moshaf });
+    } else {
+      void playSurah(reciter, surahId, moshaf);
+    }
   };
 
   return (
@@ -146,6 +159,48 @@ export default function ReciterPickerSheet({
             <Text style={styles.errorText}>{error}</Text>
             <Pressable onPress={clearError} hitSlop={6}>
               <X size={14} color={THEME.colors.errorText} />
+            </Pressable>
+          </View>
+        ) : null}
+
+        {hasStartAyah && startAyahNumber ? (
+          <View style={styles.startModeRow}>
+            <Pressable
+              style={[
+                styles.startModeBtn,
+                startMode === "fromAyah" && styles.startModeBtnActive,
+              ]}
+              onPress={() => setStartMode("fromAyah")}
+            >
+              <Text
+                style={[
+                  styles.startModeText,
+                  startMode === "fromAyah" && styles.startModeTextActive,
+                ]}
+                numberOfLines={1}
+              >
+                {t("quran.startFromPageAyah", {
+                  ayah: formatDigits(startAyahNumber),
+                })}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[
+                styles.startModeBtn,
+                startMode === "fromStart" && styles.startModeBtnActive,
+              ]}
+              onPress={() => setStartMode("fromStart")}
+            >
+              <Text
+                style={[
+                  styles.startModeText,
+                  startMode === "fromStart" && styles.startModeTextActive,
+                ]}
+                numberOfLines={1}
+              >
+                {t("quran.startFromSurahBeginning")}
+              </Text>
             </Pressable>
           </View>
         ) : null}

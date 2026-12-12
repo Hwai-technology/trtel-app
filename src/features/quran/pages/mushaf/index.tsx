@@ -71,6 +71,7 @@ export default function MushafPageView() {
   } = useBookmarks();
   const { fontSize, setFontSize, t, formatDigits, locale } = useSettings();
   const {
+    selectedRecitation,
     currentTrack,
     activeTimings,
     isPlaying,
@@ -92,6 +93,7 @@ export default function MushafPageView() {
   const [previewFontSize, setPreviewFontSize] = useState<number | null>(null);
   const [tafsirText, setTafsirText] = useState<string | null>(null);
   const [pickerSurahId, setPickerSurahId] = useState<number | null>(null);
+  const [pickerStartAyah, setPickerStartAyah] = useState<number | null>(null);
   const [showChrome, setShowChrome] = useState(false);
 
   const toggleChrome = useCallback(() => {
@@ -288,12 +290,40 @@ export default function MushafPageView() {
     }
   };
 
+  const pageStartAyah = selectedAyah ?? mushafPage?.ayahs[0] ?? null;
+
+  const isListeningOnThisPage = Boolean(
+    isPlaying &&
+      liveRecitingPosition &&
+      mushafPage?.ayahs.some(
+        (a) =>
+          a.surahId === liveRecitingPosition.surahId &&
+          a.number === liveRecitingPosition.ayahNumber,
+      ),
+  );
+
+  const handleListenFromCurrentPage = () => {
+    if (isListeningOnThisPage) {
+      togglePlayPause();
+      return;
+    }
+    const targetSurahId = pageStartAyah?.surahId ?? surah.id;
+    const targetAyahNum = pageStartAyah?.number ?? 1;
+    if (selectedRecitation) {
+      void playFromAyah(targetSurahId, targetAyahNum);
+    } else {
+      setPickerSurahId(targetSurahId);
+      setPickerStartAyah(targetAyahNum);
+    }
+  };
+
   const handleTabChange = (value: string) => {
     if (value === "font") {
       setPreviewFontSize(fontSize);
       setPanel("font");
     } else if (value === "audio") {
-      setPickerSurahId(surah.id);
+      setPickerSurahId(pageStartAyah?.surahId ?? surah.id);
+      setPickerStartAyah(pageStartAyah?.number ?? 1);
     } else if (value === "library") {
       router.push("/library" as Href);
     }
@@ -308,14 +338,22 @@ export default function MushafPageView() {
   );
 
   // Auto-turn Mushaf page when live timed recitation advances past the current page
+  // (both next ayah in the same surah AND when advancing to the next surah starting on the next page)
   useEffect(() => {
     if (!liveRecitingPosition || !mushafPage || mushafPage.ayahs.length === 0) return;
+    if (pageNumber >= 604) return;
+    const lastAyahOnPage = mushafPage.ayahs[mushafPage.ayahs.length - 1];
     const sameSurahAyahs = mushafPage.ayahs.filter(
       (a) => a.surahId === liveRecitingPosition.surahId,
     );
-    if (sameSurahAyahs.length === 0) return;
-    const lastOnPage = sameSurahAyahs[sameSurahAyahs.length - 1];
-    if (liveRecitingPosition.ayahNumber > lastOnPage.number && pageNumber < 604) {
+    if (sameSurahAyahs.length > 0) {
+      const lastOnPage = sameSurahAyahs[sameSurahAyahs.length - 1];
+      if (liveRecitingPosition.ayahNumber > lastOnPage.number) {
+        goToPage(pageNumber + 1);
+      }
+      return;
+    }
+    if (liveRecitingPosition.surahId === lastAyahOnPage.surahId + 1) {
       goToPage(pageNumber + 1);
     }
   }, [goToPage, liveRecitingPosition, mushafPage, pageNumber]);
@@ -356,6 +394,13 @@ export default function MushafPageView() {
           highlightCenter
           bookmarked={pageHasBookmark}
           onPressBookmark={handlePinCurrentPage}
+          listenLabel={
+            isListeningOnThisPage
+              ? t("quran.pausePageListen")
+              : t("quran.listenFromHere")
+          }
+          isListeningHere={isListeningOnThisPage}
+          onPressListenFromHere={handleListenFromCurrentPage}
         />
 
         {loadingPage && !mushafPage ? (
@@ -516,14 +561,23 @@ export default function MushafPageView() {
           bottomOffset={TAB_BAR_HEIGHT + insets.bottom + 4}
           onTogglePlayPause={togglePlayPause}
           onStop={stopAudio}
-          onSwitchReciter={() => setPickerSurahId(currentTrack.surahId)}
+          onSwitchReciter={() => {
+            setPickerSurahId(pageStartAyah?.surahId ?? currentTrack.surahId);
+            setPickerStartAyah(
+              liveRecitingPosition?.ayahNumber ?? pageStartAyah?.number ?? 1,
+            );
+          }}
         />
       ) : null}
 
       <ReciterPickerSheet
         visible={pickerSurahId !== null}
         surahId={pickerSurahId}
-        onClose={() => setPickerSurahId(null)}
+        startAyahNumber={pickerStartAyah}
+        onClose={() => {
+          setPickerSurahId(null);
+          setPickerStartAyah(null);
+        }}
       />
     </SafeAreaView>
   );
