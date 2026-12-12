@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import ar from "./locales/ar.json";
 import en from "./locales/en.json";
 import type {
@@ -5,7 +7,7 @@ import type {
   TranslationKey,
   TranslationParams,
 } from "@/interfaces/shared/i18n.interface";
-import { toArabicDigits, toEnglishDigits } from "@/utils/arabic";
+import { toEnglishDigits } from "@/utils/arabic";
 
 export type { Locale, TranslationKey, TranslationParams };
 
@@ -13,6 +15,9 @@ const DICTIONARIES: Record<Locale, Record<string, unknown>> = {
   ar,
   en,
 };
+
+const RLM = "\u200F";
+const ANDROID_ARABIC_PAD = "\u2009\u200F";
 
 function resolvePath(obj: Record<string, unknown>, path: string): string | null {
   const parts = path.split(".");
@@ -27,6 +32,23 @@ function resolvePath(obj: Record<string, unknown>, path: string): string | null 
   return typeof current === "string" ? current : null;
 }
 
+/**
+ * Ensures proper RTL paragraph direction for Arabic strings starting with digits/Latin
+ * (e.g. "6 أحرف على الأقل") under forced-LTR I18nManager, and adds a thin-space guard
+ * inside Android StaticLayout so connected Arabic ligatures (like final "ـم" in Tajawal)
+ * never clip on Xiaomi MIUI/HyperOS, Samsung, or OnePlus devices.
+ */
+function formatLocalizedOutput(text: string, locale: Locale): string {
+  if (locale !== "ar" || text.length === 0) return text;
+  const withRlm = text.startsWith(RLM) ? text : `${RLM}${text}`;
+  if (Platform.OS === "android") {
+    return withRlm.endsWith(ANDROID_ARABIC_PAD)
+      ? withRlm
+      : `${withRlm}${ANDROID_ARABIC_PAD}`;
+  }
+  return withRlm;
+}
+
 export function translate(
   locale: Locale,
   key: TranslationKey,
@@ -37,13 +59,15 @@ export function translate(
     resolvePath(DICTIONARIES.ar, key) ??
     key;
 
-  if (!params) return template;
+  const interpolated = !params
+    ? template
+    : template.replace(/\{\{(\w+)\}\}/g, (_, paramName: string) => {
+        const raw = params[paramName];
+        if (raw === undefined || raw === null) return "";
+        return String(raw);
+      });
 
-  return template.replace(/\{\{(\w+)\}\}/g, (_, paramName: string) => {
-    const raw = params[paramName];
-    if (raw === undefined || raw === null) return "";
-    return String(raw);
-  });
+  return formatLocalizedOutput(interpolated, locale);
 }
 
 export function formatNumber(value: number | string, _locale?: Locale): string {

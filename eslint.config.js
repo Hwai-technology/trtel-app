@@ -12,6 +12,7 @@ module.exports = defineConfig([
       "dist/**",
       "ios/**",
       "output/**",
+      "plugins/**",
       "scripts/**",
       "website/**",
     ],

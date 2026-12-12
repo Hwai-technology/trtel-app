@@ -70,7 +70,8 @@
           "color": "#047464"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withAndroidArabicTextFix"
     ],
     "experiments": {
       "typedRoutes": true,

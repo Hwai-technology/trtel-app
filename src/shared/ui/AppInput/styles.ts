@@ -4,12 +4,13 @@ import { THEME } from "@/constants/theme";
 export const styles = StyleSheet.create({
   container: {
     width: "100%",
-    height: 56,
+    minHeight: 54,
     backgroundColor: "#FFFFFF",
     borderRadius: THEME.radius.sm,
     paddingHorizontal: THEME.spacing.lg,
     flexDirection: "row-reverse",
     alignItems: "center",
+    gap: THEME.spacing.md,
     borderWidth: 1,
     borderColor: "transparent",
     ...THEME.shadows.small,
@@ -20,7 +21,9 @@ export const styles = StyleSheet.create({
   },
 
   icon: {
-    marginLeft: THEME.spacing.md,
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
  input: {
