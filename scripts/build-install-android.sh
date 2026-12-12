@@ -47,6 +47,9 @@ if command -v convert >/dev/null 2>&1; then
 fi
 
 # 2. Build native Android APK
+# Always clear cached JS bundle so latest .env values are guaranteed to be bundled
+rm -rf "$ROOT_DIR/android/app/build/generated/assets/react" "$ROOT_DIR/android/app/build/intermediates/assets/release"
+
 cd "$ROOT_DIR/android"
 if [ "$MODE" = "release" ]; then
   echo "[tarteel] Building Android Release APK (v${APP_VERSION})..."
