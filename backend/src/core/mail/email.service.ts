@@ -133,11 +133,13 @@ export async function sendCircleStatusEmail(params: {
   to: string;
   name: string;
   status: string;
+  circleTitle?: string;
   reason?: string;
   locale?: EmailLocale;
 }) {
   const locale: EmailLocale = params.locale === "en" ? "en" : "ar";
   const safeName = escapeHtml(params.name);
+  const safeCircle = params.circleTitle ? escapeHtml(params.circleTitle) : "";
   const safeReason = params.reason ? escapeHtml(params.reason) : "";
 
   const arStatus =
@@ -159,18 +161,115 @@ export async function sendCircleStatusEmail(params: {
       ? `Tarteel — ${enStatus} | ${arStatus}`
       : `ترتيل — ${arStatus} | ${enStatus}`;
 
-  const arText = `مرحباً ${params.name}، ${arStatus}${params.reason ? `: ${params.reason}` : "."}`;
-  const enText = `Hello ${params.name}, ${enStatus}${params.reason ? `: ${params.reason}` : "."}`;
+  const arCircleLine = params.circleTitle ? ` (${params.circleTitle})` : "";
+  const enCircleLine = params.circleTitle ? ` (${params.circleTitle})` : "";
+
+  const arText = `مرحباً ${params.name}، ${arStatus}${arCircleLine}${params.reason ? ` — السبب: ${params.reason}` : "."}`;
+  const enText = `Hello ${params.name}, ${enStatus}${enCircleLine}${params.reason ? ` — Reason: ${params.reason}` : "."}`;
 
   const arHtml = `
     <h2 style="color:#047464;margin:0 0 10px">${arStatus}</h2>
     <p style="margin:0 0 8px">مرحباً <strong>${safeName}</strong>،</p>
-    ${safeReason ? `<p style="margin:0">${safeReason}</p>` : ""}`;
+    ${safeCircle ? `<p style="margin:0 0 8px">الحلقة: <strong>${safeCircle}</strong></p>` : ""}
+    ${safeReason ? `<p style="margin:0;padding:10px 12px;background:#FFFFFF;border:1px solid #DDE4DF;border-radius:4px"><strong>السبب:</strong> ${safeReason}</p>` : ""}`;
 
   const enHtml = `
     <h2 style="color:#047464;margin:0 0 10px">${enStatus}</h2>
     <p style="margin:0 0 8px">Hello <strong>${safeName}</strong>,</p>
-    ${safeReason ? `<p style="margin:0">${safeReason}</p>` : ""}`;
+    ${safeCircle ? `<p style="margin:0 0 8px">Circle: <strong>${safeCircle}</strong></p>` : ""}
+    ${safeReason ? `<p style="margin:0;padding:10px 12px;background:#FFFFFF;border:1px solid #DDE4DF;border-radius:4px"><strong>Reason:</strong> ${safeReason}</p>` : ""}`;
+
+  return sendEmail({
+    to: params.to,
+    subject,
+    text: locale === "en" ? `${enText}\n\n---\n\n${arText}` : `${arText}\n\n---\n\n${enText}`,
+    html: renderBilingualEmailHtml({ locale, arHtml, enHtml }),
+  });
+}
+
+export async function sendNewJoinRequestEmail(params: {
+  to: string;
+  teacherName: string;
+  studentName: string;
+  studentEmail?: string;
+  circleTitle: string;
+  locale?: EmailLocale;
+}) {
+  const locale: EmailLocale = params.locale === "en" ? "en" : "ar";
+  const safeTeacher = escapeHtml(params.teacherName);
+  const safeStudent = escapeHtml(params.studentName);
+  const safeEmail = params.studentEmail ? escapeHtml(params.studentEmail) : "";
+  const safeCircle = escapeHtml(params.circleTitle);
+
+  const subject =
+    locale === "en"
+      ? `Tarteel — New Join Request for "${params.circleTitle}" | طلب انضمام جديد`
+      : `ترتيل — طلب انضمام جديد لحلقة "${params.circleTitle}" | New Join Request`;
+
+  const arText = `مرحباً ${params.teacherName}، تقدّم الطالب ${params.studentName} بطلب للانضمام إلى حلقتك "${params.circleTitle}". افتح تطبيق ترتيل لقبول الطلب أو رفضه.`;
+  const enText = `Hello ${params.teacherName}, ${params.studentName} has requested to join your circle "${params.circleTitle}". Open Tarteel to approve or decline the request.`;
+
+  const arHtml = `
+    <h2 style="color:#047464;margin:0 0 10px">طلب انضمام جديد لحلقتك</h2>
+    <p style="margin:0 0 8px">مرحباً <strong>${safeTeacher}</strong>،</p>
+    <p style="margin:0 0 10px">تقدّم الطالب <strong>${safeStudent}</strong>${safeEmail ? ` (${safeEmail})` : ""} بطلب للانضمام إلى حلقة <strong>${safeCircle}</strong>.</p>
+    <p style="margin:0">يرجى فتح قسم المقرأة في تطبيق <strong>ترتيل</strong> لمراجعة الطلب وقبوله أو رفضه.</p>`;
+
+  const enHtml = `
+    <h2 style="color:#047464;margin:0 0 10px">New Circle Join Request</h2>
+    <p style="margin:0 0 8px">Hello <strong>${safeTeacher}</strong>,</p>
+    <p style="margin:0 0 10px"><strong>${safeStudent}</strong>${safeEmail ? ` (${safeEmail})` : ""} has requested to join your circle <strong>${safeCircle}</strong>.</p>
+    <p style="margin:0">Please open the Maqraa section in <strong>Tarteel</strong> to approve or decline this request.</p>`;
+
+  return sendEmail({
+    to: params.to,
+    subject,
+    text: locale === "en" ? `${enText}\n\n---\n\n${arText}` : `${arText}\n\n---\n\n${enText}`,
+    html: renderBilingualEmailHtml({ locale, arHtml, enHtml }),
+  });
+}
+
+export async function sendStudentRemovedFromCircleEmail(params: {
+  to: string;
+  studentName: string;
+  circleTitle: string;
+  teacherName: string;
+  reason: string;
+  locale?: EmailLocale;
+}) {
+  const locale: EmailLocale = params.locale === "en" ? "en" : "ar";
+  const safeStudent = escapeHtml(params.studentName);
+  const safeCircle = escapeHtml(params.circleTitle);
+  const safeTeacher = escapeHtml(params.teacherName);
+  const safeReason = escapeHtml(params.reason);
+
+  const subject =
+    locale === "en"
+      ? `Tarteel — Removed from Circle "${params.circleTitle}" | إشعار إخراج من الحلقة`
+      : `ترتيل — إشعار إخراج من حلقة "${params.circleTitle}" | Removed from Circle`;
+
+  const arText = `مرحباً ${params.studentName}، نعلمك بأنه تم إخراجك من حلقة "${params.circleTitle}" من قِبل ${params.teacherName}. السبب: ${params.reason}`;
+  const enText = `Hello ${params.studentName}, you have been removed from the circle "${params.circleTitle}" by ${params.teacherName}. Reason: ${params.reason}`;
+
+  const arHtml = `
+    <h2 style="color:#9B2C2C;margin:0 0 10px">إشعار إخراج من الحلقة</h2>
+    <p style="margin:0 0 8px">مرحباً <strong>${safeStudent}</strong>،</p>
+    <p style="margin:0 0 12px">نعلمك بأنه تم إخراجك من حلقة <strong>${safeCircle}</strong> من قِبل <strong>${safeTeacher}</strong>.</p>
+    <div style="padding:12px 14px;background:#FFF5F5;border:1px solid #F3CFCF;border-inline-start:3px solid #9B2C2C;border-radius:4px;margin-bottom:12px">
+      <strong style="color:#9B2C2C">سبب الإخراج:</strong>
+      <p style="margin:6px 0 0;color:#1A242C">${safeReason}</p>
+    </div>
+    <p style="margin:0;font-size:13px;color:#485854">يمكنك التواصل مع إدارة المقرأة أو التقدّم لحلقة أخرى مناسبة من داخل تطبيق ترتيل.</p>`;
+
+  const enHtml = `
+    <h2 style="color:#9B2C2C;margin:0 0 10px">Circle Removal Notification</h2>
+    <p style="margin:0 0 8px">Hello <strong>${safeStudent}</strong>,</p>
+    <p style="margin:0 0 12px">This is to inform you that you have been removed from the circle <strong>${safeCircle}</strong> by <strong>${safeTeacher}</strong>.</p>
+    <div style="padding:12px 14px;background:#FFF5F5;border:1px solid #F3CFCF;border-inline-start:3px solid #9B2C2C;border-radius:4px;margin-bottom:12px">
+      <strong style="color:#9B2C2C">Reason for removal:</strong>
+      <p style="margin:6px 0 0;color:#1A242C">${safeReason}</p>
+    </div>
+    <p style="margin:0;font-size:13px;color:#485854">You may reach out to Maqraa administration or apply to another circle anytime inside Tarteel.</p>`;
 
   return sendEmail({
     to: params.to,

@@ -66,11 +66,12 @@ export async function fetchCircleRequestsApi(
 export async function submitCircleRequestApi(
   token: string,
   circleId: string,
+  locale: "ar" | "en" = "ar",
 ): Promise<CircleRequest> {
   const res = await fetchWithTimeout(`${getApiBaseUrl()}/circle-requests`, {
     method: "POST",
     headers: authHeaders(token),
-    body: JSON.stringify({ circleId }),
+    body: JSON.stringify({ circleId, locale }),
   });
   const json = (await res.json()) as { request: CircleRequest };
   return json.request;
@@ -94,15 +95,44 @@ export async function updateCircleRequestStatusApi(
   circleId: string,
   status: RequestStatus,
   rejectionReason?: string,
+  userId?: string,
+  locale: "ar" | "en" = "ar",
 ): Promise<CircleRequest> {
   const res = await fetchWithTimeout(
     `${getApiBaseUrl()}/circle-requests/${encodeURIComponent(circleId)}`,
     {
       method: "PATCH",
       headers: authHeaders(token),
-      body: JSON.stringify({ status, rejectionReason }),
+      body: JSON.stringify({
+        status,
+        rejectionReason,
+        ...(userId ? { userId } : {}),
+        locale,
+      }),
     },
   );
   const json = (await res.json()) as { request: CircleRequest };
   return json.request;
+}
+
+export async function removeStudentFromCircleApi(
+  token: string,
+  circleId: string,
+  userId: string,
+  reason: string,
+  locale: "ar" | "en" = "ar",
+): Promise<{ ok: boolean; request: CircleRequest; enrolledStudents: number }> {
+  const res = await fetchWithTimeout(
+    `${getApiBaseUrl()}/circle-requests/${encodeURIComponent(circleId)}/remove-student`,
+    {
+      method: "POST",
+      headers: authHeaders(token),
+      body: JSON.stringify({ userId, reason, locale }),
+    },
+  );
+  return (await res.json()) as {
+    ok: boolean;
+    request: CircleRequest;
+    enrolledStudents: number;
+  };
 }

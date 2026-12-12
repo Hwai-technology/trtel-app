@@ -63,6 +63,10 @@ export class LessonWebSocketGateway implements LessonEventPublisher {
     socket: Duplex,
     head: Buffer,
   ): Promise<void> {
+    const pathname = new URL(req.url || "", "http://localhost").pathname;
+    if (pathname === "/ws/circles") {
+      return;
+    }
     const auth = await this.authGuard.authenticateUpgrade(req);
     if (!auth.ok) {
       socket.write(

@@ -113,6 +113,7 @@ export function RequestsTab({
     circleId: string,
     status: RequestStatus,
     reason?: string,
+    userId?: string,
   ) => void;
 }) {
   const { t, formatDigits } = useTranslation();
@@ -169,7 +170,7 @@ export function RequestsTab({
                   isAccepted && styles.disabledBtn,
                 ]}
                 disabled={isAccepted}
-                onPress={() => onUpdateStatus(req.circleId, "accepted")}
+                onPress={() => onUpdateStatus(req.circleId, "accepted", undefined, req.userId)}
               >
                 <CheckCircle2 size={15} color={THEME.colors.primary} />
                 <Text
@@ -191,6 +192,7 @@ export function RequestsTab({
                     req.circleId,
                     "rejected",
                     t("admin.rejectedByAdminReason"),
+                    req.userId,
                   )
                 }
               >

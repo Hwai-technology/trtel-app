@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { useResponsive } from "@/hooks/useResponsive";
-import { router, type Href } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
 import { BadgeCheck, PlusCircle, Search, X } from "lucide-react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
@@ -40,7 +40,13 @@ export default function CirclesHomeScreen() {
   const { contentContainer } = useResponsive();
   const { user, isAuthenticated, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
-  const { circles: allCircles, getStatus, createCircle } = useCircleRequests();
+  const {
+    circles: allCircles,
+    requests,
+    refreshCircles,
+    getStatus,
+    createCircle,
+  } = useCircleRequests();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [createOpen, setCreateOpen] = useState(false);
@@ -50,6 +56,14 @@ export default function CirclesHomeScreen() {
   const [creating, setCreating] = useState(false);
 
   const canCreateCircle = isTeacher || isAdmin;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isAuthenticated) {
+        void refreshCircles();
+      }
+    }, [isAuthenticated, refreshCircles]),
+  );
 
   if (!isAuthenticated) {
     return <MaqraaGuestGate />;
@@ -83,9 +97,7 @@ export default function CirclesHomeScreen() {
   }));
 
   const go = (path: string) => router.push(path as Href);
-  const pendingRequests = allCircles.filter(
-    (c) => getStatus(c) === "pending",
-  ).length;
+  const pendingRequests = requests.filter((r) => r.status === "pending").length;
   const activeCircles = allCircles.filter((c) => {
     const isOwned =
       canCreateCircle && (isAdmin || !c.createdBy || c.createdBy === user?.id);
@@ -157,8 +169,16 @@ export default function CirclesHomeScreen() {
                   : t("circles.noRequestsBadge")
               }
               badgeTone={pendingRequests > 0 ? "green" : "gray"}
-              title={t("circles.myRequests")}
-              description={t("circles.myRequestsDesc")}
+              title={
+                canCreateCircle
+                  ? t("circles.incomingRequestsTitle")
+                  : t("circles.myRequests")
+              }
+              description={
+                canCreateCircle
+                  ? t("circles.incomingRequestsSubtitle")
+                  : t("circles.myRequestsDesc")
+              }
               actionLabel={t("circles.openRequests")}
               onPress={() => go("/circle-requests")}
             />

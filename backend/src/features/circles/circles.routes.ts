@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import { Router } from "express";
 
 import type { CircleEntity } from "./circle.entity.js";
+import { CircleEventType, createCircleEvent } from "./circles.events.js";
+import type { CirclesRealtimeGateway } from "./circles-ws.gateway.js";
 import { validateCreateCircleInput } from "./circle.validator.js";
 import {
   cleanSafeString,
@@ -10,7 +12,9 @@ import {
 import { getDb } from "../../core/database/mongo.client.js";
 import { requireAuth, requireRole } from "../../core/middlewares/auth.middleware.js";
 
-export function createCirclesRouter(): Router {
+export function createCirclesRouter(
+  circlesGateway?: CirclesRealtimeGateway,
+): Router {
   const router = Router();
 
   router.get("/circles", async (_req, res) => {
@@ -52,6 +56,9 @@ export function createCirclesRouter(): Router {
 
         const db = await getDb();
         await db.collection<CircleEntity>("circles").insertOne(circle);
+        circlesGateway?.broadcastAll(
+          createCircleEvent(CircleEventType.CIRCLE_CREATED, { circle }),
+        );
         return res.status(201).json({ circle });
       } catch {
         return res.status(500).json({ error: "errors.serverError" });
@@ -91,6 +98,9 @@ export function createCirclesRouter(): Router {
         if (!result) {
           return res.status(404).json({ error: "errors.unknown" });
         }
+        circlesGateway?.broadcastAll(
+          createCircleEvent(CircleEventType.CIRCLE_UPDATED, { circle: result }),
+        );
         return res.json({ circle: result });
       } catch {
         return res.status(500).json({ error: "errors.serverError" });

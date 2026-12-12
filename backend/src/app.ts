@@ -13,6 +13,7 @@ import { createAppVersionRouter } from "./features/admin/app-version.routes.js";
 import { createAuthRouter } from "./features/auth/auth.routes.js";
 import { createCircleRequestsRouter } from "./features/circles/circle-requests.routes.js";
 import { createCirclesRouter } from "./features/circles/circles.routes.js";
+import { CirclesRealtimeGateway } from "./features/circles/circles-ws.gateway.js";
 import { createHealthRouter } from "./features/health/health.routes.js";
 import {
   createLiveLessonsModule,
@@ -28,10 +29,12 @@ export interface AppRuntime {
   app: Express;
   server: http.Server;
   lessonGateway: LessonWebSocketGateway;
+  circlesGateway: CirclesRealtimeGateway;
 }
 
 export function createApp(
   liveLessons: LiveLessonsModule = createLiveLessonsModule(),
+  circlesGateway: CirclesRealtimeGateway = new CirclesRealtimeGateway(),
 ): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -62,8 +65,8 @@ export function createApp(
   app.use(createAppVersionRouter());
   app.use(createAuthRouter());
   app.use(createAdminUsersRouter());
-  app.use(createCirclesRouter());
-  app.use(createCircleRequestsRouter());
+  app.use(createCirclesRouter(circlesGateway));
+  app.use(createCircleRequestsRouter(circlesGateway));
   app.use(liveLessons.router);
   app.use(createSyncRouter());
   app.use(createQuestionsRouter());
@@ -75,8 +78,10 @@ export function createApp(
 
 export function createAppServer(): AppRuntime {
   const liveLessons = createLiveLessonsModule();
-  const app = createApp(liveLessons);
+  const circlesGateway = new CirclesRealtimeGateway();
+  const app = createApp(liveLessons, circlesGateway);
   const server = http.createServer(app as unknown as http.RequestListener);
   liveLessons.gateway.attach(server);
-  return { app, server, lessonGateway: liveLessons.gateway };
+  circlesGateway.attach(server);
+  return { app, server, lessonGateway: liveLessons.gateway, circlesGateway };
 }
