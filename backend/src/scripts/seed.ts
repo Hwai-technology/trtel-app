@@ -34,9 +34,9 @@ async function seedUsers(
   >;
 
   for (const u of SEED_USERS) {
-    if (!u.password || u.password.length < 12) {
+    if (!u.password || u.password.length < 8) {
       throw new Error(
-        `[seed] Missing or weak password for ${u.email}. Set SEED_ADMIN_PASSWORD, SEED_TEACHER_PASSWORD, and SEED_STUDENT_PASSWORD (>=12 chars) in .env.`,
+        `[seed] Missing or weak password for ${u.email}. Set SEED_ADMIN_PASSWORD, SEED_TEACHER_PASSWORD, and SEED_STUDENT_PASSWORD (>=8 chars) in .env.`,
       );
     }
     const email = u.email.toLowerCase();

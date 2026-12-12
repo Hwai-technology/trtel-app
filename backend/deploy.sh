@@ -41,11 +41,15 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# 1. Ensure .env.prod exists with strong secrets
+# 1. Ensure .env.prod exists with strong secrets (and sync seed passwords on -r)
 if [ ! -f "$ENV_FILE" ]; then
   echo "[deploy] $ENV_FILE not found — generating strong secrets..."
   chmod +x ./scripts/generate-secrets.sh
   ./scripts/generate-secrets.sh
+elif [ "$RESET_ALL" -eq 1 ]; then
+  echo "[deploy] (-r) Syncing seed passwords in $ENV_FILE..."
+  chmod +x ./scripts/generate-secrets.sh
+  ./scripts/generate-secrets.sh --sync-seed
 fi
 
 # 2. Ensure shared external Caddy proxy network exists

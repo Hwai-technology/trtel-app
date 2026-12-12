@@ -28,9 +28,9 @@ export const ENV = {
     from: process.env.EMAIL_FROM || "Tarteel <no-reply@tarteel.app>",
   },
   seedPasswords: {
-    admin: (process.env.SEED_ADMIN_PASSWORD || "").trim(),
-    teacher: (process.env.SEED_TEACHER_PASSWORD || "").trim(),
-    student: (process.env.SEED_STUDENT_PASSWORD || "").trim(),
+    admin: (process.env.SEED_ADMIN_PASSWORD || "Admin123!").trim(),
+    teacher: (process.env.SEED_TEACHER_PASSWORD || "Teacher123!").trim(),
+    student: (process.env.SEED_STUDENT_PASSWORD || "Student123!").trim(),
   },
 } as const;
 

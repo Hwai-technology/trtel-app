@@ -13,23 +13,42 @@ generate_hex_secret() {
   openssl rand -hex 32
 }
 
-generate_password() {
-  # 24-char URL/shell-safe strong random password
-  openssl rand -base64 24 | tr -dc 'A-Za-z0-9@#%_-' | head -c 24
+DEFAULT_ADMIN_PW="${SEED_ADMIN_PASSWORD:-Admin123!}"
+DEFAULT_TEACHER_PW="${SEED_TEACHER_PASSWORD:-Teacher123!}"
+DEFAULT_STUDENT_PW="${SEED_STUDENT_PASSWORD:-Student123!}"
+
+sync_seed_passwords() {
+  local target="$1"
+  if [ ! -f "$target" ]; then
+    return 0
+  fi
+  local tmp_file="${target}.tmp"
+  grep -vE '^SEED_(ADMIN|TEACHER|STUDENT)_PASSWORD=' "$target" > "$tmp_file" || true
+  cat <<EOF >> "$tmp_file"
+SEED_ADMIN_PASSWORD=${DEFAULT_ADMIN_PW}
+SEED_TEACHER_PASSWORD=${DEFAULT_TEACHER_PW}
+SEED_STUDENT_PASSWORD=${DEFAULT_STUDENT_PW}
+EOF
+  chmod 600 "$tmp_file"
+  mv -f "$tmp_file" "$target"
+  echo "[secrets] Synced seed passwords in $target."
 }
+
+if [ "${1:-}" = "--sync-seed" ]; then
+  sync_seed_passwords ".env.prod"
+  sync_seed_passwords ".env"
+  exit 0
+fi
 
 write_prod_env() {
   local target="$1"
   if [ -f "$target" ] && [ "$FORCE" -ne 1 ]; then
-    echo "[secrets] $target already exists (use --force to regenerate)."
+    echo "[secrets] $target already exists (use --force to regenerate or --sync-seed to sync seed passwords)."
     return 0
   fi
 
-  local jwt_secret admin_pw teacher_pw student_pw
+  local jwt_secret
   jwt_secret="$(generate_hex_secret)"
-  admin_pw="$(generate_password)"
-  teacher_pw="$(generate_password)"
-  student_pw="$(generate_password)"
 
   umask 077
   cat <<EOF > "$target"
@@ -45,12 +64,12 @@ SMTP_USER=
 SMTP_PASS=
 EMAIL_FROM=Tarteel <no-reply@orivex.eu>
 
-SEED_ADMIN_PASSWORD=${admin_pw}
-SEED_TEACHER_PASSWORD=${teacher_pw}
-SEED_STUDENT_PASSWORD=${student_pw}
+SEED_ADMIN_PASSWORD=${DEFAULT_ADMIN_PW}
+SEED_TEACHER_PASSWORD=${DEFAULT_TEACHER_PW}
+SEED_STUDENT_PASSWORD=${DEFAULT_STUDENT_PW}
 EOF
   chmod 600 "$target"
-  echo "[secrets] Generated $target (chmod 600, 64-char JWT_SECRET + strong seed passwords)."
+  echo "[secrets] Generated $target (chmod 600, 64-char JWT_SECRET + synced seed passwords)."
 }
 
 write_prod_env ".env.prod"

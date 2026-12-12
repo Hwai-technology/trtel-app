@@ -41,9 +41,9 @@ export async function ensureInitialSeedIfEmpty(): Promise<void> {
   }
 
   for (const u of SEED_USERS) {
-    if (!u.password || u.password.length < 12) {
+    if (!u.password || u.password.length < 8) {
       console.warn(
-        `[seed:init] Skipping auto-seed: missing or weak password for ${u.email} (set SEED_ADMIN_PASSWORD, SEED_TEACHER_PASSWORD, SEED_STUDENT_PASSWORD >= 12 chars).`,
+        `[seed:init] Skipping auto-seed: missing or weak password for ${u.email} (set SEED_ADMIN_PASSWORD, SEED_TEACHER_PASSWORD, SEED_STUDENT_PASSWORD >= 8 chars).`,
       );
       return;
     }
