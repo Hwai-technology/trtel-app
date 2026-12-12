@@ -16,7 +16,6 @@ export interface AppVersionPolicy {
   updateUrlIos: string;
   directApkUrl?: string;
   apkSizeMB?: string | null;
-  sha256?: string | null;
   builtAt?: string | null;
   releaseNotesAr?: string | null;
   releaseNotesEn?: string | null;
@@ -97,7 +96,6 @@ async function fetchPolicyFromPublicManifest(
       minVersion?: string;
       forceUpdate?: boolean;
       sizeMB?: string;
-      sha256?: string;
       builtAt?: string;
       releaseNotesAr?: string;
       releaseNotesEn?: string;
@@ -111,7 +109,6 @@ async function fetchPolicyFromPublicManifest(
       updateUrlIos: PUBLIC_DOWNLOAD_PAGE,
       directApkUrl: "https://trtel.orivex.eu/downloads/tarteel-latest.apk",
       apkSizeMB: m.sizeMB ?? null,
-      sha256: m.sha256 ?? null,
       builtAt: m.builtAt ?? null,
       releaseNotesAr: m.releaseNotesAr ?? null,
       releaseNotesEn: m.releaseNotesEn ?? null,

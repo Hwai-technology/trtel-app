@@ -33,7 +33,6 @@ export interface ResolvedAppVersionPolicy {
   updateUrlIos: string;
   directApkUrl: string;
   apkSizeMB: string | null;
-  sha256: string | null;
   builtAt: string | null;
   releaseNotesAr: string | null;
   releaseNotesEn: string | null;
@@ -220,7 +219,6 @@ export async function resolveAppVersionPolicy(): Promise<ResolvedAppVersionPolic
     updateUrlIos,
     directApkUrl,
     apkSizeMB: manifest?.sizeMB ?? null,
-    sha256: manifest?.sha256 ?? null,
     builtAt: manifest?.builtAt ?? null,
     releaseNotesAr:
       cfg?.releaseNotesAr?.trim() || manifest?.releaseNotesAr || null,

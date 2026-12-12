@@ -50,7 +50,7 @@
       "deck.p4Title": "الأذكار والمسبحة والصلاة",
       "deck.p4Desc": "أذكار الصباح والمساء، أدعية مأثورة، مسبحة تفاعلية، مواقيت الصلاة والمؤذن، والسنن اليومية.",
       "deck.stores": "حزمة أندرويد الموقّعة متاحة الآن · متجر أبل وجوجل بلاي قريباً",
-      "deck.details": "صفحة التحميل والتحقق ←",
+      "deck.details": "صفحة التحميل والتحديثات ←",
 
       "home.modTag": "أقسام التطبيق الرئيسية",
       "home.modTitle": "ثمانية أركان مترابطة تغطي احتياجات المسلم اليومية",
@@ -79,7 +79,7 @@
       "fScr.desc": "جولة مكتوبة شاملة تشرح وظيفة كل شاشة داخل ترتيل من الشاشة الرئيسية حتى جلسة الدرس المباشر ولوحة الإعدادات.",
       "fScr.more": "تصفّح دليل الشاشات ←",
       "fGui.title": "دليل البدء والاستخدام الآمن",
-      "fGui.desc": "خطوات عملية لبدء وردك اليومي، الانضمام لحلقات التحفيظ، التحقق من بصمة حزمة التحميل، وتحديث التطبيق بأمان.",
+      "fGui.desc": "خطوات عملية لبدء وردك اليومي، الانضمام لحلقات التحفيظ، تثبيت النسخة الرسمية، وتحديث التطبيق بأمان.",
       "fGui.more": "اقرأ دليل الاستخدام ←",
 
       "why.tag": "المواصفات الفنية والوظيفية",
@@ -104,7 +104,7 @@
       "tbl.rPr1": "مواقيت الصلاة والمؤذن والسنن",
       "tbl.rPr2": "مواقيت الصلوات الخمس حسب الموقع، قسم المؤذن والتنبيهات، السنن اليومية، والأسئلة المعرفية",
       "tbl.r4c1": "التوزيع الرسمي للأندرويد",
-      "tbl.r4c2": "حزمة أندرويد رسمية موقّعة رقمياً من Orivex Technology مع بصمة SHA-256 وتحديث مستمر",
+      "tbl.r4c2": "حزمة أندرويد رسمية موقّعة رقمياً من Orivex Technology مع تحديث تلقائي مستمر",
       "tbl.r5c1": "متجر أبل وجوجل بلاي",
       "tbl.r5c2": "إصدارات المتاجر الرسمية لهواتف iPhone و iPad وأجهزة Android قيد التجهيز والمراجعة النهائية",
 
@@ -116,10 +116,10 @@
       "dl.lastCheck": "آخر فحص",
       "dl.refreshBtn": "تحديث بيانات الإصدار",
       "dl.refreshing": "جاري التحقق...",
-      "dl.guideBtn": "بيانات الإصدار وبصمة التحقق",
+      "dl.guideBtn": "بيانات الإصدار والتحديثات",
       "dl.apkTitle": "تحميل حزمة أندرويد المباشرة",
       "dl.apkBadge": "بناء لحظي موقّع",
-      "dl.apkDesc": "نسخة أندرويد الرسمية (APK) تُبنى وتُوقَّع تلقائياً مع كل تحديث جديد بشهادة Orivex Technology مع بصمة تحقق SHA-256 لحظية.",
+      "dl.apkDesc": "نسخة أندرويد الرسمية (APK) تُبنى وتُوقَّع تلقائياً مع كل تحديث جديد بشهادة Orivex Technology لتثبيت مباشر وآمن.",
       "dl.apkBtn": "تنزيل أحدث إصدار موقّع الآن",
       "dl.appleTitle": "متجر أبل لأجهزة آيفون وآيباد",
       "dl.appleDesc": "إصدار iOS الرسمي في مراحل المراجعة والتجهيز النهائي للنشر على App Store بأعلى معايير الأداء.",
@@ -138,14 +138,11 @@
       "meta.channelVal": "بناء تلقائي مع كل رفع",
       "meta.notesTitle": "ما الجديد في هذا الإصدار",
       "meta.notesDefault": "يتضمن أحدث تحسينات المصحف العثماني، التلاوات الصوتية، الأذكار، والمقرأة مع تحديث تلقائي مستمر.",
-      "meta.sha": "SHA-256",
-      "meta.copySha": "نسخ SHA-256",
-      "meta.copied": "تم النسخ ✓",
       "pipe.tag": "التحديث المستمر والتلقائي",
       "pipe.title": "كيف تصلك التحديثات الجديدة لحظياً بدلاً من النسخ الثابتة؟",
       "pipe.sub": "لا يعتمد موقع ترتيل على ملفات ثابتة قديمة؛ بل يرتبط بمنظومة بناء ونشر تلقائية تضمن حصولك دائماً على أحدث نسخة موقّعة.",
       "pipe.c1t": "بناء وتوقيع تلقائي مع كل رفع",
-      "pipe.c1d": "عند كل تحسين أو إصلاح جديد على الفرع الرئيسي، تبدأ عملية بناء مؤتمتة لرفع رقم الإصدار وتوقيع حزمة أندرويد بشهادة Orivex Technology مع توليد بصمة SHA-256 فريدة.",
+      "pipe.c1d": "عند كل تحسين أو إصلاح جديد على الفرع الرئيسي، تبدأ عملية بناء مؤتمتة لرفع رقم الإصدار وتوقيع حزمة أندرويد بشهادة Orivex Technology الرسمية.",
       "pipe.c2t": "تحديث فوري لصفحة التحميل",
       "pipe.c2d": "فور اكتمال البناء، تُزامَن الحزمة الجديدة وبيانات الإصدار تلقائياً مع trtel.orivex.eu/download ليظهر رقم الإصدار والحجم وملاحظات التحديث لحظياً في هذه الصفحة.",
       "pipe.c3t": "إشعار تلقائي داخل التطبيق على هاتفك",
@@ -157,7 +154,7 @@
       "s2.title": "منح إذن التثبيت",
       "s2.desc": "افتح ملف التحميل واسمح للمتصفح بتثبيت التطبيقات من هذا المصدر عند ظهور نافذة التأكيد في نظام أندرويد.",
       "s3.title": "التحقق من السلامة",
-      "s3.desc": "يتحقق نظام أندرويد تلقائياً من التوقيع الرقمي، ويمكنك مطابقة بصمة SHA-256 المعروضة أعلاه.",
+      "s3.desc": "يتحقق نظام أندرويد تلقائياً من التوقيع الرقمي الرسمي الصادر من Orivex Technology لضمان سلامة الحزمة.",
       "s4.title": "البدء الفوري والتحديث السلس",
       "s4.desc": "افتح التطبيق وابدأ فوراً؛ وعند صدور تحديث جديد يكفي تثبيته فوق النسخة الحالية دون فقدان بياناتك.",
       "req.c1": "متطلب التشغيل",
@@ -260,7 +257,7 @@
       "fp.q3Title": "دعم عربي وإنجليزي أصيل",
       "fp.q3Desc": "واجهة مبنية لدعم الاتجاهين (RTL / LTR) بسلاسة كاملة في كل الشاشات والقوائم.",
       "fp.q4Title": "إصدارات موقّعة ومفحوصة",
-      "fp.q4Desc": "حزمة أندرويد رسمية موقّعة رقمياً بشهادة Orivex Technology مع بصمة تحقق SHA-256.",
+      "fp.q4Desc": "حزمة أندرويد رسمية موقّعة رقمياً بشهادة Orivex Technology مع تحديثات تلقائية مستمرة.",
 
       "qp.tag": "المصحف الشريف",
       "qp.title": "تجربة قراءة وتدبّر للقرآن الكريم تليق بجمال الرسم العثماني",
@@ -377,7 +374,7 @@
       "faq.q2": "هل تطبيق ترتيل مجاني وخالٍ تماماً من الإعلانات؟",
       "faq.a2": "نعم، التطبيق مجاني 100% ولا يحتوي على أي إعلانات تجارية أو نوافذ منبثقة أو شبكات تتبع إعلانية للحفاظ على خشوع التلاوة وخصوصية المستخدم.",
       "faq.q3": "هل حزمة أندرويد (APK) المتاحة على الموقع رسمية وآمنة؟",
-      "faq.a3": "نعم، جميع الحزم المنشورة على trtel.orivex.eu مبنية وموقّعة رقمياً بشهادة Orivex Technology الرسمية، مع عرض رقم الإصدار وحجم الملف وبصمة التحقق SHA-256 في صفحة التحميل.",
+      "faq.a3": "نعم، جميع الحزم المنشورة على trtel.orivex.eu مبنية وموقّعة رقمياً بشهادة Orivex Technology الرسمية، مع عرض رقم الإصدار وحجم الملف وتاريخ البناء وملاحظات التحديث في صفحة التحميل.",
       "faq.q4": "متى سيتوفر التطبيق على Apple App Store و Google Play؟",
       "faq.a4": "يجري حالياً استكمال خطوات المراجعة والإطلاق الرسمي على متجري Apple App Store (لأجهزة iPhone و iPad) و Google Play، وسيتوفران قريباً بالتوازي مع التحميل المباشر من الموقع.",
       "faq.q5": "هل يحتوي التطبيق على تلاوات صوتية وقرّاء؟",
@@ -417,7 +414,7 @@
       "pp.h3": "3. التشفير وحماية الاتصالات",
       "pp.p3": "جميع الاتصالات بين تطبيق ترتيل والموقع الرسمي محمية بالكامل عبر بروتوكول HTTPS/TLS الحديث مع سياسات أمان صارمة لحماية الجلسات والبيانات.",
       "pp.h4": "4. التوقيع الرقمي لملفات التحميل",
-      "pp.p4": "كل إصدار أندرويد متاح على صفحة التحميل الرسمية موقّع رقمياً بشهادة Orivex Technology ومصحوب ببصمة SHA-256 للتحقق الكامل من أصالة الملف وسلامته.",
+      "pp.p4": "كل إصدار أندرويد متاح على صفحة التحميل الرسمية موقّع رقمياً بشهادة Orivex Technology الرسمية لضمان أصالة الحزمة وسلامتها وتحديثها بأمان.",
       "pp.h5": "5. الموقع الجغرافي لمواقيت الصلاة",
       "pp.p5": "يُستخدم إذن الموقع الجغرافي فقط لحساب مواقيت الصلوات الخمس بدقة لمدينتك، ولا يُستخدم لأي أغراض تسويقية أو تتبع خارجي.",
 
@@ -493,7 +490,7 @@
       "deck.p4Title": "Azkar, Tasbeeh & Prayer",
       "deck.p4Desc": "Morning/Evening Azkar, curated Duas, Tasbeeh, accurate prayer times, Muezzin & Sunnah.",
       "deck.stores": "Signed Android APK Live Now · App Store & Google Play Coming Soon",
-      "deck.details": "Download & SHA-256 verification →",
+      "deck.details": "Download & live updates →",
 
       "home.modTag": "Core App Modules",
       "home.modTitle": "Eight Connected Pillars Covering Every Daily Islamic Need",
@@ -522,7 +519,7 @@
       "fScr.desc": "A thorough written walkthrough explaining all 12 screens inside Tarteel from Home to Live Lessons and Settings.",
       "fScr.more": "Browse App Screens Guide →",
       "fGui.title": "Step-by-Step User Guide",
-      "fGui.desc": "Practical walkthrough to start your daily reading, join Maqraa circles, verify APK checksums, and update safely.",
+      "fGui.desc": "Practical walkthrough to start your daily reading, join Maqraa circles, install the official package, and update safely.",
       "fGui.more": "Read User Guide →",
 
       "why.tag": "Functional & Technical Matrix",
@@ -547,7 +544,7 @@
       "tbl.rPr1": "Prayer Times, Muezzin & Sunnah",
       "tbl.rPr2": "Location-based 5 daily prayer times, Muezzin preferences, daily Sunnah practices & knowledge quizzes",
       "tbl.r4c1": "Official Android Distribution",
-      "tbl.r4c2": "Digitally signed Android APK by Orivex Technology with public SHA-256 verification & updates",
+      "tbl.r4c2": "Digitally signed Android APK by Orivex Technology with continuous automatic updates",
       "tbl.r5c1": "App Store & Google Play",
       "tbl.r5c2": "Official iOS and Android store listings currently in final preparation and review",
 
@@ -559,10 +556,10 @@
       "dl.lastCheck": "Last checked",
       "dl.refreshBtn": "Refresh Release Info",
       "dl.refreshing": "Checking...",
-      "dl.guideBtn": "Release Info & SHA-256",
+      "dl.guideBtn": "Release Info & Updates",
       "dl.apkTitle": "Direct Signed Android APK",
       "dl.apkBadge": "Live Auto-Signed Build",
-      "dl.apkDesc": "Official Android package (APK) automatically built and signed with Orivex Technology's certificate on every update, complete with a live SHA-256 checksum.",
+      "dl.apkDesc": "Official Android package (APK) automatically built and signed with Orivex Technology's certificate on every update for direct, secure installation.",
       "dl.apkBtn": "Download Latest Signed APK Now",
       "dl.appleTitle": "Apple App Store (iPhone & iPad)",
       "dl.appleDesc": "The official iOS release is currently in final review for publication on the Apple App Store.",
@@ -581,14 +578,11 @@
       "meta.channelVal": "Auto-built on every push",
       "meta.notesTitle": "What's New in This Build",
       "meta.notesDefault": "Includes the latest Uthmanic Mushaf, audio recitations, Azkar, and Maqraa improvements delivered continuously.",
-      "meta.sha": "SHA-256",
-      "meta.copySha": "Copy SHA-256",
-      "meta.copied": "Copied ✓",
       "pipe.tag": "Continuous Automated Delivery",
       "pipe.title": "How Live Updates Reach You Automatically Instead of Static Builds",
       "pipe.sub": "Tarteel's download portal never relies on stale static files—it is linked directly to our automated build & signing pipeline.",
       "pipe.c1t": "Auto-Built & Signed on Every Push",
-      "pipe.c1d": "Every improvement pushed to main triggers an automated build that increments the version code, signs the APK with Orivex Technology's certificate, and generates a fresh SHA-256 hash.",
+      "pipe.c1d": "Every improvement pushed to main triggers an automated build that increments the version code and signs the APK with Orivex Technology's official certificate.",
       "pipe.c2t": "Instant Sync to the Download Portal",
       "pipe.c2d": "As soon as the build completes, the signed APK and release metadata sync automatically to trtel.orivex.eu/download with live version, size, and release notes.",
       "pipe.c3t": "Automatic In-App Update Notification",
@@ -600,7 +594,7 @@
       "s2.title": "Allow Installation",
       "s2.desc": "Open the downloaded file and permit your browser to install apps when Android prompts you.",
       "s3.title": "Integrity Verification",
-      "s3.desc": "Android validates the digital signature automatically, and you can compare the SHA-256 checksum shown above.",
+      "s3.desc": "Android automatically validates the official digital signature issued by Orivex Technology to guarantee package authenticity.",
       "s4.title": "Start & Update Smoothly",
       "s4.desc": "Launch Tarteel immediately; future signed updates install cleanly over your existing version preserving all data.",
       "req.c1": "Requirement",
@@ -703,7 +697,7 @@
       "fp.q3Title": "Native Arabic & English",
       "fp.q3Desc": "Built from day one for clean RTL and LTR rendering across every screen.",
       "fp.q4Title": "Verified Signed Releases",
-      "fp.q4Desc": "Digitally signed by Orivex Technology with public SHA-256 verification.",
+      "fp.q4Desc": "Digitally signed by Orivex Technology with continuous automatic updates.",
 
       "qp.tag": "Holy Mushaf",
       "qp.title": "A Reading & Reflection Experience Worthy of the Uthmanic Script",
@@ -820,7 +814,7 @@
       "faq.q2": "Is Tarteel free and completely ad-free?",
       "faq.a2": "Yes. Tarteel is 100% free and contains zero ads, zero pop-ups, and zero commercial ad trackers.",
       "faq.q3": "Is the Android APK on this website official and safe?",
-      "faq.a3": "Yes. Every APK on trtel.orivex.eu is digitally signed with the official Orivex Technology certificate and published alongside its version, size, and SHA-256 checksum.",
+      "faq.a3": "Yes. Every APK on trtel.orivex.eu is digitally signed with the official Orivex Technology certificate and published alongside its live version, size, build date, and release notes.",
       "faq.q4": "When will Tarteel launch on Apple App Store and Google Play?",
       "faq.a4": "Official listings for Apple App Store (iPhone & iPad) and Google Play are currently in final review and will be available soon alongside our direct signed APK.",
       "faq.q5": "Does Tarteel include audio recitations and reciters?",
@@ -860,7 +854,7 @@
       "pp.h3": "3. Encrypted Transport",
       "pp.p3": "All traffic between Tarteel and our services is protected with modern HTTPS/TLS encryption and strict security controls.",
       "pp.h4": "4. Digitally Signed Releases",
-      "pp.p4": "Every official Android package published on our download page is digitally signed by Orivex Technology and accompanied by its public SHA-256 checksum.",
+      "pp.p4": "Every official Android package published on our download page is digitally signed with the official Orivex Technology certificate for safe installation and updates.",
       "pp.h5": "5. Location for Prayer Times Only",
       "pp.p5": "Location permission is used solely to calculate accurate daily prayer times for your city and is never used for marketing or external tracking.",
 
@@ -914,13 +908,17 @@
     const lang = document.documentElement.lang === "en" ? "en" : "ar";
     const dict = I18N[lang] || I18N.ar;
 
-    const versionLabel = meta.version ? `v${meta.version}` : "v1.0.0";
+    const rawVersion = meta.version || meta.latestVersion || meta.releaseManifestVersion || "1.0.0";
+    const versionLabel = `v${String(rawVersion).replace(/^v/i, "")}`;
+    const sizeText = meta.sizeMB || meta.apkSizeMB || null;
+    const signedByText = meta.signedBy || "Orivex Technology";
+    const downloadHref = meta.downloadUrl || meta.directApkUrl || "/downloads/tarteel-latest.apk";
+
     const versionEl = document.getElementById("release-version");
     const buildEl = document.getElementById("release-build");
     const sizeEl = document.getElementById("release-size");
     const dateEl = document.getElementById("release-date");
     const signedEl = document.getElementById("release-signed");
-    const shaEl = document.getElementById("release-sha256");
     const notesTextEl = document.getElementById("release-notes-text");
     const dlLinks = document.querySelectorAll("[data-apk-download]");
 
@@ -931,14 +929,19 @@
 
     if (buildEl) {
       const parts = [];
-      if (meta.versionCode) parts.push(`Build #${meta.versionCode}`);
+      if (meta.versionCode) {
+        parts.push(`Build #${meta.versionCode}`);
+      } else {
+        const patch = String(rawVersion).split(".")[2];
+        if (patch && /^\d+$/.test(patch)) parts.push(`Build #${patch}`);
+      }
       if (meta.commit) parts.push(meta.commit);
-      buildEl.textContent = parts.length > 0 ? parts.join(" · ") : "—";
+      buildEl.textContent = parts.length > 0 ? parts.join(" · ") : versionLabel;
     }
 
-    if (sizeEl && meta.sizeMB) sizeEl.textContent = meta.sizeMB;
+    if (sizeEl && sizeText) sizeEl.textContent = sizeText;
     document.querySelectorAll("[data-release-size]").forEach((el) => {
-      if (meta.sizeMB) el.textContent = meta.sizeMB;
+      if (sizeText) el.textContent = sizeText;
     });
 
     const formattedDate = formatReleaseTimestamp(meta.builtAt, lang);
@@ -947,8 +950,7 @@
       el.textContent = formattedDate;
     });
 
-    if (signedEl && meta.signedBy) signedEl.textContent = meta.signedBy;
-    if (shaEl && meta.sha256) shaEl.textContent = meta.sha256;
+    if (signedEl && signedByText) signedEl.textContent = signedByText;
 
     if (notesTextEl) {
       const localizedNotes =
@@ -958,12 +960,12 @@
       notesTextEl.textContent = localizedNotes || dict["meta.notesDefault"];
     }
 
-    if (meta.downloadUrl) {
+    if (downloadHref) {
       const cacheTag = encodeURIComponent(
-        `${meta.version || "latest"}-${meta.commit || meta.versionCode || Date.now()}`
+        `${rawVersion}-${meta.commit || meta.versionCode || Date.now()}`
       );
-      const sep = meta.downloadUrl.includes("?") ? "&" : "?";
-      const freshUrl = `${meta.downloadUrl}${sep}v=${cacheTag}`;
+      const sep = downloadHref.includes("?") ? "&" : "?";
+      const freshUrl = `${downloadHref}${sep}v=${cacheTag}`;
       dlLinks.forEach((a) => {
         a.setAttribute("href", freshUrl);
         a.setAttribute("download", meta.fileName || "tarteel-latest.apk");
@@ -1080,40 +1082,6 @@
     if (refreshBtn) {
       refreshBtn.addEventListener("click", () => {
         void loadReleaseMeta();
-      });
-    }
-
-    const copyBtn = document.getElementById("copy-sha-btn");
-    const shaEl = document.getElementById("release-sha256");
-    if (copyBtn && shaEl) {
-      copyBtn.addEventListener("click", async () => {
-        const text = (shaEl.textContent || "").trim();
-        if (!text) return;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
-          }
-          const curLang = document.documentElement.lang === "en" ? "en" : "ar";
-          const curDict = I18N[curLang] || I18N.ar;
-          copyBtn.classList.add("copied");
-          copyBtn.textContent = curDict["meta.copied"];
-          window.setTimeout(() => {
-            const resetLang = document.documentElement.lang === "en" ? "en" : "ar";
-            copyBtn.classList.remove("copied");
-            copyBtn.textContent = (I18N[resetLang] || I18N.ar)["meta.copySha"];
-          }, 2000);
-        } catch {
-          // Ignore clipboard errors gracefully
-        }
       });
     }
 
