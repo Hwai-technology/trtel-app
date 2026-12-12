@@ -4,6 +4,8 @@ import type { CircleEntity } from "../features/circles/circle.entity.js";
 
 export interface SeedUserInput {
   key: "admin" | "teacher" | "student1" | "student2" | "student3";
+  /** Deterministic 24-hex ObjectId so reseeds never break existing user sessions or circle ownership. */
+  id: string;
   name: string;
   email: string;
   password: string;
@@ -13,6 +15,7 @@ export interface SeedUserInput {
 export const SEED_USERS: readonly SeedUserInput[] = [
   {
     key: "admin",
+    id: "670000000000000000000001",
     name: "مدير النظام",
     email: "admin@tarteel.app",
     password: ENV.seedPasswords.admin,
@@ -20,6 +23,7 @@ export const SEED_USERS: readonly SeedUserInput[] = [
   },
   {
     key: "teacher",
+    id: "670000000000000000000002",
     name: "الشيخ أحمد المقرئ",
     email: "teacher@tarteel.app",
     password: ENV.seedPasswords.teacher,
@@ -27,6 +31,7 @@ export const SEED_USERS: readonly SeedUserInput[] = [
   },
   {
     key: "student1",
+    id: "670000000000000000000003",
     name: "عبدالله السالم",
     email: "student@tarteel.app",
     password: ENV.seedPasswords.student,
@@ -34,6 +39,7 @@ export const SEED_USERS: readonly SeedUserInput[] = [
   },
   {
     key: "student2",
+    id: "670000000000000000000004",
     name: "عمر المنصور",
     email: "student2@tarteel.app",
     password: ENV.seedPasswords.student,
@@ -41,6 +47,7 @@ export const SEED_USERS: readonly SeedUserInput[] = [
   },
   {
     key: "student3",
+    id: "670000000000000000000005",
     name: "فاطمة الزهراء",
     email: "student3@tarteel.app",
     password: ENV.seedPasswords.student,
@@ -51,8 +58,10 @@ export const SEED_USERS: readonly SeedUserInput[] = [
 export function buildSeedCircles(
   teacherId: string,
   teacherName: string,
+  teacherEmail: string,
   now: number,
 ): CircleEntity[] {
+  const normalizedTeacherEmail = teacherEmail.toLowerCase();
   return [
     {
       id: "cir-hifz-01",
@@ -74,6 +83,7 @@ export function buildSeedCircles(
       meetingUrl: "https://meet.jit.si/tarteel-cir-hifz-01",
       teacherRole: "المعلم",
       teacherName,
+      teacherEmail: normalizedTeacherEmail,
       teacherBio: "مجاز بالقراءات العشر وخبرة في تعليم القرآن الكريم.",
       teacherExperience: "10 سنوات خبرة في الإقراء والتحفيظ",
       createdBy: teacherId,
@@ -99,6 +109,7 @@ export function buildSeedCircles(
       meetingUrl: "https://meet.jit.si/tarteel-cir-tajweed-02",
       teacherRole: "المعلم",
       teacherName,
+      teacherEmail: normalizedTeacherEmail,
       teacherBio: "مجاز برواية حفص عن عاصم ومتخصص في مخارج الحروف.",
       teacherExperience: "10 سنوات خبرة في الإقراء والتحفيظ",
       createdBy: teacherId,
@@ -123,6 +134,7 @@ export function buildSeedCircles(
       meetingPlatform: "Jitsi Meet",
       teacherRole: "المعلم",
       teacherName,
+      teacherEmail: normalizedTeacherEmail,
       teacherBio: "باحث في السنة النبوية وشروح الحديث الشريف.",
       teacherExperience: "10 سنوات خبرة في التعليم الشرعي",
       createdBy: teacherId,
@@ -147,6 +159,7 @@ export function buildSeedCircles(
       meetingPlatform: "Jitsi Meet",
       teacherRole: "المعلم",
       teacherName,
+      teacherEmail: normalizedTeacherEmail,
       teacherBio: "مهتم بتبسيط معاني القرآن الكريم وتدبره.",
       teacherExperience: "10 سنوات خبرة في التعليم الشرعي",
       createdBy: teacherId,

@@ -22,6 +22,7 @@ import {
   loginRequest,
   refreshSessionRequest,
   registerRequest,
+  verifyCurrentSession,
 } from "@/services/api/authApi";
 import { authenticateWithBiometrics } from "@/services/biometricService";
 import { AppNetworkError, classifyErrorKey } from "@/services/networkErrors";
@@ -188,6 +189,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void registerDevicePushToken(token);
     }
   }, [token]);
+
+  // Verify cached session against /auth/me on startup & token change so stale/invalidated
+  // accounts (e.g., after reseed, revocation, or role update) never stay in a broken state.
+  useEffect(() => {
+    if (!isLoaded || !token) return;
+    let cancelled = false;
+
+    void verifyCurrentSession(token).then((result) => {
+      if (cancelled) return;
+      if (result.status === "valid") {
+        const live = result.user;
+        if (
+          !user ||
+          user.id !== live.id ||
+          user.name !== live.name ||
+          user.email !== live.email ||
+          user.role !== live.role ||
+          (user.phone ?? "") !== (live.phone ?? "")
+        ) {
+          const synced: AuthSession = { token, user: live };
+          setSession(synced);
+          if (biometricEnabled) {
+            setBiometricSession(synced);
+          }
+        }
+      } else if (result.status === "unauthorized") {
+        setSession(null);
+        if (biometricSession?.token === token) {
+          setBiometricSession(null);
+        }
+        setAuthErrorKey("auth.sessionExpired");
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    biometricEnabled,
+    biometricSession,
+    isLoaded,
+    setBiometricSession,
+    setSession,
+    token,
+    user,
+  ]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

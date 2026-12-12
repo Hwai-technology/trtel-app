@@ -15,7 +15,16 @@ import {
 export class LessonAuthorizationPolicy {
   canManageCircle(actor: LessonActor, circle: CircleEntity): boolean {
     if (actor.role === "admin") return true;
-    return actor.role === "teacher" && circle.createdBy === actor.id;
+    if (actor.role !== "teacher") return false;
+    if (circle.createdBy === actor.id) return true;
+    if (
+      circle.teacherEmail &&
+      actor.email &&
+      circle.teacherEmail.toLowerCase() === actor.email.toLowerCase()
+    ) {
+      return true;
+    }
+    return false;
   }
 
   async isEnrolledStudent(

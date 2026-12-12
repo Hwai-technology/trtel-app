@@ -10,16 +10,34 @@ import { verifyToken } from "../security/token.service.js";
  * in MongoDB so suspended accounts are revoked immediately rather than remaining valid
  * until token expiry.
  */
-export async function isUserAccountActive(userId: string): Promise<boolean> {
-  if (!ObjectId.isValid(userId)) return false;
+export async function findActiveAuthUser(userId: string): Promise<{
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: UserRole;
+} | null> {
+  if (!ObjectId.isValid(userId)) return null;
   const db = await getDb();
   const user = await db
     .collection<UserEntity>("users")
     .findOne(
       { _id: new ObjectId(userId) },
-      { projection: { isActive: 1 } },
+      { projection: { name: 1, email: 1, phone: 1, role: 1, isActive: 1 } },
     );
-  return Boolean(user && user.isActive !== false);
+  if (!user || user.isActive === false) return null;
+  return {
+    id: String(user._id),
+    name: user.name,
+    email: user.email,
+    phone: user.phone || "",
+    role: user.role,
+  };
+}
+
+export async function isUserAccountActive(userId: string): Promise<boolean> {
+  const user = await findActiveAuthUser(userId);
+  return Boolean(user);
 }
 
 export async function requireAuth(
@@ -38,20 +56,15 @@ export async function requireAuth(
   }
 
   try {
-    const active = await isUserAccountActive(decoded.sub);
-    if (!active) {
+    const liveUser = await findActiveAuthUser(decoded.sub);
+    if (!liveUser) {
       return res.status(401).json({ error: "auth.unauthorized" });
     }
+    req.user = liveUser;
   } catch {
     return res.status(500).json({ error: "errors.serverError" });
   }
 
-  req.user = {
-    id: decoded.sub,
-    email: decoded.email,
-    name: decoded.name,
-    role: decoded.role,
-  };
   return next();
 }
 

@@ -1,4 +1,4 @@
-import type { Db } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
 
 import { ENV } from "../core/config/env.js";
 import { closeDb, getDb } from "../core/database/mongo.client.js";
@@ -40,7 +40,9 @@ async function seedUsers(
       );
     }
     const email = u.email.toLowerCase();
-    const inserted = await col.insertOne({
+    const fixedId = new ObjectId(u.id);
+    await col.insertOne({
+      _id: fixedId,
       name: u.name,
       email,
       passwordHash: hashPassword(u.password),
@@ -49,7 +51,7 @@ async function seedUsers(
       createdAt: Date.now(),
     });
     result[u.key] = {
-      id: String(inserted.insertedId),
+      id: String(fixedId),
       name: u.name,
       email,
     };
@@ -79,7 +81,12 @@ async function runSeed(): Promise<void> {
   const users = await seedUsers(db);
 
   // 3. Seed diverse circles owned by teacher
-  const circles = buildSeedCircles(users.teacher.id, users.teacher.name, now);
+  const circles = buildSeedCircles(
+    users.teacher.id,
+    users.teacher.name,
+    users.teacher.email,
+    now,
+  );
   await db.collection<CircleEntity>("circles").insertMany(circles);
   console.log(`[seed] Circles created: ${circles.length}`);
 

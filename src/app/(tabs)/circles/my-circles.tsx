@@ -13,6 +13,7 @@ import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { normalizeArabic } from "@/utils/arabic";
+import { canManageCircle, isCircleTeacherOwner } from "@/utils/circleOwnership";
 import AppBar from "@/shared/ui/AppBar";
 import AppInput from "@/shared/ui/AppInput";
 import AppButton from "@/shared/ui/AppButton";
@@ -32,7 +33,7 @@ const logo = (
 export default function MyCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { user, isAuthenticated, isTeacher, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
@@ -43,9 +44,7 @@ export default function MyCirclesScreen() {
 
   const needle = normalizeArabic(query.trim());
   const joinedCircles = circles.filter((c) => {
-    const isMyOwned =
-      (isTeacher || isAdmin) &&
-      (isAdmin || !c.createdBy || c.createdBy === user?.id);
+    const isMyOwned = canManageCircle(c, user);
     if (!isMyOwned && getStatus(c) !== "accepted") return false;
     if (!needle) return true;
     return normalizeArabic(
@@ -80,9 +79,7 @@ export default function MyCirclesScreen() {
         {joinedCircles.length > 0 ? (
           <View style={styles.list}>
             {joinedCircles.map((circle) => {
-              const isTeacherOwner =
-                isTeacher &&
-                (!circle.createdBy || circle.createdBy === user?.id);
+              const isTeacherOwner = isCircleTeacherOwner(circle, user);
               const badgeStatus = isAdmin
                 ? "admin"
                 : isTeacherOwner

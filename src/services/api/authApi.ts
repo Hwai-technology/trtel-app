@@ -144,7 +144,14 @@ export async function resetPasswordRequest(payload: {
   return postAuth<{ ok: boolean }>("/auth/reset-password", payload);
 }
 
-export async function fetchCurrentUser(token: string): Promise<AuthUser | null> {
+export type VerifySessionResult =
+  | { status: "valid"; user: AuthUser }
+  | { status: "unauthorized" }
+  | { status: "offline" };
+
+export async function verifyCurrentSession(
+  token: string,
+): Promise<VerifySessionResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
@@ -158,16 +165,26 @@ export async function fetchCurrentUser(token: string): Promise<AuthUser | null> 
     });
     if (res.status === 503) {
       reportServiceMaintenance();
-      return null;
+      return { status: "offline" };
     }
-    if (!res.ok) return null;
+    if (res.status === 401 || res.status === 403) {
+      reportServiceOnline();
+      return { status: "unauthorized" };
+    }
+    if (!res.ok) return { status: "offline" };
     reportServiceOnline();
     const json = (await res.json()) as { user?: AuthUser };
-    return json.user ?? null;
+    if (!json.user?.id) return { status: "unauthorized" };
+    return { status: "valid", user: json.user };
   } catch {
     reportServiceOffline();
-    return null;
+    return { status: "offline" };
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function fetchCurrentUser(token: string): Promise<AuthUser | null> {
+  const result = await verifyCurrentSession(token);
+  return result.status === "valid" ? result.user : null;
 }

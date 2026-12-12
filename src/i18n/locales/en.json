@@ -697,6 +697,7 @@
   },
   "auth": {
     "loginTitle": "Sign In",
+    "sessionExpired": "Your session expired or your account was refreshed. Please sign in again.",
     "loginSubtitle": "Sign in to continue your Quran journey and circles",
     "registerTitle": "Create Account",
     "registerSubtitle": "Create an account to join circles and sync your cloud library",

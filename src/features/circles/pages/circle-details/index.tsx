@@ -39,6 +39,7 @@ import {
   type CircleStatus,
 } from "@/constants/circles";
 import { useAuth } from "@/context/AuthContext";
+import { canManageCircle, isCircleTeacherOwner } from "@/utils/circleOwnership";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
@@ -65,7 +66,7 @@ import { styles } from "./styles";
 export default function CircleDetailsScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user, isTeacher, isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { getCircleById, getStatus, sendRequest, cancelRequest } =
     useCircleRequests();
@@ -75,9 +76,8 @@ export default function CircleDetailsScreen() {
 
   if (!circle) return <RouteStub title={t("circles.circleNotFound")} />;
 
-  const isTeacherOwner =
-    isTeacher && (!circle.createdBy || circle.createdBy === user?.id);
-  const isCircleOwnerOrAdmin = isAdmin || isTeacherOwner;
+  const isTeacherOwner = isCircleTeacherOwner(circle, user);
+  const isCircleOwnerOrAdmin = canManageCircle(circle, user);
   const status: CircleStatus = isAdmin
     ? "admin"
     : isTeacherOwner

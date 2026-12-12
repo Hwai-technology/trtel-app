@@ -1,3 +1,5 @@
+import { ObjectId, type Db } from "mongodb";
+
 import { ENV } from "../core/config/env.js";
 import { getDb } from "../core/database/mongo.client.js";
 import { hashPassword } from "../core/security/password.service.js";
@@ -20,16 +22,54 @@ import {
   buildSeedReminders,
 } from "./seed-knowledge.data.js";
 
+async function repairCircleOwnershipLinks(db: Db): Promise<void> {
+  const usersCol = db.collection<UserEntity>("users");
+  const circlesCol = db.collection<CircleEntity>("circles");
+  const circlesMissingEmail = await circlesCol
+    .find({
+      $or: [{ teacherEmail: { $exists: false } }, { teacherEmail: "" }],
+    })
+    .toArray();
+
+  if (circlesMissingEmail.length === 0) return;
+
+  for (const circle of circlesMissingEmail) {
+    let teacher: UserEntity | null = null;
+    if (circle.createdBy && ObjectId.isValid(circle.createdBy)) {
+      teacher = await usersCol.findOne({ _id: new ObjectId(circle.createdBy) });
+    }
+    if (!teacher && circle.teacherName) {
+      teacher = await usersCol.findOne({
+        role: "teacher",
+        name: circle.teacherName,
+      });
+    }
+    if (!teacher) continue;
+
+    await circlesCol.updateOne(
+      { id: circle.id },
+      {
+        $set: {
+          createdBy: String(teacher._id),
+          teacherEmail: teacher.email.toLowerCase(),
+        },
+      },
+    );
+  }
+}
+
 /**
  * Safe, idempotent bootstrap seeder for fresh/empty databases (never drops data).
  * Runs automatically on startup when `AUTO_SEED_ON_EMPTY=true` and `users` collection is empty.
  */
 export async function ensureInitialSeedIfEmpty(): Promise<void> {
+  const db = await getDb();
+  await repairCircleOwnershipLinks(db).catch(() => {});
+
   if (process.env.AUTO_SEED_ON_EMPTY !== "true") {
     return;
   }
 
-  const db = await getDb();
   const usersCol = db.collection<UserEntity>("users");
   const existingUserCount = await usersCol.countDocuments();
 
@@ -58,7 +98,9 @@ export async function ensureInitialSeedIfEmpty(): Promise<void> {
 
   for (const u of SEED_USERS) {
     const email = u.email.toLowerCase();
-    const inserted = await usersCol.insertOne({
+    const fixedId = new ObjectId(u.id);
+    await usersCol.insertOne({
+      _id: fixedId,
       name: u.name,
       email,
       passwordHash: hashPassword(u.password),
@@ -67,7 +109,7 @@ export async function ensureInitialSeedIfEmpty(): Promise<void> {
       createdAt: now,
     });
     created[u.key] = {
-      id: String(inserted.insertedId),
+      id: String(fixedId),
       name: u.name,
       email,
     };
@@ -76,7 +118,12 @@ export async function ensureInitialSeedIfEmpty(): Promise<void> {
 
   const circlesCol = db.collection<CircleEntity>("circles");
   if ((await circlesCol.countDocuments()) === 0) {
-    const circles = buildSeedCircles(created.teacher.id, created.teacher.name, now);
+    const circles = buildSeedCircles(
+      created.teacher.id,
+      created.teacher.name,
+      created.teacher.email,
+      now,
+    );
     await circlesCol.insertMany(circles);
     console.log(`[seed:init] Circles created: ${circles.length}`);
   }

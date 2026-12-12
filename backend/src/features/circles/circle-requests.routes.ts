@@ -31,6 +31,22 @@ const VALID_STATUSES: CircleRequestStatus[] = [
 
 const pushNotifier = new ExpoPushNotificationProvider();
 
+function isCircleOwnedByTeacher(
+  circle: Pick<CircleEntity, "createdBy" | "teacherEmail">,
+  user: { id: string; email: string; role: string },
+): boolean {
+  if (user.role !== "teacher") return false;
+  if (circle.createdBy && circle.createdBy === user.id) return true;
+  if (
+    circle.teacherEmail &&
+    user.email &&
+    circle.teacherEmail.toLowerCase() === user.email.toLowerCase()
+  ) {
+    return true;
+  }
+  return false;
+}
+
 async function syncCircleEnrolledCount(circleId: string): Promise<number> {
   const db = await getDb();
   const count = await db
@@ -54,14 +70,14 @@ export function createCircleRequestsRouter(
       if (req.user!.role === "admin") {
         filter = {};
       } else if (req.user!.role === "teacher") {
+        const teacherEmail = req.user!.email.toLowerCase();
         const owned = await db
           .collection<CircleEntity>("circles")
           .find(
             {
               $or: [
                 { createdBy: req.user!.id },
-                { createdBy: { $exists: false } },
-                { createdBy: "" },
+                { teacherEmail },
               ],
             },
             { projection: { id: 1 } },
@@ -100,7 +116,7 @@ export function createCircleRequestsRouter(
       }
       if (
         req.user!.role === "admin" ||
-        (req.user!.role === "teacher" && circle.createdBy === req.user!.id)
+        isCircleOwnedByTeacher(circle, req.user!)
       ) {
         return res.status(400).json({ error: "circles.cannotJoinOwnCircle" });
       }
@@ -223,8 +239,7 @@ export function createCircleRequestsRouter(
         }
         if (
           req.user!.role === "teacher" &&
-          circle.createdBy &&
-          circle.createdBy !== req.user!.id
+          !isCircleOwnedByTeacher(circle, req.user!)
         ) {
           return res.status(403).json({ error: "errors.forbidden" });
         }
@@ -351,8 +366,7 @@ export function createCircleRequestsRouter(
         }
         if (
           req.user!.role === "teacher" &&
-          circle.createdBy &&
-          circle.createdBy !== req.user!.id
+          !isCircleOwnedByTeacher(circle, req.user!)
         ) {
           return res.status(403).json({ error: "errors.forbidden" });
         }

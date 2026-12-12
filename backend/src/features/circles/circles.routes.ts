@@ -49,6 +49,7 @@ export function createCirclesRouter(
         const circle: CircleEntity = {
           id: crypto.randomBytes(4).toString("hex"),
           ...parsed.data,
+          teacherEmail: req.user!.email.toLowerCase(),
           enrolledStudents: 0,
           createdBy: req.user!.id,
           createdAt: Date.now(),

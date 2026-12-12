@@ -41,6 +41,7 @@ import {
   type CircleRequest,
 } from "@/constants/circles";
 import { useAuth } from "@/context/AuthContext";
+import { canManageCircle } from "@/utils/circleOwnership";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import type { LessonSessionSnapshotDto } from "@/features/live-lessons/contracts";
@@ -66,7 +67,7 @@ const GOLD = "#C9A24D";
 export default function JoinedCircleScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user, token, isAdmin, isTeacher } = useAuth();
+  const { user, token, isAdmin } = useAuth();
   const { t, formatDigits, rowDirection, textAlign } = useTranslation();
   const {
     requests,
@@ -90,9 +91,7 @@ export default function JoinedCircleScreen() {
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
   const circle = getCircleById(id) ?? getCircle(id);
-  const canManageAsTeacher =
-    Boolean(circle) &&
-    (isAdmin || (isTeacher && (!circle?.createdBy || circle.createdBy === user?.id)));
+  const canManageAsTeacher = canManageCircle(circle, user);
 
   const circleRequests = circle
     ? requests.filter((r) => r.circleId === circle.id && r.userId !== user?.id)

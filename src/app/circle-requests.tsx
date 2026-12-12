@@ -16,6 +16,7 @@ import { X } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import type { CircleRequest, RequestStatus } from "@/constants/circles";
 import { useAuth } from "@/context/AuthContext";
+import { canManageCircle } from "@/utils/circleOwnership";
 import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import AppBar from "@/shared/ui/AppBar";
@@ -202,10 +203,7 @@ export default function CircleRequestsScreen() {
             if (!circle) return null;
 
             const canManageThis =
-              (isAdmin ||
-                (isTeacher &&
-                  (!circle.createdBy || circle.createdBy === user?.id))) &&
-              request.userId !== user?.id;
+              canManageCircle(circle, user) && request.userId !== user?.id;
             const key = `${request.circleId}:${request.userId ?? idx}`;
 
             return (

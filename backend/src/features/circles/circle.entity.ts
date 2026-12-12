@@ -19,6 +19,7 @@ export interface CircleEntity {
   meetingUrl?: string;
   teacherRole: string;
   teacherName: string;
+  teacherEmail?: string;
   teacherBio: string;
   teacherExperience: string;
   createdBy: string;

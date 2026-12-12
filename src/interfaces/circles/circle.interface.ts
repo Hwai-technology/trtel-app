@@ -47,6 +47,7 @@ export interface Circle {
   teacherRoleKey?: TranslationKey;
   teacherName: string;
   teacherNameKey?: TranslationKey;
+  teacherEmail?: string;
   teacherBio: string;
   teacherBioKey?: TranslationKey;
   teacherExperience: string;

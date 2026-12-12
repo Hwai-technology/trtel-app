@@ -24,6 +24,7 @@ import {
   type StatusFilter,
 } from "@/constants/circles";
 import { normalizeArabic, toEnglishDigits } from "@/utils/arabic";
+import { canManageCircle, isCircleTeacherOwner } from "@/utils/circleOwnership";
 import AppBar from "@/shared/ui/AppBar";
 import AppButton from "@/shared/ui/AppButton";
 import AppInput from "@/shared/ui/AppInput";
@@ -99,9 +100,7 @@ export default function CirclesHomeScreen() {
   const go = (path: string) => router.push(path as Href);
   const pendingRequests = requests.filter((r) => r.status === "pending").length;
   const activeCircles = allCircles.filter((c) => {
-    const isOwned =
-      canCreateCircle && (isAdmin || !c.createdBy || c.createdBy === user?.id);
-    return isOwned || getStatus(c) === "accepted";
+    return canManageCircle(c, user) || getStatus(c) === "accepted";
   }).length;
   const needle = normalizeArabic(toEnglishDigits(query));
   const circles = allCircles.filter((circle) => {
@@ -216,10 +215,8 @@ export default function CirclesHomeScreen() {
 
           <View style={styles.list}>
             {circles.map((circle) => {
-              const isTeacherOwner =
-                isTeacher &&
-                (!circle.createdBy || circle.createdBy === user?.id);
-              const isManager = isAdmin || isTeacherOwner;
+              const isTeacherOwner = isCircleTeacherOwner(circle, user);
+              const isManager = canManageCircle(circle, user);
               const badgeStatus = isAdmin
                 ? "admin"
                 : isTeacherOwner

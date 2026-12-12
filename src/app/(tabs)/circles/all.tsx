@@ -17,6 +17,7 @@ import { useCircleRequests } from "@/context/CircleRequestsContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import { normalizeArabic } from "@/utils/arabic";
+import { canManageCircle, isCircleTeacherOwner } from "@/utils/circleOwnership";
 import AppBar from "@/shared/ui/AppBar";
 import AppInput from "@/shared/ui/AppInput";
 import AppFilterTabs from "@/shared/ui/AppFilterTabs";
@@ -36,7 +37,7 @@ const logo = (
 export default function AllCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { user, isAuthenticated, isTeacher, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles: allCircles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
@@ -94,10 +95,8 @@ export default function AllCirclesScreen() {
 
         <View style={styles.list}>
           {circles.map((circle) => {
-            const isTeacherOwner =
-              isTeacher &&
-              (!circle.createdBy || circle.createdBy === user?.id);
-            const isManager = isAdmin || isTeacherOwner;
+            const isTeacherOwner = isCircleTeacherOwner(circle, user);
+            const isManager = canManageCircle(circle, user);
             const status = isAdmin
               ? "admin"
               : isTeacherOwner
