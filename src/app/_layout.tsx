@@ -9,6 +9,7 @@ import { THEME } from "@/constants/theme";
 import AppProviders from "@/core/providers/AppProviders";
 import AppSplashScreen from "@/core/components/AppSplashScreen";
 import AppVersionGate from "@/core/components/AppVersionGate";
+import ServiceStatusBanner from "@/core/components/ServiceStatusBanner";
 import PrayerAlertModal from "@/features/prayer/components/PrayerAlertModal";
 import LiveLessonAlertBanner from "@/features/live-lessons/components/LiveLessonAlertBanner";
 import { useAuth } from "@/context/AuthContext";
@@ -84,6 +85,7 @@ function RootNavigator({
         <AppSplashScreen ready={ready} onFinish={onSplashFinish} />
       )}
 
+      {!showSplash ? <ServiceStatusBanner /> : null}
       {!showSplash ? <AppVersionGate /> : null}
       {!showSplash ? <PrayerAlertModal /> : null}
       {!showSplash ? <LiveLessonAlertBanner /> : null}

@@ -9,7 +9,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     paddingHorizontal: THEME.spacing.lg,
-    gap: 8,
+    paddingVertical: 8,
+    gap: 10,
   },
   pressed: {
     opacity: 0.88,
@@ -47,10 +48,18 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E5E0D2",
   },
+  iconWrap: {
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   text: {
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: THEME.typography.fontSize.md,
+    lineHeight: 24,
     textAlign: "center",
+    paddingHorizontal: 8,
+    flexShrink: 1,
   },
   disabled: {
     opacity: 0.72,

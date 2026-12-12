@@ -81,8 +81,16 @@ export default function DevQuickFillBar({ onSelect }: DevQuickFillBarProps) {
               style={[styles.chip, { flexDirection: rowDirection }]}
               onPress={() => onSelect(preset.email, preset.password)}
             >
-              <Icon size={14} color={THEME.colors.primary} />
-              <Text style={styles.chipText}>{t(preset.labelKey)}</Text>
+              <View style={styles.iconWrap}>
+                <Icon size={14} color={THEME.colors.primary} />
+              </View>
+              <Text
+                style={styles.chipText}
+                maxFontSizeMultiplier={1.15}
+                textBreakStrategy="simple"
+              >
+                {t(preset.labelKey)}
+              </Text>
             </Pressable>
           );
         })}
@@ -112,20 +120,29 @@ const styles = StyleSheet.create({
   },
   chip: {
     flex: 1,
-    minWidth: 88,
+    minWidth: 104,
+    minHeight: 40,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#CFE5DC",
     borderRadius: THEME.radius.sm,
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 14,
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: 8,
+  },
+  iconWrap: {
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
   },
   chipText: {
     fontFamily: THEME.typography.fontFamily.bold,
-    fontSize: 12,
+    fontSize: 12.5,
+    lineHeight: 20,
+    paddingHorizontal: 6,
     color: THEME.colors.primary,
+    textAlign: "center",
   },
 });

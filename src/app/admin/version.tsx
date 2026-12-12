@@ -18,6 +18,7 @@ import {
   checkAppVersion,
   updateAppVersionPolicyApi,
 } from "@/services/api/versionApi";
+import { classifyErrorKey } from "@/services/networkErrors";
 import { validateSemverString } from "@/utils/validation";
 
 const logo = (
@@ -32,11 +33,16 @@ export default function AdminVersionScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
   const { token } = useAuth();
-  const { t } = useTranslation();
+  const { t, textAlign } = useTranslation();
 
   const [minVersion, setMinVersion] = useState("1.0.0");
   const [latestVersion, setLatestVersion] = useState("1.0.0");
   const [forceUpdate, setForceUpdate] = useState(false);
+  const [releaseNotesAr, setReleaseNotesAr] = useState("");
+  const [releaseNotesEn, setReleaseNotesEn] = useState("");
+  const [detectedManifestVersion, setDetectedManifestVersion] = useState<
+    string | null
+  >(null);
   const [saving, setSaving] = useState(false);
   const [msgKey, setMsgKey] = useState<TranslationKey | null>(null);
   const [isError, setIsError] = useState(false);
@@ -47,6 +53,9 @@ export default function AdminVersionScreen() {
         setMinVersion(res.policy.minVersion);
         setLatestVersion(res.policy.latestVersion);
         setForceUpdate(res.policy.forceUpdate);
+        setReleaseNotesAr(res.policy.releaseNotesAr ?? "");
+        setReleaseNotesEn(res.policy.releaseNotesEn ?? "");
+        setDetectedManifestVersion(res.policy.releaseManifestVersion ?? null);
       }
     });
   }, []);
@@ -64,15 +73,18 @@ export default function AdminVersionScreen() {
     setSaving(true);
     setMsgKey(null);
     try {
-      await updateAppVersionPolicyApi(token, {
+      const updated = await updateAppVersionPolicyApi(token, {
         minVersion: minVersion.trim(),
         latestVersion: latestVersion.trim(),
         forceUpdate,
+        releaseNotesAr: releaseNotesAr.trim(),
+        releaseNotesEn: releaseNotesEn.trim(),
       });
+      setDetectedManifestVersion(updated.releaseManifestVersion ?? null);
       setMsgKey("admin.versionSaved");
       setIsError(false);
-    } catch {
-      setMsgKey("errors.serverError");
+    } catch (err) {
+      setMsgKey(classifyErrorKey(err, "errors.serverError"));
       setIsError(true);
     } finally {
       setSaving(false);
@@ -96,6 +108,32 @@ export default function AdminVersionScreen() {
         ]}
       >
         <View style={[styles.card, { gap: 14 }]}>
+          {detectedManifestVersion ? (
+            <View
+              style={{
+                backgroundColor: "#E5F1ED",
+                borderWidth: 1,
+                borderColor: "#B7D9CD",
+                borderRadius: 10,
+                padding: 10,
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: THEME.typography.fontFamily.bold,
+                  fontSize: 12,
+                  lineHeight: 20,
+                  color: THEME.colors.primary,
+                  textAlign,
+                }}
+              >
+                {t("admin.detectedRelease", {
+                  version: `v${detectedManifestVersion}`,
+                })}
+              </Text>
+            </View>
+          ) : null}
+
           <View style={{ gap: 6 }}>
             <Text style={styles.cardSub}>{t("admin.minVersion")}</Text>
             <AppInput
@@ -111,6 +149,24 @@ export default function AdminVersionScreen() {
               value={latestVersion}
               onChangeText={setLatestVersion}
               placeholder="1.0.0"
+            />
+          </View>
+
+          <View style={{ gap: 6 }}>
+            <Text style={styles.cardSub}>{t("admin.releaseNotesAr")}</Text>
+            <AppInput
+              value={releaseNotesAr}
+              onChangeText={setReleaseNotesAr}
+              placeholder="..."
+            />
+          </View>
+
+          <View style={{ gap: 6 }}>
+            <Text style={styles.cardSub}>{t("admin.releaseNotesEn")}</Text>
+            <AppInput
+              value={releaseNotesEn}
+              onChangeText={setReleaseNotesEn}
+              placeholder="..."
             />
           </View>
 
@@ -134,7 +190,8 @@ export default function AdminVersionScreen() {
               style={{
                 fontFamily: THEME.typography.fontFamily.medium,
                 fontSize: 12,
-                textAlign: "right",
+                lineHeight: 20,
+                textAlign,
                 color: isError ? THEME.colors.errorText : THEME.colors.primary,
               }}
             >

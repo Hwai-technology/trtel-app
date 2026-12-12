@@ -22,6 +22,8 @@ export const styles = StyleSheet.create({
   badgeText: {
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 11,
+    lineHeight: 17,
+    paddingHorizontal: 4,
     color: THEME.colors.textSecondary,
   },
   backButton: {
@@ -38,24 +40,31 @@ export const styles = StyleSheet.create({
     transform: [{ scale: 0.95 }],
   },
   title: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 16,
+    lineHeight: 24,
+    paddingHorizontal: 2,
     color: THEME.colors.text,
     textAlign: "right",
   },
   subtitle: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.regular,
-    fontSize: 11,
+    fontSize: 11.5,
+    lineHeight: 18,
+    paddingHorizontal: 2,
     color: THEME.colors.textSecondary,
     textAlign: "right",
   },
   titleBlock: {
-    flexShrink: 1,
-    marginRight: THEME.spacing.md,
+    flex: 1,
+    minWidth: 0,
+    marginHorizontal: THEME.spacing.md,
     alignItems: "flex-end",
   },
   spacer: {
-    flex: 1,
+    width: 8,
   },
   logo: {
     width: 44,

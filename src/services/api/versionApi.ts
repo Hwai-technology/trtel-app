@@ -9,6 +9,13 @@ export interface AppVersionPolicy {
   forceUpdate: boolean;
   updateUrlAndroid: string;
   updateUrlIos: string;
+  directApkUrl?: string;
+  apkSizeMB?: string | null;
+  sha256?: string | null;
+  builtAt?: string | null;
+  releaseNotesAr?: string | null;
+  releaseNotesEn?: string | null;
+  releaseManifestVersion?: string | null;
 }
 
 export interface VersionCheckResult {
@@ -52,14 +59,20 @@ export async function checkAppVersion(): Promise<VersionCheckResult | null> {
       hasOptionalUpdate: !belowMin && !policy.forceUpdate && belowLatest,
     };
   } catch {
-    // Offline or unreachable — never block app startup
+    // Offline or server maintenance — never block offline Quran/Azkar usage
     return null;
   }
 }
 
 export async function updateAppVersionPolicyApi(
   token: string,
-  payload: { minVersion: string; latestVersion: string; forceUpdate: boolean },
+  payload: {
+    minVersion: string;
+    latestVersion: string;
+    forceUpdate: boolean;
+    releaseNotesAr?: string;
+    releaseNotesEn?: string;
+  },
 ): Promise<AppVersionPolicy> {
   const base = getApiBaseUrl();
   const res = await fetchWithTimeout(`${base}/admin/app-version`, {

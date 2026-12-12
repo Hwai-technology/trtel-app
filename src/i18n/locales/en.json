@@ -36,7 +36,8 @@
     "prayerTimesFailed": "Unable to update prayer times. Please check your internet connection.",
     "adhanPlaybackFailed": "Unable to play Adhan audio. Please check your internet connection.",
     "recitersLoadFailed": "Unable to refresh reciters list; showing locally cached list.",
-    "unknown": "An unexpected error occurred. Please try again."
+    "unknown": "An unexpected error occurred. Please try again.",
+    "maintenance": "The server is currently updating for maintenance. Offline Quran and Azkar remain available; cloud features will resume shortly."
   },
   "quran": {
     "title": "Holy Quran",
@@ -714,7 +715,13 @@
     "forceSubtitle": "Your current version ({{current}}) is outdated. Please update to version {{latest}} to continue using Tarteel safely.",
     "optionalBanner": "A newer version ({{latest}}) of Tarteel is available.",
     "updateNow": "Update Now",
-    "later": "Later"
+    "later": "Later",
+    "optionalTitle": "A New Tarteel Update Is Available",
+    "whatsNew": "What's new in this release",
+    "directDownload": "Download Update Now",
+    "recheck": "Check Again",
+    "notifTitle": "Tarteel Update Available",
+    "notifBody": "Version {{latest}} is now available with new improvements. Tap to update."
   },
   "admin": {
     "hubTitle": "Admin Dashboard",
@@ -782,7 +789,10 @@
     "approveRequest": "Approve",
     "rejectRequest": "Reject",
     "rejectedByAdminReason": "Rejected from the admin panel.",
-    "emptyAdminRequests": "No join requests at the moment."
+    "emptyAdminRequests": "No join requests at the moment.",
+    "detectedRelease": "Auto-detected version from server release.json: {{version}}",
+    "releaseNotesAr": "Release Notes (Arabic)",
+    "releaseNotesEn": "Release Notes (English)"
   },
   "phone": {
     "label": "Phone Number",
@@ -1038,5 +1048,13 @@
     "noActiveTurn": "There is no active turn right now.",
     "notYourTurn": "This turn belongs to another student.",
     "turnExpiredOrChanged": "Turn state changed; queue refreshed."
+  },
+  "service": {
+    "offlineTitle": "No Internet Connection",
+    "offlineBody": "Offline mode active — Mushaf, Azkar, Tasbeeh, and downloaded recitations remain available.",
+    "maintenanceTitle": "Server Update in Progress",
+    "maintenanceBody": "We are updating backend services. Maqraa and sync will resume automatically in a moment.",
+    "retry": "Retry",
+    "checking": "Checking..."
   }
 }

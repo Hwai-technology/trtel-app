@@ -118,21 +118,29 @@ jobs:
           GIT_SHA="${GITHUB_SHA::7}"
           BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
-          cat <<EOF > output/release.json
-          {
-            "appName": "Tarteel",
-            "version": "${APP_VERSION}",
-            "fileName": "tarteel-latest.apk",
-            "downloadUrl": "/downloads/tarteel-latest.apk",
-            "sizeBytes": ${APK_BYTES},
-            "sizeMB": "${APK_MB} MB",
-            "sha256": "${APK_SHA}",
-            "minAndroid": "Android 8.0+",
-            "signedBy": "Orivex Technology",
-            "commit": "${GIT_SHA}",
-            "builtAt": "${BUILT_AT}"
-          }
-          EOF
+          APK_SHA="$APK_SHA" APK_BYTES="$APK_BYTES" APK_MB="$APK_MB" GIT_SHA="$GIT_SHA" BUILT_AT="$BUILT_AT" node -e '
+            const fs = require("fs");
+            const app = require("./app.json").expo || {};
+            const policy = (app.extra && app.extra.releasePolicy) || {};
+            const manifest = {
+              appName: "Tarteel",
+              version: app.version || "1.0.0",
+              minVersion: policy.minVersion || "1.0.0",
+              forceUpdate: Boolean(policy.forceUpdate),
+              releaseNotesAr: policy.releaseNotesAr || "",
+              releaseNotesEn: policy.releaseNotesEn || "",
+              fileName: "tarteel-latest.apk",
+              downloadUrl: "/downloads/tarteel-latest.apk",
+              sizeBytes: Number(process.env.APK_BYTES),
+              sizeMB: `${process.env.APK_MB} MB`,
+              sha256: process.env.APK_SHA,
+              minAndroid: "Android 8.0+",
+              signedBy: "Orivex Technology",
+              commit: process.env.GIT_SHA,
+              builtAt: process.env.BUILT_AT,
+            };
+            fs.writeFileSync("output/release.json", JSON.stringify(manifest, null, 2) + "\n");
+          '
           cat output/release.json
 
       - name: Publish rolling 'latest' GitHub Release

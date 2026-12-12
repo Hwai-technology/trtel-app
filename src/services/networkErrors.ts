@@ -1,4 +1,9 @@
 import type { TranslationKey } from "@/i18n";
+import {
+  reportServiceMaintenance,
+  reportServiceOffline,
+  reportServiceOnline,
+} from "@/services/serviceStatusBus";
 
 export class AppNetworkError extends Error {
   readonly errorKey: TranslationKey;
@@ -13,8 +18,8 @@ export class AppNetworkError extends Error {
 }
 
 /**
- * Wrapper around `fetch` with automatic timeout via AbortController and
- * clean classification into localized TranslationKey error codes.
+ * Wrapper around `fetch` with automatic timeout via AbortController,
+ * global offline/maintenance status reporting, and clean localized error codes.
  */
 export async function fetchWithTimeout(
   url: string,
@@ -31,6 +36,21 @@ export async function fetchWithTimeout(
     });
 
     if (!response.ok) {
+      if (response.status === 503) {
+        reportServiceMaintenance();
+        throw new AppNetworkError(
+          "errors.maintenance",
+          "HTTP 503",
+          response.status,
+        );
+      }
+      if (response.status === 429) {
+        throw new AppNetworkError(
+          "errors.rateLimited",
+          "HTTP 429",
+          response.status,
+        );
+      }
       if (response.status >= 500) {
         throw new AppNetworkError(
           "errors.serverError",
@@ -38,6 +58,8 @@ export async function fetchWithTimeout(
           response.status,
         );
       }
+      // Server responded (4xx), so connectivity is healthy
+      reportServiceOnline();
       throw new AppNetworkError(
         "errors.serverError",
         `HTTP ${response.status}`,
@@ -45,6 +67,7 @@ export async function fetchWithTimeout(
       );
     }
 
+    reportServiceOnline();
     return response;
   } catch (err) {
     if (err instanceof AppNetworkError) {
@@ -53,6 +76,7 @@ export async function fetchWithTimeout(
     if (err instanceof Error && err.name === "AbortError") {
       throw new AppNetworkError("errors.timeout", "Request timed out");
     }
+    reportServiceOffline();
     throw new AppNetworkError(
       "errors.networkOffline",
       err instanceof Error ? err.message : "Network request failed",
@@ -74,7 +98,11 @@ export function classifyErrorKey(
   }
   if (err instanceof Error) {
     const msg = err.message.toLowerCase();
-    if (err.name === "AbortError" || msg.includes("timeout") || msg.includes("timed out")) {
+    if (
+      err.name === "AbortError" ||
+      msg.includes("timeout") ||
+      msg.includes("timed out")
+    ) {
       return "errors.timeout";
     }
     if (

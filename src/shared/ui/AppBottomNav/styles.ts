@@ -46,8 +46,12 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   label: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.medium,
     fontSize: 10.5,
+    lineHeight: 16,
+    paddingHorizontal: 2,
+    textAlign: "center",
     color: THEME.colors.textSecondary,
   },
   labelActive: {

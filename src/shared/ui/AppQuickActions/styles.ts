@@ -20,8 +20,11 @@ export const styles = StyleSheet.create({
   },
 
   label: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.medium,
     fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 4,
     color: THEME.colors.textSecondary,
     textAlign: "center",
   },

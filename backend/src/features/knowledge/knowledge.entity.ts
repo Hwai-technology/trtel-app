@@ -33,5 +33,7 @@ export interface AppVersionConfigEntity {
   forceUpdate: boolean;
   updateUrlAndroid: string;
   updateUrlIos: string;
+  releaseNotesAr?: string;
+  releaseNotesEn?: string;
   updatedAt: number;
 }

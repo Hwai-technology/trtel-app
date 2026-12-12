@@ -8,8 +8,9 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    height: 34,
-    paddingHorizontal: 14,
+    minHeight: 36,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
@@ -23,7 +24,10 @@ export const styles = StyleSheet.create({
   },
   text: {
     fontFamily: THEME.typography.fontFamily.medium,
-    fontSize: 12,
+    fontSize: 12.5,
+    lineHeight: 19,
+    paddingHorizontal: 4,
+    textAlign: "center",
     color: THEME.colors.textSecondary,
   },
   textActive: {

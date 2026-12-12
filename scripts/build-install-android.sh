@@ -83,21 +83,30 @@ if [ "$MODE" = "release" ]; then
   APK_MB="$(awk "BEGIN {printf \"%.1f\", ${APK_BYTES} / 1048576}")"
   GIT_SHA="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo "local")"
   BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-  cat <<EOF > "$OUTPUT_DIR/release.json"
-{
-  "appName": "Tarteel",
-  "version": "${APP_VERSION}",
-  "fileName": "tarteel-latest.apk",
-  "downloadUrl": "/downloads/tarteel-latest.apk",
-  "sizeBytes": ${APK_BYTES},
-  "sizeMB": "${APK_MB} MB",
-  "sha256": "${APK_SHA}",
-  "minAndroid": "Android 8.0+",
-  "signedBy": "Orivex Technology",
-  "commit": "${GIT_SHA}",
-  "builtAt": "${BUILT_AT}"
-}
-EOF
+  ROOT_DIR="$ROOT_DIR" OUTPUT_DIR="$OUTPUT_DIR" APK_SHA="$APK_SHA" APK_BYTES="$APK_BYTES" APK_MB="$APK_MB" GIT_SHA="$GIT_SHA" BUILT_AT="$BUILT_AT" node -e '
+    const fs = require("fs");
+    const path = require("path");
+    const app = require(path.join(process.env.ROOT_DIR, "app.json")).expo || {};
+    const policy = (app.extra && app.extra.releasePolicy) || {};
+    const manifest = {
+      appName: "Tarteel",
+      version: app.version || "1.0.0",
+      minVersion: policy.minVersion || "1.0.0",
+      forceUpdate: Boolean(policy.forceUpdate),
+      releaseNotesAr: policy.releaseNotesAr || "",
+      releaseNotesEn: policy.releaseNotesEn || "",
+      fileName: "tarteel-latest.apk",
+      downloadUrl: "/downloads/tarteel-latest.apk",
+      sizeBytes: Number(process.env.APK_BYTES),
+      sizeMB: `${process.env.APK_MB} MB`,
+      sha256: process.env.APK_SHA,
+      minAndroid: "Android 8.0+",
+      signedBy: "Orivex Technology",
+      commit: process.env.GIT_SHA,
+      builtAt: process.env.BUILT_AT,
+    };
+    fs.writeFileSync(path.join(process.env.OUTPUT_DIR, "release.json"), JSON.stringify(manifest, null, 2) + "\n");
+  '
   chmod 644 "$OUTPUT_DIR/release.json"
   echo "[tarteel] Updated website download feed: $LATEST_APK + $OUTPUT_DIR/release.json"
 fi

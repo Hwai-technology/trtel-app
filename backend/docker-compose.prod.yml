@@ -45,12 +45,16 @@ services:
         condition: service_healthy
     expose:
       - "18410"
+    volumes:
+      - ../output:/app/release:ro
     # Optional: uncomment only if testing locally without Caddy
     # ports:
     #   - "127.0.0.1:18410:18410"
     environment:
       NODE_ENV: "production"
       PORT: "18410"
+      PUBLIC_SITE_URL: "${PUBLIC_SITE_URL:-https://trtel.orivex.eu}"
+      RELEASE_MANIFEST_PATH: "/app/release/release.json"
       MONGO_URI: "mongodb://tarteel-mongodb:27017/${MONGO_DB_NAME:-tarteel}"
       MONGO_DB_NAME: "${MONGO_DB_NAME:-tarteel}"
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set (>=32 chars) in .env.prod — run ./scripts/generate-secrets.sh}"

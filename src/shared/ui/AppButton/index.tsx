@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, Text } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { THEME } from "@/constants/theme";
 
@@ -48,11 +48,19 @@ export default function AppButton({
         <ActivityIndicator color={textColor} />
       ) : (
         <>
-          {iconPosition === "left" && icon}
-          <Text style={[styles.text, { color: textColor }]} numberOfLines={1}>
+          {iconPosition === "left" && icon ? (
+            <View style={styles.iconWrap}>{icon}</View>
+          ) : null}
+          <Text
+            style={[styles.text, { color: textColor }]}
+            maxFontSizeMultiplier={1.15}
+            textBreakStrategy="simple"
+          >
             {title}
           </Text>
-          {iconPosition === "right" && icon}
+          {iconPosition === "right" && icon ? (
+            <View style={styles.iconWrap}>{icon}</View>
+          ) : null}
         </>
       )}
     </Pressable>
