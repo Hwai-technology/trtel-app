@@ -27,6 +27,7 @@ export default function CustomAzkarScreen() {
   const { customAzkar, removeCustom } = useCustomAzkar();
 
   const [query, setQuery] = useState("");
+  const [renderNow] = useState(() => Date.now());
   const [menuId, setMenuId] = useState<string | null>(null);
   // الذكر اللي بدنا نحذفه (بنتركه محفوظ عشان نص النافذة ما يختفي وقت التسكير)
   const [deleteTarget, setDeleteTarget] = useState<CustomDhikr | null>(null);
@@ -104,7 +105,7 @@ export default function CustomAzkarScreen() {
 }
             text={item.text}
             repeat={item.repeat}
-            isNew={Date.now() - item.createdAt < RECENT_MS}
+            isNew={renderNow - item.createdAt < RECENT_MS}
             menuOpen={menuId === item.id}
             onToggleMenu={() => setMenuId((cur) => (cur === item.id ? null : item.id))}
             onEdit={() => {
