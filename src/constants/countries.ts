@@ -109,6 +109,14 @@ export const COUNTRIES: CountryOption[] = buildAllCountries();
 export const DEFAULT_COUNTRY: CountryOption =
   COUNTRIES.find((c) => c.code === "SA") ?? COUNTRIES[0];
 
+export function findCountryByIsoCode(
+  isoCode?: string | null,
+): CountryOption | undefined {
+  const normalized = String(isoCode ?? "").trim().toUpperCase();
+  if (!normalized) return undefined;
+  return COUNTRIES.find((c) => c.code === normalized);
+}
+
 export function getCountryName(country: CountryOption, locale: Locale): string {
   return locale === "en" ? country.nameEn : country.nameAr;
 }

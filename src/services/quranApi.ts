@@ -132,10 +132,14 @@ async function fetchMadinahPageFromQuranCom(
     const words = Array.isArray(v.words) ? v.words : [];
 
     const wordTexts: string[] = [];
+    let wordPosition = 0;
     for (let i = 0; i < words.length; i++) {
       const w = words[i];
       const lineNumber = Number(w.line_number) || 1;
       const isEndMarker = w.char_type_name === "end";
+      if (!isEndMarker) {
+        wordPosition += 1;
+      }
       const rawText = String(w.text_uthmani ?? w.text ?? "").trim();
       const cleanText = sanitizeUthmanicText(rawText);
 
@@ -155,6 +159,7 @@ async function fetchMadinahPageFromQuranCom(
         id: `${surahId}-${ayahNumber}-${w.id ?? i}`,
         surahId,
         ayahNumber,
+        position: isEndMarker ? undefined : Number(w.position) || wordPosition,
         text: isEndMarker ? toArabicDigits(ayahNumber) : cleanText,
         isEndMarker,
       };
@@ -206,7 +211,7 @@ async function fetchMadinahPageFromQuranCom(
  */
 export async function fetchMushafPage(page: number): Promise<MushafPage> {
   const safePage = Math.min(604, Math.max(1, Math.floor(page)));
-  const cacheKey = `${STORAGE_KEYS.cache.mushafPagePrefix}v3:${safePage}`;
+  const cacheKey = `${STORAGE_KEYS.cache.mushafPagePrefix}v4:${safePage}`;
 
   return cachedFetch<MushafPage>(cacheKey, async () => {
     try {

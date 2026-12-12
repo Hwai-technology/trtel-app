@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
 import { Pause, Play, Square, Users } from "lucide-react-native";
 
 import type { ActiveTrack } from "@/context/QuranAudioContext";
@@ -45,6 +45,13 @@ export default function MiniPlayer({
       ]}
     >
       <View style={styles.miniPlayerInner}>
+        {track.reciterImageUrl ? (
+          <Image
+            source={{ uri: track.reciterImageUrl }}
+            style={{ width: 38, height: 38, borderRadius: 19 }}
+            resizeMode="cover"
+          />
+        ) : null}
         <View style={styles.miniTexts}>
           <Text style={styles.miniTitle} numberOfLines={1}>
             {track.surahName}

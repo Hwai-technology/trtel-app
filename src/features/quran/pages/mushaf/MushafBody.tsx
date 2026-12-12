@@ -70,6 +70,7 @@ type Props = {
   ayahActive: boolean;
   selectedKey: string | null;
   recitingKey: string | null;
+  recitingWordKey?: string | null;
   isBookmarked: (surahId: number, num: number) => boolean;
   onAyahPress: (ayah: Ayah) => void;
   onToggleChrome: () => void;
@@ -89,6 +90,7 @@ export default function MushafBody({
   ayahActive,
   selectedKey,
   recitingKey,
+  recitingWordKey,
   isBookmarked,
   onAyahPress,
   onToggleChrome,
@@ -223,8 +225,14 @@ export default function MushafBody({
                   >
                     {line.words.map((word) => {
                       const key = `${word.surahId}-${word.ayahNumber}`;
+                      const wordKey =
+                        word.position !== undefined
+                          ? `${word.surahId}-${word.ayahNumber}-${word.position}`
+                          : null;
                       const isSelected = ayahActive && key === selectedKey;
                       const isReciting = key === recitingKey;
+                      const isRecitingWord =
+                        Boolean(wordKey && recitingWordKey && wordKey === recitingWordKey);
                       const hasBookmark = isBookmarked(word.surahId, word.ayahNumber);
                       const targetAyah = ayahLookup.get(key);
 
@@ -276,6 +284,7 @@ export default function MushafBody({
                               lineHeight: Math.round(madinahFontSize * 1.48),
                             },
                             isReciting && styles.recitingAyah,
+                            isRecitingWord && styles.recitingWord,
                             isSelected && styles.selectedAyah,
                           ]}
                           onPress={onToggleChrome}

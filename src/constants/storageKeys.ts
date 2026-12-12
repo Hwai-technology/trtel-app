@@ -35,7 +35,11 @@ export const STORAGE_KEYS = {
   cache: {
     mushafPagePrefix: "tarteel:mushaf-page:v1:",
     tafsirPrefix: "tarteel:tafsir:v1:",
-    recitersList: "tarteel:reciters-list:v2",
+    recitersList: "tarteel:reciters-list:v3",
+    ayatTimingReads: "tarteel:ayat-timing-reads:v1",
+    ayatTimingPrefix: "tarteel:ayat-timing:v1:",
+    quranComRecitations: "tarteel:qurancom-recitations:v1",
+    quranComTimingPrefix: "tarteel:qurancom-timing:v1:",
     prayerTimesPrefix: "tarteel:prayer-times-cache:v1:",
     adhkarList: "tarteel:adhkar-hisn-api:v1",
   },

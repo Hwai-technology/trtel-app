@@ -8,6 +8,8 @@ export interface MushafWord {
   id: string;
   surahId: number;
   ayahNumber: number;
+  /** 1-based word index within the ayah (matches Quran.com v4 segment word indices) */
+  position?: number;
   text: string;
   isEndMarker: boolean;
 }

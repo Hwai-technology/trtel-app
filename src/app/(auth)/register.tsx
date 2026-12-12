@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -29,12 +29,14 @@ import AppInput from "@/shared/ui/AppInput";
 import AppPhoneInput from "@/shared/ui/AppPhoneInput";
 import {
   DEFAULT_COUNTRY,
+  findCountryByIsoCode,
   formatE164Phone,
   isValidPhoneForCountry,
   type CountryOption,
 } from "@/constants/countries";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
+import { usePrayerTimes } from "@/context/PrayerTimesContext";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
@@ -51,10 +53,11 @@ export default function RegisterScreen() {
     clearAuthError,
   } = useAuth();
   const { authContainer } = useResponsive();
+  const { location, refreshLocationAndTimes } = usePrayerTimes();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [country, setCountry] = useState<CountryOption>(DEFAULT_COUNTRY);
+  const [manualCountry, setManualCountry] = useState<CountryOption | null>(null);
   const [phoneLocal, setPhoneLocal] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -62,6 +65,22 @@ export default function RegisterScreen() {
   const [localErrorKey, setLocalErrorKey] = useState<TranslationKey | null>(
     null,
   );
+  const geoRequestedRef = useRef(false);
+
+  // Request device location once if not yet resolved so both country flag & prayer times use real GPS coordinates
+  useEffect(() => {
+    if (geoRequestedRef.current) return;
+    if (location.isFallback || !location.countryCode) {
+      geoRequestedRef.current = true;
+      void refreshLocationAndTimes();
+    }
+  }, [location.countryCode, location.isFallback, refreshLocationAndTimes]);
+
+  const detectedCountry = useMemo(
+    () => findCountryByIsoCode(location.countryCode),
+    [location.countryCode],
+  );
+  const country = manualCountry ?? detectedCountry ?? DEFAULT_COUNTRY;
 
   const roleOptions = [
     { label: t("auth.roleStudent"), value: "student" },
@@ -185,7 +204,7 @@ export default function RegisterScreen() {
               </Text>
               <AppPhoneInput
                 country={country}
-                onSelectCountry={setCountry}
+                onSelectCountry={setManualCountry}
                 value={phoneLocal}
                 onChangeText={(v) => {
                   clearAuthError();

@@ -117,6 +117,11 @@ export const styles = StyleSheet.create({
     color: "#035246",
     borderRadius: 5,
   },
+  recitingWord: {
+    backgroundColor: "#047464",
+    color: "#FFFFFF",
+    borderRadius: 5,
+  },
   madinahSurahCartouche: {
     width: "100%",
     flexDirection: "row-reverse",

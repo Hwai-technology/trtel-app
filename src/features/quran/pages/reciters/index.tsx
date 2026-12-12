@@ -22,8 +22,6 @@ import type { TranslationKey } from "@/i18n";
 import {
   getReciterMoshafs,
   matchesRiwayahFilter,
-  type Reciter,
-  type ReciterMoshaf,
   type RiwayahFilter,
 } from "@/services/recitersApi";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -90,10 +88,27 @@ export default function RecitersPage() {
   const [reciterFilter, setReciterFilter] = useState<ReciterFilter>("all");
   const [riwayahFilter, setRiwayahFilter] = useState<RiwayahFilter>("all");
   const [query, setQuery] = useState("");
-  const [selectedReciter, setSelectedReciter] = useState<Reciter | null>(null);
-  const [selectedInitialMoshaf, setSelectedInitialMoshaf] = useState<
-    ReciterMoshaf | undefined
+  const [selectedReciterId, setSelectedReciterId] = useState<number | null>(
+    null,
+  );
+  const [selectedInitialMoshafId, setSelectedInitialMoshafId] = useState<
+    number | undefined
   >(undefined);
+
+  // Derive live reciter & moshaf from canonical catalog so async refreshes never leave stale snapshots
+  const selectedReciter = useMemo(
+    () =>
+      selectedReciterId !== null
+        ? reciters.find((r) => r.id === selectedReciterId) ?? null
+        : null,
+    [reciters, selectedReciterId],
+  );
+  const selectedInitialMoshaf = useMemo(() => {
+    if (!selectedReciter || selectedInitialMoshafId === undefined) return undefined;
+    return getReciterMoshafs(selectedReciter).find(
+      (m) => m.id === selectedInitialMoshafId,
+    );
+  }, [selectedInitialMoshafId, selectedReciter]);
 
   useEffect(() => {
     if (
@@ -140,8 +155,8 @@ export default function RecitersPage() {
         reciter={selectedReciter}
         initialMoshaf={selectedInitialMoshaf}
         onBackToList={() => {
-          setSelectedReciter(null);
-          setSelectedInitialMoshaf(undefined);
+          setSelectedReciterId(null);
+          setSelectedInitialMoshafId(undefined);
         }}
       />
     );
@@ -279,13 +294,21 @@ export default function RecitersPage() {
               <Pressable
                 style={styles.reciterCard}
                 onPress={() => {
-                  setSelectedReciter(item);
-                  setSelectedInitialMoshaf(matchedMoshaf);
+                  setSelectedReciterId(item.id);
+                  setSelectedInitialMoshafId(matchedMoshaf.id);
                 }}
               >
                 <View style={styles.reciterRight}>
                   <View style={styles.letterAvatar}>
-                    <Text style={styles.letterText}>{item.letter}</Text>
+                    {item.imageUrl ? (
+                      <Image
+                        source={{ uri: item.imageUrl }}
+                        style={{ width: 42, height: 42, borderRadius: 21 }}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Text style={styles.letterText}>{item.letter}</Text>
+                    )}
                   </View>
                   <View style={styles.reciterTexts}>
                     <View style={styles.reciterNameRow}>

@@ -59,6 +59,7 @@
     "backend:build": "npm run build --prefix backend",
     "backend:seed": "npm run seed --prefix backend",
     "typecheck": "npx tsc --noEmit && npm run typecheck --prefix backend",
+    "test:audio": "npx tsc -p scripts/tests/tsconfig.json && node --test /tmp/tarteel-audio-tests/scripts/tests/recitation-identity.test.js",
     "icons:generate": "bash ./scripts/generate-icons.sh",
     "lint": "expo lint"
   },

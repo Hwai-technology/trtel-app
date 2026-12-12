@@ -23,6 +23,7 @@ import { useNotes } from "@/context/NotesContext";
 import { useBookmarks } from "@/context/BookmarksContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useQuranAudio } from "@/context/QuranAudioContext";
+import { resolveActiveTimingPosition } from "@/services/recitationIdentity";
 import { useResponsive } from "@/hooks/useResponsive";
 import AppBar from "@/shared/ui/AppBar";
 import AppFilterTabs from "@/shared/ui/AppFilterTabs";
@@ -71,6 +72,7 @@ export default function MushafPageView() {
   const { fontSize, setFontSize, t, formatDigits, locale } = useSettings();
   const {
     currentTrack,
+    activeTimings,
     isPlaying,
     isBuffering,
     currentTime,
@@ -170,22 +172,61 @@ export default function MushafPageView() {
     });
   };
 
-  // Live ayah highlighting: exact verse-by-verse when activeAyah is playing,
-  // or proportional real-time tracking across full-surah reciters (online & offline).
-  const recitingKey = useMemo(() => {
+  // Millisecond-accurate real-time ayah & word highlighting:
+  // 1. Exact verse-by-verse activeAyah (+ Quran.com word segments when available)
+  // 2. Exact MP3Quran / Quran.com millisecond timing table matched to the active reciter & moshaf
+  // 3. Fallback ratio ONLY when the reciter has no published timing table
+  const liveRecitingPosition = useMemo(() => {
     if (activeAyah) {
-      return `${activeAyah.surahId}-${activeAyah.ayahNumber}`;
+      if (
+        activeTimings &&
+        activeTimings.surahId === activeAyah.surahId &&
+        activeTimings.source === "qurancom"
+      ) {
+        const entry = activeTimings.ayahs.find(
+          (a) => a.ayahNumber === activeAyah.ayahNumber,
+        );
+        if (entry?.segments && entry.segments.length > 0) {
+          // Verse audio playback currentTime starts at 0 relative to the ayah start
+          const relativeMs = entry.startMs + currentTime * 1000 + 80;
+          const pos = resolveActiveTimingPosition(activeTimings, relativeMs, 0);
+          if (pos && pos.ayahNumber === activeAyah.ayahNumber) {
+            return pos;
+          }
+        }
+      }
+      return activeAyah;
     }
-    if (!currentTrack || !isPlaying || duration <= 0) return null;
+
+    if (!currentTrack || !isPlaying) return null;
+
+    if (
+      activeTimings &&
+      activeTimings.surahId === currentTrack.surahId &&
+      activeTimings.reciterId === currentTrack.reciterId &&
+      activeTimings.moshafId === currentTrack.moshafId
+    ) {
+      return resolveActiveTimingPosition(activeTimings, currentTime * 1000, 80);
+    }
+
+    if (duration <= 0) return null;
     const trackSurah = SURAHS.find((s) => s.id === currentTrack.surahId);
     if (!trackSurah) return null;
-    const ratio = Math.min(0.9999, Math.max(0, currentTime / duration));
+    const ratio = Math.min(0.9999, Math.max(0, (currentTime + 0.08) / duration));
     const approxAyah = Math.min(
       trackSurah.versesCount,
       Math.max(1, Math.floor(ratio * trackSurah.versesCount) + 1),
     );
-    return `${currentTrack.surahId}-${approxAyah}`;
-  }, [activeAyah, currentTime, currentTrack, duration, isPlaying]);
+    return { surahId: currentTrack.surahId, ayahNumber: approxAyah };
+  }, [activeAyah, activeTimings, currentTime, currentTrack, duration, isPlaying]);
+
+  const recitingKey = liveRecitingPosition
+    ? `${liveRecitingPosition.surahId}-${liveRecitingPosition.ayahNumber}`
+    : null;
+  const recitingWordKey =
+    liveRecitingPosition && liveRecitingPosition.wordPosition !== undefined
+      ? `${liveRecitingPosition.surahId}-${liveRecitingPosition.ayahNumber}-${liveRecitingPosition.wordPosition}`
+      : null;
 
   const selectedAyah = mushafPage?.ayahs.find((a) => ayahKey(a) === selectedKey);
   const selectedSurahName =
@@ -266,18 +307,18 @@ export default function MushafPageView() {
     [pageNumber],
   );
 
-  // Auto-turn Mushaf page when verse-by-verse recitation advances past the current page
+  // Auto-turn Mushaf page when live timed recitation advances past the current page
   useEffect(() => {
-    if (!activeAyah || !mushafPage || mushafPage.ayahs.length === 0) return;
+    if (!liveRecitingPosition || !mushafPage || mushafPage.ayahs.length === 0) return;
     const sameSurahAyahs = mushafPage.ayahs.filter(
-      (a) => a.surahId === activeAyah.surahId,
+      (a) => a.surahId === liveRecitingPosition.surahId,
     );
     if (sameSurahAyahs.length === 0) return;
     const lastOnPage = sameSurahAyahs[sameSurahAyahs.length - 1];
-    if (activeAyah.ayahNumber > lastOnPage.number && pageNumber < 604) {
+    if (liveRecitingPosition.ayahNumber > lastOnPage.number && pageNumber < 604) {
       goToPage(pageNumber + 1);
     }
-  }, [activeAyah, goToPage, mushafPage, pageNumber]);
+  }, [goToPage, liveRecitingPosition, mushafPage, pageNumber]);
 
   // Horizontal swipe gesture for Mushaf page turning (RTL book: swipe right = next page, swipe left = previous page)
   const panResponder = useMemo(
@@ -361,6 +402,7 @@ export default function MushafPageView() {
             ayahActive={ayahActive}
             selectedKey={selectedKey}
             recitingKey={recitingKey}
+            recitingWordKey={recitingWordKey}
             isBookmarked={isAyahMarked}
             onAyahPress={handleAyahPress}
             onToggleChrome={toggleChrome}

@@ -19,6 +19,7 @@
   ],
   "exclude": [
     "backend",
+    "scripts/tests",
     "node_modules"
   ]
 }

@@ -189,11 +189,17 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
         longitude: detected.longitude,
         city: detected.city,
         country: detected.country,
+        countryCode: detected.countryCode,
         isFallback: false,
       });
       if (detected.countryCode) {
         const autoMethod = resolveRegionalCalculationMethod(detected.countryCode);
-        if (location.isFallback && autoMethod !== prefs.method) {
+        const regionChanged =
+          location.isFallback ||
+          !location.countryCode ||
+          location.countryCode.toUpperCase() !==
+            detected.countryCode.toUpperCase();
+        if (regionChanged && autoMethod !== prefs.method) {
           nextMethod = autoMethod;
           setPrefs((prev) => ({ ...prev, method: autoMethod }));
         }
@@ -208,8 +214,13 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
 
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    // Auto-detect real location (e.g. Spain / Europe) if still on fallback OR if today's timings aren't cached
-    if (location.isFallback || !prayerData || prayerData.dateKey !== todayKey) {
+    // Auto-detect real location (e.g. Spain / Europe) if still on fallback, missing countryCode, OR today's timings aren't cached
+    if (
+      location.isFallback ||
+      !location.countryCode ||
+      !prayerData ||
+      prayerData.dateKey !== todayKey
+    ) {
       void refreshLocationAndTimes();
     } else {
       void scheduleAdhanNotifications(
@@ -223,6 +234,7 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
     dataLoaded,
     locLoaded,
     locale,
+    location.countryCode,
     location.isFallback,
     prayerData,
     prefs.muezzinId,

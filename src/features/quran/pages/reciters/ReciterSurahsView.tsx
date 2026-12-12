@@ -76,6 +76,7 @@ export default function ReciterSurahsView({
     isPlaying,
     isBuffering,
     error,
+    selectRecitation,
     toggleFavoriteReciter,
     isFavoriteReciter,
     toggleSavedRecording,
@@ -147,7 +148,10 @@ export default function ReciterSurahsView({
                       styles.moshafChip,
                       active && styles.moshafChipActive,
                     ]}
-                    onPress={() => setSelectedMoshaf(m)}
+                    onPress={() => {
+                      setSelectedMoshaf(m);
+                      selectRecitation(reciter.id, m.id);
+                    }}
                   >
                     <Text
                       style={[

@@ -60,7 +60,7 @@ export default function ReciterPickerSheet({
     reciters,
     loadingReciters,
     favoriteReciterIds,
-    lastReciterChoice,
+    selectedRecitation,
     error,
     clearError,
     playSurah,
@@ -80,18 +80,17 @@ export default function ReciterPickerSheet({
       : `سورة ${surah.name}`
     : "";
 
+  // Exact match only from canonical selectedRecitation — never silently substitutes another Riwayah
   const lastUsed = useMemo(() => {
-    if (!lastReciterChoice || !surahId) return null;
-    const reciter = reciters.find((r) => r.id === lastReciterChoice.reciterId);
-    if (!reciter) return null;
-    const moshafs = getReciterMoshafs(reciter);
-    const moshaf =
-      moshafs.find((m) => m.id === lastReciterChoice.moshafId) ?? moshafs[0];
-    if (moshaf.surahList.length > 0 && !moshaf.surahList.includes(surahId)) {
+    if (!selectedRecitation || !surahId) return null;
+    if (!selectedRecitation.moshaf.surahList.includes(surahId)) {
       return null;
     }
-    return { reciter, moshaf };
-  }, [lastReciterChoice, reciters, surahId]);
+    return {
+      reciter: selectedRecitation.reciter,
+      moshaf: selectedRecitation.moshaf,
+    };
+  }, [selectedRecitation, surahId]);
 
   const items = useMemo<PickerItem[]>(() => {
     if (!surahId) return [];
