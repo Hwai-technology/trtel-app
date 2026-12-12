@@ -96,6 +96,10 @@ export const styles = StyleSheet.create({
     borderColor: THEME.colors.primary,
     backgroundColor: "#DCEFE8",
   },
+  ayahMedallionReciting: {
+    borderColor: "#C9A24D",
+    backgroundColor: THEME.colors.primary,
+  },
   ayahMedallionText: {
     fontFamily: THEME.typography.fontFamily.bold,
     color: "#8A5A24",
@@ -104,6 +108,14 @@ export const styles = StyleSheet.create({
   },
   ayahMedallionTextBookmarked: {
     color: THEME.colors.primary,
+  },
+  ayahMedallionTextReciting: {
+    color: "#FFFFFF",
+  },
+  recitingAyah: {
+    backgroundColor: "#D6EFE5",
+    color: "#035246",
+    borderRadius: 5,
   },
   madinahSurahCartouche: {
     width: "100%",

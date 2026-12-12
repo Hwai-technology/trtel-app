@@ -78,6 +78,11 @@ export interface ActiveTrack {
   isOffline: boolean;
 }
 
+export interface ActiveRecitingAyah {
+  surahId: number;
+  ayahNumber: number;
+}
+
 export interface LastReciterChoice {
   reciterId: number;
   moshafId: number;
@@ -95,6 +100,9 @@ export interface QuranAudioContextValue {
   currentTrack: ActiveTrack | null;
   isPlaying: boolean;
   isBuffering: boolean;
+  currentTime: number;
+  duration: number;
+  activeAyah: ActiveRecitingAyah | null;
   errorKey: TranslationKey | null;
   error: string | null;
   clearError: () => void;
@@ -138,6 +146,7 @@ export interface QuranAudioContextValue {
     moshafId?: number,
     riwayah?: string,
   ) => Promise<void>;
+  playFromAyah: (surahId: number, ayahNumber: number) => Promise<void>;
   togglePlayPause: () => void;
   stopAudio: () => void;
 }

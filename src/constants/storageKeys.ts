@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   },
   quran: {
     bookmarks: "tarteel.bookmarks",
+    readingBookmark: "tarteel.readingBookmark",
     notes: "tarteel.notes",
     savedVerses: "tarteel.savedVerses",
     favReciters: "tarteel:fav-reciters",

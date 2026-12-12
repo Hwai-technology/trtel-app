@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { Bookmark } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
@@ -11,7 +11,8 @@ type MushafPageStripProps = {
   left: string;
   edge: "top" | "bottom";
   highlightCenter?: boolean;
-  bookmarked?: boolean; // ← جديد
+  bookmarked?: boolean;
+  onPressBookmark?: () => void;
 };
 
 export default function MushafPageStrip({
@@ -21,6 +22,7 @@ export default function MushafPageStrip({
   edge,
   highlightCenter = false,
   bookmarked = false,
+  onPressBookmark,
 }: MushafPageStripProps) {
   return (
     <View
@@ -31,18 +33,23 @@ export default function MushafPageStrip({
     >
       <Text style={[styles.text, styles.right]}>{right}</Text>
 
-      <View style={styles.centerGroup}>
-        {bookmarked && (
+      <Pressable
+        style={styles.centerGroup}
+        onPress={onPressBookmark}
+        disabled={!onPressBookmark}
+        hitSlop={8}
+      >
+        {(bookmarked || onPressBookmark) && (
           <Bookmark
             size={14}
-            color={THEME.colors.primary}
-            fill={THEME.colors.primary}
+            color={bookmarked ? THEME.colors.primary : THEME.colors.textSecondary}
+            fill={bookmarked ? THEME.colors.primary : "none"}
           />
         )}
         <Text style={[styles.text, highlightCenter && styles.centerHighlight]}>
           {center}
         </Text>
-      </View>
+      </Pressable>
 
       <Text style={[styles.text, styles.left]}>{left}</Text>
     </View>

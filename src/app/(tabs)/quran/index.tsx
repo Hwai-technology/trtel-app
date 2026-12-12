@@ -62,7 +62,7 @@ export default function QuranScreen() {
     stopAudio,
   } = useQuranAudio();
   const { notes } = useNotes();
-  const { bookmarks } = useBookmarks();
+  const { bookmarks, readingBookmark } = useBookmarks();
   const { savedVerses } = useSavedVerses();
 
   const [query, setQuery] = useState("");
@@ -126,7 +126,7 @@ export default function QuranScreen() {
     });
   }, [favoriteSurahIds, filter, query]);
 
-  const latestBookmark = bookmarks[0];
+  const latestBookmark = readingBookmark ?? bookmarks[0];
   const lastPage = latestBookmark?.page ?? 1;
   const lastSurahId = latestBookmark?.surahId ?? 1;
   const lastSurahName = latestBookmark

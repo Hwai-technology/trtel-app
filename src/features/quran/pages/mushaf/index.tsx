@@ -60,12 +60,23 @@ export default function MushafPageView() {
   const { page } = useLocalSearchParams<{ page: string }>();
   const { isSaved, toggleSaved } = useSavedVerses();
   const { addNote } = useNotes();
-  const { isBookmarked, toggleBookmark } = useBookmarks();
+  const {
+    isBookmarked,
+    toggleBookmark,
+    readingBookmark,
+    setReadingBookmark,
+    isReadingBookmark,
+    isPageReadingBookmark,
+  } = useBookmarks();
   const { fontSize, setFontSize, t, formatDigits, locale } = useSettings();
   const {
     currentTrack,
     isPlaying,
     isBuffering,
+    currentTime,
+    duration,
+    activeAyah,
+    playFromAyah,
     togglePlayPause,
     stopAudio,
   } = useQuranAudio();
@@ -106,8 +117,76 @@ export default function MushafPageView() {
   }));
 
   const effectiveFontSize = previewFontSize ?? fontSize;
+  const isAyahMarked = useCallback(
+    (surahId: number, num: number) =>
+      isBookmarked(surahId, num) || isReadingBookmark(surahId, num),
+    [isBookmarked, isReadingBookmark],
+  );
   const pageHasBookmark =
-    mushafPage?.ayahs.some((a) => isBookmarked(a.surahId, a.number)) ?? false;
+    isPageReadingBookmark(pageNumber) ||
+    (mushafPage?.ayahs.some((a) => isBookmarked(a.surahId, a.number)) ?? false);
+
+  const defaultSurahName = surah.name;
+
+  // Dynamically update the active reading marker whenever the user navigates to a page
+  useEffect(() => {
+    if (!mushafPage || mushafPage.ayahs.length === 0) return;
+    if (readingBookmark?.page === pageNumber) return;
+    const firstAyah = mushafPage.ayahs[0];
+    const firstSurahName =
+      SURAHS.find((s) => s.id === firstAyah.surahId)?.name ?? defaultSurahName;
+    setReadingBookmark({
+      surahId: firstAyah.surahId,
+      surahName: firstSurahName,
+      ayahNumber: firstAyah.number,
+      ayahText: firstAyah.text,
+      page: pageNumber,
+      juz: mushafPage.juz,
+      hizb: mushafPage.hizb,
+      quarter: mushafPage.quarter,
+    });
+  }, [
+    defaultSurahName,
+    mushafPage,
+    pageNumber,
+    readingBookmark?.page,
+    setReadingBookmark,
+  ]);
+
+  const handlePinCurrentPage = () => {
+    if (!mushafPage || mushafPage.ayahs.length === 0) return;
+    const firstAyah = mushafPage.ayahs[0];
+    const firstSurahName =
+      SURAHS.find((s) => s.id === firstAyah.surahId)?.name ?? defaultSurahName;
+    setReadingBookmark({
+      surahId: firstAyah.surahId,
+      surahName: firstSurahName,
+      ayahNumber: firstAyah.number,
+      ayahText: firstAyah.text,
+      page: pageNumber,
+      juz: mushafPage.juz,
+      hizb: mushafPage.hizb,
+      quarter: mushafPage.quarter,
+    });
+  };
+
+  // Live ayah highlighting: exact verse-by-verse when activeAyah is playing,
+  // or proportional real-time tracking across full-surah reciters (online & offline).
+  const recitingKey = useMemo(() => {
+    if (activeAyah) {
+      return `${activeAyah.surahId}-${activeAyah.ayahNumber}`;
+    }
+    if (!currentTrack || !isPlaying || duration <= 0) return null;
+    const trackSurah = SURAHS.find((s) => s.id === currentTrack.surahId);
+    if (!trackSurah) return null;
+    const ratio = Math.min(0.9999, Math.max(0, currentTime / duration));
+    const approxAyah = Math.min(
+      trackSurah.versesCount,
+      Math.max(1, Math.floor(ratio * trackSurah.versesCount) + 1),
+    );
+    return `${currentTrack.surahId}-${approxAyah}`;
+  }, [activeAyah, currentTime, currentTrack, duration, isPlaying]);
+
   const selectedAyah = mushafPage?.ayahs.find((a) => ayahKey(a) === selectedKey);
   const selectedSurahName =
     SURAHS.find((s) => s.id === selectedAyah?.surahId)?.name ?? surah.name;
@@ -187,6 +266,19 @@ export default function MushafPageView() {
     [pageNumber],
   );
 
+  // Auto-turn Mushaf page when verse-by-verse recitation advances past the current page
+  useEffect(() => {
+    if (!activeAyah || !mushafPage || mushafPage.ayahs.length === 0) return;
+    const sameSurahAyahs = mushafPage.ayahs.filter(
+      (a) => a.surahId === activeAyah.surahId,
+    );
+    if (sameSurahAyahs.length === 0) return;
+    const lastOnPage = sameSurahAyahs[sameSurahAyahs.length - 1];
+    if (activeAyah.ayahNumber > lastOnPage.number && pageNumber < 604) {
+      goToPage(pageNumber + 1);
+    }
+  }, [activeAyah, goToPage, mushafPage, pageNumber]);
+
   // Horizontal swipe gesture for Mushaf page turning (RTL book: swipe right = next page, swipe left = previous page)
   const panResponder = useMemo(
     () =>
@@ -222,6 +314,7 @@ export default function MushafPageView() {
           left={surahTitle}
           highlightCenter
           bookmarked={pageHasBookmark}
+          onPressBookmark={handlePinCurrentPage}
         />
 
         {loadingPage && !mushafPage ? (
@@ -267,7 +360,8 @@ export default function MushafPageView() {
             effectiveFontSize={effectiveFontSize}
             ayahActive={ayahActive}
             selectedKey={selectedKey}
-            isBookmarked={isBookmarked}
+            recitingKey={recitingKey}
+            isBookmarked={isAyahMarked}
             onAyahPress={handleAyahPress}
             onToggleChrome={toggleChrome}
           />
@@ -349,7 +443,7 @@ export default function MushafPageView() {
         onRepeatListen={() => {
           if (!selectedAyah) return;
           closePanel();
-          setPickerSurahId(selectedAyah.surahId);
+          void playFromAyah(selectedAyah.surahId, selectedAyah.number);
         }}
         onSaveNote={(text) => {
           if (!selectedAyah || !mushafPage) return;

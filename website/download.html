@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=5" />
+  <link rel="stylesheet" href="/css/style.css?v=6" />
 
   <script type="application/ld+json">
 {
@@ -145,8 +145,25 @@
       </div>
     </section>
 
-    <section class="section section-surface">
+    <section class="section section-surface" data-live-release="true">
       <div class="container">
+        <div class="live-release-strip" role="status" aria-live="polite">
+          <div class="live-release-info">
+            <span class="live-pulse" aria-hidden="true"></span>
+            <div class="live-release-text">
+              <strong data-i18n="dl.liveTitle">توزيع وبناء لحظي تلقائي (Rolling Live Releases)</strong>
+              <span data-i18n="dl.liveSub">مع كل تحديث جديد للتطبيق يُبنى ويُوقَّع ملف أندرويد (APK) تلقائياً ويظهر هنا مباشرة، كما يصلك إشعار بالتحديث داخل التطبيق دون الحاجة لروابط ثابتة.</span>
+            </div>
+          </div>
+          <div class="live-release-controls">
+            <span class="live-checked-pill">
+              <span data-i18n="dl.lastCheck">آخر فحص</span>:
+              <bdi dir="ltr" id="release-last-checked">—</bdi>
+            </span>
+            <button id="refresh-release-btn" class="release-refresh-btn" type="button" data-i18n="dl.refreshBtn">تحديث بيانات الإصدار</button>
+          </div>
+        </div>
+
         <div class="download-grid">
           <article class="store-card featured">
             <div>
@@ -154,12 +171,19 @@
                 <div class="store-icon">
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.5.5 0 0 0-.86-.5l-1.88 3.24a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 0 0-.86.5L6.4 9.48A10.75 10.75 0 0 0 1 18h22a10.75 10.75 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
                 </div>
-                <span class="status-pill live" data-i18n="dl.apkBadge">موقّع ومتاح الآن</span>
+                <span class="status-pill live" data-i18n="dl.apkBadge">بناء لحظي موقّع</span>
               </div>
               <h3 data-i18n="dl.apkTitle">تحميل حزمة أندرويد المباشرة</h3>
-              <p data-i18n="dl.apkDesc">نسخة أندرويد الرسمية (<bdi dir="ltr">APK</bdi>) موقّعة رقمياً بشهادة <bdi dir="ltr">Orivex Technology</bdi> ومفحوصة ببصمة <bdi dir="ltr">SHA-256</bdi> لتثبيت مباشر وآمن.</p>
+              <p data-i18n="dl.apkDesc">نسخة أندرويد الرسمية (<bdi dir="ltr">APK</bdi>) تُبنى وتُوقَّع تلقائياً مع كل تحديث جديد بشهادة <bdi dir="ltr">Orivex Technology</bdi> مع بصمة تحقق <bdi dir="ltr">SHA-256</bdi> لحظية.</p>
+              <div class="store-live-inline">
+                <bdi dir="ltr" data-release-version>v1.0.0</bdi>
+                <span class="sep">·</span>
+                <bdi dir="ltr" data-release-size>—</bdi>
+                <span class="sep">·</span>
+                <span data-release-date>—</span>
+              </div>
             </div>
-            <a class="btn btn-primary btn-block" href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download data-i18n="dl.apkBtn">تنزيل حزمة أندرويد الموقّعة الآن</a>
+            <a class="btn btn-primary btn-block" href="/downloads/tarteel-latest.apk" download="tarteel-latest.apk" data-apk-download data-i18n="dl.apkBtn">تنزيل أحدث إصدار موقّع الآن</a>
           </article>
 
           <article class="store-card">
@@ -192,27 +216,78 @@
         </div>
 
         <div class="release-meta">
+          <div class="release-meta-head">
+            <h3 data-i18n="meta.liveCardTitle">بيانات أحدث إصدار مبني تلقائياً (تُجلب لحظياً)</h3>
+            <span class="status-pill live" id="release-live-badge" data-i18n="meta.liveBadge">متصل بالتحديثات التلقائية</span>
+          </div>
+
           <div class="release-meta-grid">
             <div class="meta-item">
               <span data-i18n="meta.version">الإصدار الحالي</span>
               <strong id="release-version"><bdi dir="ltr">v1.0.0</bdi></strong>
             </div>
             <div class="meta-item">
+              <span data-i18n="meta.build">رقم البناء والنسخة</span>
+              <strong id="release-build"><bdi dir="ltr">—</bdi></strong>
+            </div>
+            <div class="meta-item">
               <span data-i18n="meta.size">حجم الحزمة</span>
               <strong id="release-size">—</strong>
             </div>
             <div class="meta-item">
-              <span data-i18n="meta.updated">تاريخ البناء</span>
+              <span data-i18n="meta.updated">تاريخ ووقت البناء</span>
               <strong id="release-date">—</strong>
             </div>
             <div class="meta-item">
               <span data-i18n="meta.signed">جهة التوقيع الرقمي</span>
               <strong id="release-signed"><bdi dir="ltr">Orivex Technology</bdi></strong>
             </div>
+            <div class="meta-item">
+              <span data-i18n="meta.channel">قناة التحديث</span>
+              <strong id="release-channel" data-i18n="meta.channelVal">بناء تلقائي مع كل رفع</strong>
+            </div>
           </div>
-          <div class="sha-box">
-            <span data-i18n="meta.sha">SHA-256</span>: <span id="release-sha256">Official digitally signed release</span>
+
+          <div class="release-notes-box" id="release-notes-box">
+            <span class="release-notes-label" data-i18n="meta.notesTitle">ما الجديد في هذا الإصدار</span>
+            <p class="release-notes-text" id="release-notes-text" data-i18n="meta.notesDefault">يتضمن أحدث تحسينات المصحف العثماني، التلاوات الصوتية، الأذكار، والمقرأة مع تحديث تلقائي مستمر.</p>
           </div>
+
+          <div class="sha-row">
+            <div class="sha-box">
+              <span data-i18n="meta.sha">SHA-256</span>: <span id="release-sha256">Official digitally signed release</span>
+            </div>
+            <button id="copy-sha-btn" class="sha-copy-btn" type="button" data-i18n="meta.copySha">نسخ SHA-256</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-text">
+            <span class="section-tag" data-i18n="pipe.tag">التحديث المستمر والتلقائي</span>
+            <h2 data-i18n="pipe.title">كيف تصلك التحديثات الجديدة لحظياً بدلاً من النسخ الثابتة؟</h2>
+            <p data-i18n="pipe.sub">لا يعتمد موقع ترتيل على ملفات ثابتة قديمة؛ بل يرتبط بمنظومة بناء ونشر تلقائية تضمن حصولك دائماً على أحدث نسخة موقّعة.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">01 / CI/CD</span></div>
+            <h3 data-i18n="pipe.c1t">بناء وتوقيع تلقائي مع كل رفع</h3>
+            <p data-i18n="pipe.c1d">عند كل تحسين أو إصلاح جديد على الفرع الرئيسي، تبدأ عملية بناء مؤتمتة لرفع رقم الإصدار وتوقيع حزمة أندرويد بشهادة Orivex Technology مع توليد بصمة SHA-256 فريدة.</p>
+          </article>
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">02 / LIVE SYNC</span></div>
+            <h3 data-i18n="pipe.c2t">تحديث فوري لصفحة التحميل</h3>
+            <p data-i18n="pipe.c2d">فور اكتمال البناء، تُزامَن الحزمة الجديدة وبيانات الإصدار تلقائياً مع trtel.orivex.eu/download ليظهر رقم الإصدار والحجم وملاحظات التحديث لحظياً في هذه الصفحة.</p>
+          </article>
+          <article class="card">
+            <div class="card-header-row"><span class="card-code">03 / IN-APP ALERT</span></div>
+            <h3 data-i18n="pipe.c3t">إشعار تلقائي داخل التطبيق على هاتفك</h3>
+            <p data-i18n="pipe.c3d">يتحقق التطبيق المثبّت على جهازك تلقائياً من توفر إصدار أحدث، ويُنبّهك لتنزيله وتثبيته مباشرة فوق النسخة الحالية مع الحفاظ الكامل على علاماتك وأذكارك وحسابك.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -329,6 +404,6 @@
       </div>
     </div>
   </footer>
-  <script src="/js/app.js?v=6" defer></script>
+  <script src="/js/app.js?v=7" defer></script>
 </body>
 </html>

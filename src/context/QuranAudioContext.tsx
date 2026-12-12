@@ -32,6 +32,7 @@ import {
   resolvePlayableUri,
 } from "@/services/quranDownloads";
 import type {
+  ActiveRecitingAyah,
   ActiveTrack,
   DownloadedSurah,
   LastReciterChoice,
@@ -41,7 +42,30 @@ import type {
   SavedRecording,
 } from "@/interfaces/quran/audio.interface";
 
-export type { ActiveTrack, DownloadedSurah, LastReciterChoice, SavedRecording };
+export type {
+  ActiveRecitingAyah,
+  ActiveTrack,
+  DownloadedSurah,
+  LastReciterChoice,
+  SavedRecording,
+};
+
+const AYAH_RECITER_EDITION = "ar.alafasy";
+const AYAH_RECITER_NAME = "مشاري راشد العفاسي";
+
+function getGlobalAyahNumber(surahId: number, ayahNumber: number): number {
+  let offset = 0;
+  for (const s of SURAHS) {
+    if (s.id === surahId) break;
+    offset += s.versesCount;
+  }
+  return offset + ayahNumber;
+}
+
+function buildAyahAudioUrl(surahId: number, ayahNumber: number): string {
+  const globalNumber = getGlobalAyahNumber(surahId, ayahNumber);
+  return `https://cdn.islamic.network/quran/audio/128/${AYAH_RECITER_EDITION}/${globalNumber}.mp3`;
+}
 
 const QuranAudioContext = createContext<QuranAudioContextValue | null>(null);
 
@@ -86,6 +110,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   const [currentTrack, setCurrentTrack] = useState<ActiveTrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [activeAyah, setActiveAyah] = useState<ActiveRecitingAyah | null>(null);
   const [errorKey, setErrorKey] = useState<TranslationKey | null>(null);
 
   const playerRef = useRef<AudioPlayer | null>(null);
@@ -93,6 +120,12 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
   const playRequestIdRef = useRef(0);
   const currentTrackRef = useRef<ActiveTrack | null>(null);
   const isPlayingRef = useRef(false);
+  const ayahQueueRef = useRef<{
+    surahId: number;
+    ayahNumber: number;
+    totalAyahs: number;
+  } | null>(null);
+  const playNextAyahRef = useRef<(() => void) | null>(null);
 
   currentTrackRef.current = currentTrack;
   isPlayingRef.current = isPlaying;
@@ -142,7 +175,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
     const player = createAudioPlayer(
       { uri },
       {
-        updateInterval: 500,
+        updateInterval: 250,
         keepAudioSessionActive: true,
         preferredForwardBufferDuration: 30,
       },
@@ -166,9 +199,20 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       }
 
       if (status.didJustFinish) {
+        if (ayahQueueRef.current && playNextAyahRef.current) {
+          playNextAyahRef.current();
+          return;
+        }
         setIsPlaying(false);
         setIsBuffering(false);
         return;
+      }
+
+      if (typeof status.currentTime === "number" && Number.isFinite(status.currentTime)) {
+        setCurrentTime(status.currentTime);
+      }
+      if (typeof status.duration === "number" && Number.isFinite(status.duration) && status.duration > 0) {
+        setDuration(status.duration);
       }
 
       setIsBuffering(Boolean(status.isBuffering && !status.playing));
@@ -316,11 +360,15 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
 
   const stopAudio = useCallback(() => {
     playRequestIdRef.current += 1;
+    ayahQueueRef.current = null;
     try {
       playerRef.current?.pause();
       playerRef.current?.clearLockScreenControls();
     } catch {}
     setCurrentTrack(null);
+    setActiveAyah(null);
+    setCurrentTime(0);
+    setDuration(0);
     setIsPlaying(false);
     setIsBuffering(false);
   }, []);
@@ -350,6 +398,10 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       }
 
       const requestId = ++playRequestIdRef.current;
+      ayahQueueRef.current = null;
+      setActiveAyah(null);
+      setCurrentTime(0);
+      setDuration(0);
       setErrorKey(null);
       setIsBuffering(true);
 
@@ -418,6 +470,79 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
     [playByKey, setLastReciterChoice],
   );
 
+  const playFromAyah = useCallback(
+    async (surahId: number, ayahNumber: number) => {
+      const surahInfo = SURAHS.find((s) => s.id === surahId);
+      const totalAyahs = surahInfo?.versesCount ?? ayahNumber;
+      const clampedAyah = Math.min(totalAyahs, Math.max(1, ayahNumber));
+
+      const requestId = ++playRequestIdRef.current;
+      ayahQueueRef.current = {
+        surahId,
+        ayahNumber: clampedAyah,
+        totalAyahs,
+      };
+      setActiveAyah({ surahId, ayahNumber: clampedAyah });
+      setCurrentTime(0);
+      setDuration(0);
+      setErrorKey(null);
+      setIsBuffering(true);
+
+      const surahName = getSurahDisplayName(surahId);
+      const uri = buildAyahAudioUrl(surahId, clampedAyah);
+
+      try {
+        await ensureAudioMode();
+        if (requestId !== playRequestIdRef.current) return;
+
+        const player = getOrCreatePlayer(uri);
+        if (requestId !== playRequestIdRef.current) return;
+
+        setCurrentTrack({
+          key: `ayah-${surahId}-${clampedAyah}`,
+          reciterId: 123,
+          reciterName: AYAH_RECITER_NAME,
+          riwayah: `الآية ${clampedAyah}`,
+          surahId,
+          surahName,
+          isOffline: false,
+        });
+
+        if (Platform.OS !== "web") {
+          try {
+            player.setActiveForLockScreen(true, {
+              title: `${surahName} · الآية ${clampedAyah}`,
+              artist: AYAH_RECITER_NAME,
+              albumTitle: "ترتيل",
+            });
+          } catch {}
+        }
+
+        player.play();
+        setIsPlaying(true);
+      } catch (err) {
+        if (requestId === playRequestIdRef.current) {
+          setErrorKey(classifyErrorKey(err, "errors.audioPlaybackFailed"));
+          stopAudio();
+        }
+      }
+    },
+    [ensureAudioMode, getOrCreatePlayer, stopAudio],
+  );
+
+  playNextAyahRef.current = () => {
+    const q = ayahQueueRef.current;
+    if (!q) return;
+    if (q.ayahNumber < q.totalAyahs) {
+      void playFromAyah(q.surahId, q.ayahNumber + 1);
+    } else {
+      ayahQueueRef.current = null;
+      setActiveAyah(null);
+      setIsPlaying(false);
+      setIsBuffering(false);
+    }
+  };
+
   const togglePlayPause = useCallback(() => {
     if (!playerRef.current) return;
     if (isPlayingRef.current) {
@@ -444,6 +569,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       currentTrack,
       isPlaying,
       isBuffering,
+      currentTime,
+      duration,
+      activeAyah,
       errorKey,
       error,
       clearError,
@@ -460,6 +588,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       isDownloaded,
       playSurah,
       playByKey,
+      playFromAyah,
       togglePlayPause,
       stopAudio,
     }),
@@ -475,6 +604,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       currentTrack,
       isPlaying,
       isBuffering,
+      currentTime,
+      duration,
+      activeAyah,
       errorKey,
       error,
       clearError,
@@ -491,6 +623,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       isDownloaded,
       playSurah,
       playByKey,
+      playFromAyah,
       togglePlayPause,
       stopAudio,
     ],

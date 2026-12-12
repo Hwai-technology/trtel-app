@@ -40,7 +40,7 @@
       "hero.stat4Lbl": "واجهة ثنائية اللغة بالكامل",
 
       "deck.eyebrow": "هيكل منظومة ترتيل الرسمية",
-      "deck.release": "الإصدار الحالي",
+      "deck.release": "أحدث بناء تلقائي",
       "deck.p1Title": "المصحف والتفسير والمكتبة",
       "deck.p1Desc": "رسم عثماني، تحكم بالخط، تفسير فوري، علامات مرجعية، آيات مفضلة، وخواطر شخصية.",
       "deck.p2Title": "القرّاء والمشغّل الصوتي",
@@ -108,25 +108,48 @@
       "tbl.r5c1": "متجر أبل وجوجل بلاي",
       "tbl.r5c2": "إصدارات المتاجر الرسمية لهواتف iPhone و iPad وأجهزة Android قيد التجهيز والمراجعة النهائية",
 
-      "dl.tag": "التحميل الرسمي والموثّق",
-      "dl.title": "تحميل تطبيق ترتيل الرسمي للأندرويد",
-      "dl.subtitle": "حمّل حزمة أندرويد الرسمية الموقّعة مباشرة من الموقع، بينما نستكمل النشر الرسمي على متجري أبل وجوجل بلاي.",
+      "dl.tag": "التحميل الرسمي اللحظي",
+      "dl.title": "تحميل أحدث إصدار رسمي من تطبيق ترتيل للأندرويد",
+      "dl.subtitle": "يُبنى ويُوقَّع إصدار أندرويد جديد تلقائياً مع كل تحديث على الفرع الرئيسي ليصلك هنا مباشرة، بينما نستكمل النشر على متجري أبل وجوجل بلاي.",
+      "dl.liveTitle": "توزيع وبناء لحظي تلقائي (Rolling Live Releases)",
+      "dl.liveSub": "مع كل تحديث جديد للتطبيق يُبنى ويُوقَّع ملف أندرويد (APK) تلقائياً ويظهر هنا مباشرة، كما يصلك إشعار بالتحديث داخل التطبيق دون الحاجة لروابط ثابتة.",
+      "dl.lastCheck": "آخر فحص",
+      "dl.refreshBtn": "تحديث بيانات الإصدار",
+      "dl.refreshing": "جاري التحقق...",
       "dl.guideBtn": "بيانات الإصدار وبصمة التحقق",
       "dl.apkTitle": "تحميل حزمة أندرويد المباشرة",
-      "dl.apkBadge": "موقّع ومتاح الآن",
-      "dl.apkDesc": "نسخة أندرويد الرسمية (APK) موقّعة رقمياً بشهادة Orivex Technology ومفحوصة ببصمة SHA-256 لتثبيت مباشر وآمن.",
-      "dl.apkBtn": "تنزيل حزمة أندرويد الموقّعة الآن",
+      "dl.apkBadge": "بناء لحظي موقّع",
+      "dl.apkDesc": "نسخة أندرويد الرسمية (APK) تُبنى وتُوقَّع تلقائياً مع كل تحديث جديد بشهادة Orivex Technology مع بصمة تحقق SHA-256 لحظية.",
+      "dl.apkBtn": "تنزيل أحدث إصدار موقّع الآن",
       "dl.appleTitle": "متجر أبل لأجهزة آيفون وآيباد",
       "dl.appleDesc": "إصدار iOS الرسمي في مراحل المراجعة والتجهيز النهائي للنشر على App Store بأعلى معايير الأداء.",
       "dl.googleTitle": "متجر جوجل بلاي",
       "dl.googleDesc": "الإدراج الرسمي على Google Play قادم قريباً لتوفير التحديثات التلقائية عبر المتجر لجميع مستخدمي أندرويد.",
       "dl.comingSoon": "قريباً",
       "dl.comingSoonBtn": "قريباً على المتجر الرسمي",
+      "meta.liveCardTitle": "بيانات أحدث إصدار مبني تلقائياً (تُجلب لحظياً)",
+      "meta.liveBadge": "متصل بالتحديثات التلقائية",
       "meta.version": "الإصدار الحالي",
+      "meta.build": "رقم البناء والنسخة",
       "meta.size": "حجم الحزمة",
-      "meta.updated": "تاريخ البناء",
+      "meta.updated": "تاريخ ووقت البناء",
       "meta.signed": "جهة التوقيع الرقمي",
+      "meta.channel": "قناة التحديث",
+      "meta.channelVal": "بناء تلقائي مع كل رفع",
+      "meta.notesTitle": "ما الجديد في هذا الإصدار",
+      "meta.notesDefault": "يتضمن أحدث تحسينات المصحف العثماني، التلاوات الصوتية، الأذكار، والمقرأة مع تحديث تلقائي مستمر.",
       "meta.sha": "SHA-256",
+      "meta.copySha": "نسخ SHA-256",
+      "meta.copied": "تم النسخ ✓",
+      "pipe.tag": "التحديث المستمر والتلقائي",
+      "pipe.title": "كيف تصلك التحديثات الجديدة لحظياً بدلاً من النسخ الثابتة؟",
+      "pipe.sub": "لا يعتمد موقع ترتيل على ملفات ثابتة قديمة؛ بل يرتبط بمنظومة بناء ونشر تلقائية تضمن حصولك دائماً على أحدث نسخة موقّعة.",
+      "pipe.c1t": "بناء وتوقيع تلقائي مع كل رفع",
+      "pipe.c1d": "عند كل تحسين أو إصلاح جديد على الفرع الرئيسي، تبدأ عملية بناء مؤتمتة لرفع رقم الإصدار وتوقيع حزمة أندرويد بشهادة Orivex Technology مع توليد بصمة SHA-256 فريدة.",
+      "pipe.c2t": "تحديث فوري لصفحة التحميل",
+      "pipe.c2d": "فور اكتمال البناء، تُزامَن الحزمة الجديدة وبيانات الإصدار تلقائياً مع trtel.orivex.eu/download ليظهر رقم الإصدار والحجم وملاحظات التحديث لحظياً في هذه الصفحة.",
+      "pipe.c3t": "إشعار تلقائي داخل التطبيق على هاتفك",
+      "pipe.c3d": "يتحقق التطبيق المثبّت على جهازك تلقائياً من توفر إصدار أحدث، ويُنبّهك لتنزيله وتثبيته مباشرة فوق النسخة الحالية مع الحفاظ الكامل على علاماتك وأذكارك وحسابك.",
       "steps.tag": "دليل التثبيت الآمن",
       "steps.title": "خطوات تثبيت حزمة أندرويد الموقّعة على هاتفك",
       "s1.title": "تنزيل الحزمة الرسمية",
@@ -460,7 +483,7 @@
       "hero.stat4Lbl": "Native RTL & LTR bilingual interface",
 
       "deck.eyebrow": "Official Tarteel Platform Architecture",
-      "deck.release": "Current Release",
+      "deck.release": "Latest Auto-Build",
       "deck.p1Title": "Mushaf, Tafsir & Library",
       "deck.p1Desc": "Uthmanic script, font controls, instant Tafsir, multi-bookmarks, favorites & reflections.",
       "deck.p2Title": "Reciters & Audio Player",
@@ -528,25 +551,48 @@
       "tbl.r5c1": "App Store & Google Play",
       "tbl.r5c2": "Official iOS and Android store listings currently in final preparation and review",
 
-      "dl.tag": "Official Verified Download",
-      "dl.title": "Download Official Tarteel for Android",
-      "dl.subtitle": "Download the digitally signed Android APK directly from our website while Apple App Store and Google Play listings are being finalized.",
+      "dl.tag": "Live Official Releases",
+      "dl.title": "Download the Latest Official Tarteel for Android",
+      "dl.subtitle": "Every release pushed to our main branch automatically builds and signs a fresh Android APK right here, while Apple App Store and Google Play listings are finalized.",
+      "dl.liveTitle": "Automated Rolling Live Releases",
+      "dl.liveSub": "Every update automatically compiles and signs a fresh Android APK that publishes here immediately, and installed apps notify you as soon as a newer build is ready.",
+      "dl.lastCheck": "Last checked",
+      "dl.refreshBtn": "Refresh Release Info",
+      "dl.refreshing": "Checking...",
       "dl.guideBtn": "Release Info & SHA-256",
       "dl.apkTitle": "Direct Signed Android APK",
-      "dl.apkBadge": "Signed & Available",
-      "dl.apkDesc": "Official Android release package (APK) digitally signed by Orivex Technology and verified with SHA-256 for direct, secure installation.",
-      "dl.apkBtn": "Download Signed Android APK Now",
+      "dl.apkBadge": "Live Auto-Signed Build",
+      "dl.apkDesc": "Official Android package (APK) automatically built and signed with Orivex Technology's certificate on every update, complete with a live SHA-256 checksum.",
+      "dl.apkBtn": "Download Latest Signed APK Now",
       "dl.appleTitle": "Apple App Store (iPhone & iPad)",
       "dl.appleDesc": "The official iOS release is currently in final review for publication on the Apple App Store.",
       "dl.googleTitle": "Google Play Store",
       "dl.googleDesc": "Official Google Play listing is coming soon for automatic store-managed Android updates.",
       "dl.comingSoon": "Coming Soon",
       "dl.comingSoonBtn": "Coming Soon on Store",
+      "meta.liveCardTitle": "Latest Auto-Built Release Metadata (Live Feed)",
+      "meta.liveBadge": "Live Continuous Updates",
       "meta.version": "Current Version",
+      "meta.build": "Build & Commit",
       "meta.size": "Package Size",
-      "meta.updated": "Build Date",
+      "meta.updated": "Built At",
       "meta.signed": "Signed By",
+      "meta.channel": "Release Channel",
+      "meta.channelVal": "Auto-built on every push",
+      "meta.notesTitle": "What's New in This Build",
+      "meta.notesDefault": "Includes the latest Uthmanic Mushaf, audio recitations, Azkar, and Maqraa improvements delivered continuously.",
       "meta.sha": "SHA-256",
+      "meta.copySha": "Copy SHA-256",
+      "meta.copied": "Copied ✓",
+      "pipe.tag": "Continuous Automated Delivery",
+      "pipe.title": "How Live Updates Reach You Automatically Instead of Static Builds",
+      "pipe.sub": "Tarteel's download portal never relies on stale static files—it is linked directly to our automated build & signing pipeline.",
+      "pipe.c1t": "Auto-Built & Signed on Every Push",
+      "pipe.c1d": "Every improvement pushed to main triggers an automated build that increments the version code, signs the APK with Orivex Technology's certificate, and generates a fresh SHA-256 hash.",
+      "pipe.c2t": "Instant Sync to the Download Portal",
+      "pipe.c2d": "As soon as the build completes, the signed APK and release metadata sync automatically to trtel.orivex.eu/download with live version, size, and release notes.",
+      "pipe.c3t": "Automatic In-App Update Notification",
+      "pipe.c3d": "Tarteel on your phone detects newer releases automatically and prompts you to install smoothly over your existing version while keeping all bookmarks, Azkar, and account data intact.",
       "steps.tag": "Safe Installation Guide",
       "steps.title": "How to Install the Signed Android APK",
       "s1.title": "Download the Official Package",
@@ -844,6 +890,87 @@
     }
   };
 
+  let cachedReleaseMeta = null;
+
+  function formatReleaseTimestamp(isoString, lang) {
+    if (!isoString) return "—";
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return isoString;
+    try {
+      return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "ar-EG", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(d);
+    } catch {
+      return d.toISOString().slice(0, 16).replace("T", " ");
+    }
+  }
+
+  function renderReleaseMeta(meta) {
+    if (!meta) return;
+    const lang = document.documentElement.lang === "en" ? "en" : "ar";
+    const dict = I18N[lang] || I18N.ar;
+
+    const versionLabel = meta.version ? `v${meta.version}` : "v1.0.0";
+    const versionEl = document.getElementById("release-version");
+    const buildEl = document.getElementById("release-build");
+    const sizeEl = document.getElementById("release-size");
+    const dateEl = document.getElementById("release-date");
+    const signedEl = document.getElementById("release-signed");
+    const shaEl = document.getElementById("release-sha256");
+    const notesTextEl = document.getElementById("release-notes-text");
+    const dlLinks = document.querySelectorAll("[data-apk-download]");
+
+    if (versionEl) versionEl.textContent = versionLabel;
+    document.querySelectorAll("[data-release-version]").forEach((el) => {
+      el.textContent = versionLabel;
+    });
+
+    if (buildEl) {
+      const parts = [];
+      if (meta.versionCode) parts.push(`Build #${meta.versionCode}`);
+      if (meta.commit) parts.push(meta.commit);
+      buildEl.textContent = parts.length > 0 ? parts.join(" · ") : "—";
+    }
+
+    if (sizeEl && meta.sizeMB) sizeEl.textContent = meta.sizeMB;
+    document.querySelectorAll("[data-release-size]").forEach((el) => {
+      if (meta.sizeMB) el.textContent = meta.sizeMB;
+    });
+
+    const formattedDate = formatReleaseTimestamp(meta.builtAt, lang);
+    if (dateEl) dateEl.textContent = formattedDate;
+    document.querySelectorAll("[data-release-date]").forEach((el) => {
+      el.textContent = formattedDate;
+    });
+
+    if (signedEl && meta.signedBy) signedEl.textContent = meta.signedBy;
+    if (shaEl && meta.sha256) shaEl.textContent = meta.sha256;
+
+    if (notesTextEl) {
+      const localizedNotes =
+        lang === "en"
+          ? meta.releaseNotesEn || meta.releaseNotesAr
+          : meta.releaseNotesAr || meta.releaseNotesEn;
+      notesTextEl.textContent = localizedNotes || dict["meta.notesDefault"];
+    }
+
+    if (meta.downloadUrl) {
+      const cacheTag = encodeURIComponent(
+        `${meta.version || "latest"}-${meta.commit || meta.versionCode || Date.now()}`
+      );
+      const sep = meta.downloadUrl.includes("?") ? "&" : "?";
+      const freshUrl = `${meta.downloadUrl}${sep}v=${cacheTag}`;
+      dlLinks.forEach((a) => {
+        a.setAttribute("href", freshUrl);
+        a.setAttribute("download", meta.fileName || "tarteel-latest.apk");
+      });
+    }
+  }
+
   function applyLang(lang) {
     const dict = I18N[lang] || I18N.ar;
     document.documentElement.lang = lang;
@@ -866,6 +993,10 @@
 
     const btn = document.getElementById("lang-toggle");
     if (btn) btn.textContent = dict.langLabel;
+
+    if (cachedReleaseMeta) {
+      renderReleaseMeta(cachedReleaseMeta);
+    }
   }
 
   function initLang() {
@@ -896,18 +1027,25 @@
 
   async function loadReleaseMeta() {
     const versionEl = document.getElementById("release-version");
-    const sizeEl = document.getElementById("release-size");
-    const dateEl = document.getElementById("release-date");
-    const signedEl = document.getElementById("release-signed");
-    const shaEl = document.getElementById("release-sha256");
+    const lastCheckedEl = document.getElementById("release-last-checked");
+    const refreshBtn = document.getElementById("refresh-release-btn");
     const dlLinks = document.querySelectorAll("[data-apk-download]");
     const FALLBACK_APK_URL =
       "https://github.com/Hwai-technology/trtel-app/releases/download/latest/tarteel-latest.apk";
 
     if (!versionEl && dlLinks.length === 0) return;
 
+    const lang = document.documentElement.lang === "en" ? "en" : "ar";
+    const dict = I18N[lang] || I18N.ar;
+    if (refreshBtn) {
+      refreshBtn.classList.add("loading");
+      refreshBtn.textContent = dict["dl.refreshing"];
+    }
+
     try {
-      const res = await fetch("/downloads/release.json", { cache: "no-store" });
+      const res = await fetch(`/downloads/release.json?ts=${Date.now()}`, {
+        cache: "no-store",
+      });
       if (!res.ok) {
         dlLinks.forEach((a) => {
           a.setAttribute("href", FALLBACK_APK_URL);
@@ -916,29 +1054,75 @@
         return;
       }
       const meta = await res.json();
+      cachedReleaseMeta = meta;
+      renderReleaseMeta(meta);
 
-      if (versionEl && meta.version) versionEl.textContent = `v${meta.version}`;
-      if (sizeEl && meta.sizeMB) sizeEl.textContent = meta.sizeMB;
-      if (dateEl && meta.builtAt) {
-        const d = new Date(meta.builtAt);
-        dateEl.textContent = Number.isNaN(d.getTime())
-          ? meta.builtAt
-          : d.toISOString().slice(0, 10);
-      }
-      if (signedEl && meta.signedBy) signedEl.textContent = meta.signedBy;
-      if (shaEl && meta.sha256) shaEl.textContent = meta.sha256;
-
-      if (meta.downloadUrl) {
-        dlLinks.forEach((a) => {
-          a.setAttribute("href", meta.downloadUrl);
-          a.setAttribute("download", meta.fileName || "tarteel-latest.apk");
-        });
+      if (lastCheckedEl) {
+        const now = new Date();
+        lastCheckedEl.textContent = now.toTimeString().slice(0, 8);
       }
     } catch {
       dlLinks.forEach((a) => {
         a.setAttribute("href", FALLBACK_APK_URL);
         a.removeAttribute("download");
       });
+    } finally {
+      if (refreshBtn) {
+        refreshBtn.classList.remove("loading");
+        const curLang = document.documentElement.lang === "en" ? "en" : "ar";
+        refreshBtn.textContent = (I18N[curLang] || I18N.ar)["dl.refreshBtn"];
+      }
+    }
+  }
+
+  function initReleaseControls() {
+    const refreshBtn = document.getElementById("refresh-release-btn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", () => {
+        void loadReleaseMeta();
+      });
+    }
+
+    const copyBtn = document.getElementById("copy-sha-btn");
+    const shaEl = document.getElementById("release-sha256");
+    if (copyBtn && shaEl) {
+      copyBtn.addEventListener("click", async () => {
+        const text = (shaEl.textContent || "").trim();
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          const curLang = document.documentElement.lang === "en" ? "en" : "ar";
+          const curDict = I18N[curLang] || I18N.ar;
+          copyBtn.classList.add("copied");
+          copyBtn.textContent = curDict["meta.copied"];
+          window.setTimeout(() => {
+            const resetLang = document.documentElement.lang === "en" ? "en" : "ar";
+            copyBtn.classList.remove("copied");
+            copyBtn.textContent = (I18N[resetLang] || I18N.ar)["meta.copySha"];
+          }, 2000);
+        } catch {
+          // Ignore clipboard errors gracefully
+        }
+      });
+    }
+
+    if (document.querySelector("[data-live-release]")) {
+      window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          void loadReleaseMeta();
+        }
+      }, 60000);
     }
   }
 
@@ -1063,6 +1247,7 @@
     initAiWidget();
     initLang();
     initMobileNav();
+    initReleaseControls();
     void loadReleaseMeta();
   });
 })();

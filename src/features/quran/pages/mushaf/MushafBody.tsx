@@ -69,6 +69,7 @@ type Props = {
   effectiveFontSize: number;
   ayahActive: boolean;
   selectedKey: string | null;
+  recitingKey: string | null;
   isBookmarked: (surahId: number, num: number) => boolean;
   onAyahPress: (ayah: Ayah) => void;
   onToggleChrome: () => void;
@@ -87,6 +88,7 @@ export default function MushafBody({
   effectiveFontSize,
   ayahActive,
   selectedKey,
+  recitingKey,
   isBookmarked,
   onAyahPress,
   onToggleChrome,
@@ -222,6 +224,7 @@ export default function MushafBody({
                     {line.words.map((word) => {
                       const key = `${word.surahId}-${word.ayahNumber}`;
                       const isSelected = ayahActive && key === selectedKey;
+                      const isReciting = key === recitingKey;
                       const hasBookmark = isBookmarked(word.surahId, word.ayahNumber);
                       const targetAyah = ayahLookup.get(key);
 
@@ -239,6 +242,7 @@ export default function MushafBody({
                                 borderRadius: badgeSize / 2,
                               },
                               hasBookmark && styles.ayahMedallionBookmarked,
+                              isReciting && styles.ayahMedallionReciting,
                               isSelected && styles.selectedAyah,
                             ]}
                             onPress={onToggleChrome}
@@ -251,6 +255,7 @@ export default function MushafBody({
                                 styles.ayahMedallionText,
                                 { fontSize: Math.max(10, Math.round(madinahFontSize * 0.54)) },
                                 hasBookmark && styles.ayahMedallionTextBookmarked,
+                                isReciting && styles.ayahMedallionTextReciting,
                               ]}
                               numberOfLines={1}
                             >
@@ -270,6 +275,7 @@ export default function MushafBody({
                               fontSize: madinahFontSize,
                               lineHeight: Math.round(madinahFontSize * 1.48),
                             },
+                            isReciting && styles.recitingAyah,
                             isSelected && styles.selectedAyah,
                           ]}
                           onPress={onToggleChrome}
@@ -354,13 +360,18 @@ export default function MushafBody({
               >
                 {"\u200F"}
                 {bodyAyahs.map((ayah) => {
-                  const isSelected = ayahActive && ayahKey(ayah) === selectedKey;
+                  const key = ayahKey(ayah);
+                  const isSelected = ayahActive && key === selectedKey;
+                  const isReciting = key === recitingKey;
                   const hasBookmark = isBookmarked(ayah.surahId, ayah.number);
 
                   return (
-                    <Text key={ayahKey(ayah)}>
+                    <Text key={key}>
                       <Text
-                        style={isSelected && styles.selectedAyah}
+                        style={[
+                          isReciting && styles.recitingAyah,
+                          isSelected && styles.selectedAyah,
+                        ]}
                         onPress={onToggleChrome}
                         onLongPress={() => onAyahPress(ayah)}
                       >

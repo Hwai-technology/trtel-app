@@ -90,7 +90,7 @@ export default function HomePage() {
   const dailySurahName = dailySurah
     ? getSurahLocalizedName(dailySurah, locale)
     : t("quran.surahPrefix", { name: String(dailyAyah.surahNumber) });
-  const { bookmarks } = useBookmarks();
+  const { bookmarks, readingBookmark } = useBookmarks();
   const { savedVerses } = useSavedVerses();
   const { notes } = useNotes();
   const { lastCategoryId, getStats } = useAzkarProgress();
@@ -103,7 +103,11 @@ export default function HomePage() {
 
   const { isMorning, greetingKey } = getGreetingInfo();
   const GreetingIcon = isMorning ? Sun : Moon;
-  const reading = getContinueReadingSummary(bookmarks[0], t, formatDigits);
+  const reading = getContinueReadingSummary(
+    readingBookmark ?? bookmarks[0],
+    t,
+    formatDigits,
+  );
 
   const { categories: adhkarCategories } = useAdhkarData();
   const activeAzkarCategory =

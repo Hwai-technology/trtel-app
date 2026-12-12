@@ -46,7 +46,7 @@ export function validateEmail(raw: unknown): string | null {
 
 export function validatePassword(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  if (raw.length < 6 || raw.length > 128 || raw.includes("\0")) return null;
+  if (raw.length < 8 || raw.length > 128 || raw.includes("\0")) return null;
   return raw;
 }
 

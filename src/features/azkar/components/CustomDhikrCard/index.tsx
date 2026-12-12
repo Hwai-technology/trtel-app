@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
+import { ChevronLeft, ChevronRight, Repeat, Sparkles } from "lucide-react-native";
 
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
@@ -6,15 +7,16 @@ import AppCardMenu from "@/shared/ui/AppCardMenu";
 
 import { styles } from "./styles";
 
-const BROWN = "#8A5A24";
+const GOLD_TEXT = "#8A5A24";
+const GOLD_ACCENT = "#C49746";
 
 const TONES = {
-  gray: { bg: "#EEEBE0", color: THEME.colors.textSecondary },
-  green: { bg: "#E3F1EC", color: THEME.colors.primary },
-  gold: { bg: "#F5E6C4", color: BROWN },
+  gray: { bg: "#F2EFE6", color: THEME.colors.textSecondary, accent: "#C6BFB0" },
+  green: { bg: "#E4F2ED", color: THEME.colors.primary, accent: THEME.colors.primary },
+  gold: { bg: "#F6E9CB", color: GOLD_TEXT, accent: GOLD_ACCENT },
 };
 
-// ١ ← رمادي، من ٢ لـ ٩٩ ← أخضر، ١٠٠ وأكثر ← ذهبي
+// ١ ← رمادي دافئ، من ٢ لـ ٩٩ ← زمردي، ١٠٠ وأكثر ← ذهبي
 function repeatTone(repeat: number) {
   if (repeat >= 100) return TONES.gold;
   if (repeat > 1) return TONES.green;
@@ -29,7 +31,7 @@ type CustomDhikrCardProps = {
   onToggleMenu: () => void;
   onEdit: () => void;
   onDelete: () => void;
-  onPress?: () => void; 
+  onPress?: () => void;
 };
 
 export default function CustomDhikrCard({
@@ -39,27 +41,34 @@ export default function CustomDhikrCard({
   menuOpen,
   onToggleMenu,
   onEdit,
-  onPress ,
+  onPress,
   onDelete,
 }: CustomDhikrCardProps) {
-  const { t, formatDigits } = useTranslation();
+  const { t, formatDigits, rowDirection, textAlign, isRTL } = useTranslation();
   const tone = repeatTone(repeat);
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
-      <View style={styles.topRow}>
-        <View style={styles.chips}>
-          <View style={[styles.chip, { backgroundColor: tone.bg }]}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.card,
+        { borderStartColor: tone.accent },
+        pressed && styles.cardPressed,
+      ]}
+      onPress={onPress}
+      accessibilityRole="button"
+    >
+      <View style={[styles.topRow, { flexDirection: rowDirection }]}>
+        <View style={[styles.chips, { flexDirection: rowDirection }]}>
+          <View style={[styles.chip, { backgroundColor: tone.bg, flexDirection: rowDirection }]}>
+            <Repeat size={12} color={tone.color} />
             <Text style={[styles.chipText, { color: tone.color }]}>
               {t("azkar.repeatLabel", { count: formatDigits(repeat) })}
             </Text>
           </View>
 
           {isNew && (
-            <View style={[styles.chip, { backgroundColor: TONES.gray.bg }]}>
-              <Text style={[styles.chipText, { color: TONES.gray.color }]}>
-                {t("azkar.recentlyAdded")}
-              </Text>
+            <View style={[styles.chip, styles.newChip]}>
+              <Text style={styles.newChipText}>{t("azkar.recentlyAdded")}</Text>
             </View>
           )}
         </View>
@@ -74,7 +83,19 @@ export default function CustomDhikrCard({
         />
       </View>
 
-      <Text style={styles.text}>{`«${text}»`}</Text>
+      <Text style={[styles.text, { textAlign }]}>{`«${text}»`}</Text>
+
+      <View style={[styles.cardFooter, { flexDirection: rowDirection }]}>
+        <View style={[styles.tapHint, { flexDirection: rowDirection }]}>
+          <Sparkles size={13} color={THEME.colors.primary} />
+          <Text style={styles.tapHintText}>{t("azkar.tapToTasbeeh")}</Text>
+        </View>
+        {isRTL ? (
+          <ChevronLeft size={16} color={THEME.colors.primary} />
+        ) : (
+          <ChevronRight size={16} color={THEME.colors.primary} />
+        )}
+      </View>
     </Pressable>
   );
 }

@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   View,
+  Text,
   Image,
+  Pressable,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -26,33 +28,42 @@ import FooterNote from "@/features/azkar/components/FooterNote";
 
 const TAB_BAR_HEIGHT = 64;
 const MAX_REPEAT = 9999;
+const REPEAT_PRESETS = [1, 3, 7, 33, 100] as const;
 
-// بيخلّي بس الأرقام (وبيحوّل العربية لإنجليزية)
 const onlyDigits = (value: string) => toEnglishDigits(value).replace(/\D/g, "");
 
 export default function CustomDhikrFormScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { t } = useTranslation();
+  const { t, formatDigits, rowDirection, textAlign } = useTranslation();
   const { customAzkar, addCustom, updateCustom } = useCustomAzkar();
 
   const editing = customAzkar.find((d) => d.id === id);
   const isEditing = editing !== undefined;
 
-  const [text, setText] = useState("");
-  const [repeat, setRepeat] = useState("");
+  const [hydratedId, setHydratedId] = useState<string | undefined>(editing?.id);
+  const [text, setText] = useState(() => editing?.text ?? "");
+  const [repeat, setRepeat] = useState(() =>
+    editing && editing.repeat > 1 ? String(editing.repeat) : "",
+  );
 
-  // بالتعديل: عبّي الحقول بالقيم الحالية (بس لما يتوفر الذكر)
-  useEffect(() => {
-    if (!editing) return;
+  // If customAzkar finishes hydrating from storage after mount, populate once cleanly
+  if (editing && hydratedId !== editing.id) {
+    setHydratedId(editing.id);
     setText(editing.text);
     setRepeat(editing.repeat > 1 ? String(editing.repeat) : "");
-  }, [editing?.id]);
+  }
+
+  const parsedRepeat = (() => {
+    const digits = onlyDigits(repeat);
+    if (digits === "") return 1;
+    const n = parseInt(digits, 10);
+    return Number.isNaN(n) ? 1 : n;
+  })();
 
   const canSave = text.trim().length > 0;
 
   const handleSave = () => {
-    // فاضي = مرة وحدة، وغير هيك بنضمن إنه بين ١ وأقصى حد
     const digits = onlyDigits(repeat);
     const repeatCount =
       digits === "" ? 1 : Math.min(Math.max(parseInt(digits, 10), 1), MAX_REPEAT);
@@ -92,28 +103,67 @@ export default function CustomDhikrFormScreen() {
             { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 },
           ]}
         >
-          <FormField label={t("azkar.dhikrTextLabel")} required>
-            <AppTextArea
-              variant="white"
-              minHeight={134}
-              value={text}
-              onChangeText={setText}
-              placeholder={t("azkar.dhikrTextPlaceholder")}
-            />
-          </FormField>
+          <View style={styles.formCard}>
+            <FormField label={t("azkar.dhikrTextLabel")} required>
+              <AppTextArea
+                variant="white"
+                minHeight={136}
+                value={text}
+                onChangeText={setText}
+                placeholder={t("azkar.dhikrTextPlaceholder")}
+              />
+            </FormField>
 
-          <FormField
-            label={t("azkar.repeatCountLabel")}
-            optionalLabel={t("azkar.optional")}
-            helperText={t("azkar.repeatHelper")}
-          >
-            <AppInput
-              value={repeat}
-              onChangeText={(value) => setRepeat(onlyDigits(value).slice(0, 4))}
-              placeholder={t("azkar.repeatPlaceholder")}
-              keyboardType="numeric"
-            />
-          </FormField>
+            <FormField
+              label={t("azkar.repeatCountLabel")}
+              optionalLabel={t("azkar.optional")}
+              helperText={t("azkar.repeatHelper")}
+            >
+              <AppInput
+                value={repeat}
+                onChangeText={(value) => setRepeat(onlyDigits(value).slice(0, 4))}
+                placeholder={t("azkar.repeatPlaceholder")}
+                keyboardType="numeric"
+              />
+            </FormField>
+
+            <View style={styles.presetsSection}>
+              <Text style={[styles.presetsLabel, { textAlign }]}>
+                {t("azkar.quickRepeatPresets")}
+              </Text>
+              <View style={[styles.presetsRow, { flexDirection: rowDirection }]}>
+                {REPEAT_PRESETS.map((preset) => {
+                  const active = parsedRepeat === preset;
+                  const label =
+                    preset === 1
+                      ? t("azkar.repeatOnce")
+                      : t("azkar.repeatTimes", { count: formatDigits(preset) });
+                  return (
+                    <Pressable
+                      key={preset}
+                      onPress={() => setRepeat(preset === 1 ? "" : String(preset))}
+                      style={({ pressed }) => [
+                        styles.presetChip,
+                        active && styles.presetChipActive,
+                        pressed && styles.presetChipPressed,
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text
+                        style={[
+                          styles.presetChipText,
+                          active && styles.presetChipTextActive,
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          </View>
 
           <InfoNote
             icon={<RefreshCw size={16} color={THEME.colors.primary} />}
@@ -146,12 +196,59 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    gap: 20,
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    gap: 18,
+  },
+  formCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 16,
+    gap: 18,
+    borderWidth: 1,
+    borderColor: "#E8E4D9",
+    ...THEME.shadows.small,
+  },
+  presetsSection: {
+    gap: 10,
+  },
+  presetsLabel: {
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 12,
+    lineHeight: 19,
+    color: THEME.colors.textSecondary,
+  },
+  presetsRow: {
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  presetChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: "#F5F3EB",
+    borderWidth: 1,
+    borderColor: "#E3DDD0",
+  },
+  presetChipActive: {
+    backgroundColor: THEME.colors.primary,
+    borderColor: THEME.colors.primary,
+  },
+  presetChipPressed: {
+    opacity: 0.85,
+  },
+  presetChipText: {
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 13,
+    lineHeight: 20,
+    color: THEME.colors.text,
+  },
+  presetChipTextActive: {
+    color: "#FFFFFF",
+    fontFamily: THEME.typography.fontFamily.bold,
   },
   spacer: {
     flex: 1,
-    minHeight: 24,
+    minHeight: 16,
   },
 });

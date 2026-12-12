@@ -20,7 +20,7 @@ export function validateLoginForm(
   if (!EMAIL_REGEX.test(cleanEmail)) {
     return "validation.invalidEmail";
   }
-  if (password.length < 6) {
+  if (password.length < 8) {
     return "validation.shortPassword";
   }
   return null;

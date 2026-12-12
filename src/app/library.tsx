@@ -35,7 +35,7 @@ const BROWN = "#8A5A24";
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
   const { t, formatDigits } = useTranslation();
-  const { bookmarks } = useBookmarks();
+  const { bookmarks, readingBookmark } = useBookmarks();
   const { savedVerses } = useSavedVerses();
   const { notes } = useNotes();
   const {
@@ -79,7 +79,7 @@ export default function LibraryScreen() {
     [favoriteSurahIds],
   );
 
-  const lastBookmark = bookmarks[0];
+  const lastBookmark = readingBookmark ?? bookmarks[0];
   const lastSaved = savedVerses[0];
   const lastNote = notes[0];
   const lastDownload = downloadsList[0];
