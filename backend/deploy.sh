@@ -58,12 +58,31 @@ fi
 echo "[deploy] Validating $COMPOSE_FILE with $ENV_FILE..."
 AUTO_SEED_ON_EMPTY=true docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" config --quiet
 
-# 4. Optional full reset (-r): wipe ONLY Tarteel containers + MongoDB volume
+# 4. Handle legacy/conflicting Tarteel containers from older compose project names
+cleanup_legacy_tarteel_containers() {
+  for cname in tarteel-backend tarteel-mongodb; do
+    if docker ps -a --format '{{.Names}}' | grep -qx "$cname"; then
+      local proj
+      proj="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$cname" 2>/dev/null || echo "")"
+      if [ "$RESET_ALL" -eq 1 ] || [ "$proj" != "tarteel-backend-stack" ]; then
+        echo "[deploy] Stopping & removing existing container '$cname' (project: '${proj:-none}')..."
+        docker rm -f "$cname" >/dev/null 2>&1 || true
+      fi
+    fi
+  done
+}
+
+# 5. Optional full reset (-r): wipe ONLY Tarteel containers + MongoDB volume
 if [ "$RESET_ALL" -eq 1 ]; then
   echo "[deploy] (-r) Removing Tarteel containers, internal network, and MongoDB volume..."
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" down -v --remove-orphans
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" down -v --remove-orphans || true
+  cleanup_legacy_tarteel_containers
+  docker network rm tarteel_db_net backend_tarteel_internal >/dev/null 2>&1 || true
+  docker volume rm tarteel_prod_mongo_data >/dev/null 2>&1 || true
   echo "[deploy] Rebuilding Tarteel backend image cleanly (--no-cache)..."
   AUTO_SEED_ON_EMPTY=true docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build --no-cache
+else
+  cleanup_legacy_tarteel_containers
 fi
 
 # 5. Start stack with automatic seeding enabled
