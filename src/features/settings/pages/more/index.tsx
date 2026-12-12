@@ -5,9 +5,21 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
-import { ChevronLeft, ChevronRight, CloudUpload, Fingerprint, Globe, HelpCircle, Info, LogOut, User, Volume2 } from "lucide-react-native";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CloudUpload,
+  Fingerprint,
+  Globe,
+  HelpCircle,
+  Info,
+  LogIn,
+  LogOut,
+  User,
+  UserPlus,
+  Volume2,
+} from "lucide-react-native";
 
-import { STORAGE_KEYS } from "@/constants/storageKeys";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { usePrayerTimes } from "@/context/PrayerTimesContext";
@@ -16,7 +28,6 @@ import { useSavedVerses } from "@/context/SavedVersesContext";
 import { useNotes } from "@/context/NotesContext";
 import { useQuranAudio } from "@/context/QuranAudioContext";
 import { useTranslation } from "@/context/SettingsContext";
-import { usePersistedState } from "@/hooks/usePersistedState";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import {
   authenticateWithBiometrics,
@@ -57,7 +68,18 @@ export default function MorePage() {
     writingDirection,
   } = useTranslation();
   const ChevronIcon = isRTL ? ChevronLeft : ChevronRight;
-  const { user, token, isAdmin, logout } = useAuth();
+  const {
+    user,
+    token,
+    isAuthenticated,
+    isGuest,
+    isAdmin,
+    logout,
+    exitGuestMode,
+    biometricEnabled,
+    enableBiometrics,
+    disableBiometrics,
+  } = useAuth();
   const { nextPrayer, location, isPlayingAdhan, playAdhan, stopAdhan } =
     usePrayerTimes();
   const { bookmarks } = useBookmarks();
@@ -69,10 +91,6 @@ export default function MorePage() {
     null,
   );
   const [cloudMessageError, setCloudMessageError] = useState(false);
-  const [biometricEnabled, setBiometricEnabled] = usePersistedState<boolean>(
-    STORAGE_KEYS.auth.biometricEnabled,
-    false,
-  );
   const [biometricMsgKey, setBiometricMsgKey] = useState<TranslationKey | null>(
     null,
   );
@@ -80,7 +98,7 @@ export default function MorePage() {
   const handleToggleBiometric = async (next: boolean) => {
     setBiometricMsgKey(null);
     if (!next) {
-      setBiometricEnabled(false);
+      disableBiometrics();
       setBiometricMsgKey("biometric.disabled");
       return;
     }
@@ -94,7 +112,7 @@ export default function MorePage() {
       t("common.cancel"),
     );
     if (ok) {
-      setBiometricEnabled(true);
+      enableBiometrics();
       setBiometricMsgKey("biometric.enabled");
     } else {
       setBiometricMsgKey("biometric.failed");
@@ -326,142 +344,146 @@ export default function MorePage() {
           </View>
         </View>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
-            {t("biometric.sectionTitle")}
-          </Text>
-          <View style={styles.card}>
-            <View
-              style={[
-                styles.row,
-                { flexDirection: rowDirection, justifyContent: "space-between" },
-              ]}
-            >
-              <View style={[styles.rowRight, { flexDirection: rowDirection }]}>
-                <View style={[styles.iconBox, { backgroundColor: "#E3F2ED" }]}>
-                  <Fingerprint size={18} color={THEME.colors.primary} />
-                </View>
-                <View style={[styles.rowTexts, { alignItems: alignStart }]}>
-                  <Text
-                    style={[styles.rowTitle, { textAlign, writingDirection }]}
-                  >
-                    {t("biometric.cardTitle")}
-                  </Text>
-                  <Text
-                    style={[styles.rowSubtitle, { textAlign, writingDirection }]}
-                    numberOfLines={2}
-                  >
-                    {t("biometric.cardSubtitle")}
-                  </Text>
-                </View>
-              </View>
+        {isAuthenticated ? (
+          <>
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
+                {t("biometric.sectionTitle")}
+              </Text>
+              <View style={styles.card}>
+                <View
+                  style={[
+                    styles.row,
+                    { flexDirection: rowDirection, justifyContent: "space-between" },
+                  ]}
+                >
+                  <View style={[styles.rowRight, { flexDirection: rowDirection }]}>
+                    <View style={[styles.iconBox, { backgroundColor: "#E3F2ED" }]}>
+                      <Fingerprint size={18} color={THEME.colors.primary} />
+                    </View>
+                    <View style={[styles.rowTexts, { alignItems: alignStart }]}>
+                      <Text
+                        style={[styles.rowTitle, { textAlign, writingDirection }]}
+                      >
+                        {t("biometric.cardTitle")}
+                      </Text>
+                      <Text
+                        style={[styles.rowSubtitle, { textAlign, writingDirection }]}
+                        numberOfLines={2}
+                      >
+                        {t("biometric.cardSubtitle")}
+                      </Text>
+                    </View>
+                  </View>
 
-              <Switch
-                value={biometricEnabled}
-                onValueChange={(v) => void handleToggleBiometric(v)}
-                trackColor={{ false: "#D9D6CC", true: THEME.colors.primary }}
-              />
+                  <Switch
+                    value={biometricEnabled}
+                    onValueChange={(v) => void handleToggleBiometric(v)}
+                    trackColor={{ false: "#D9D6CC", true: THEME.colors.primary }}
+                  />
+                </View>
+
+                {biometricMsgKey ? (
+                  <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
+                    <Text
+                      style={{
+                        fontFamily: THEME.typography.fontFamily.medium,
+                        fontSize: 12,
+                        textAlign,
+                        writingDirection,
+                        color: THEME.colors.primary,
+                      }}
+                    >
+                      {t(biometricMsgKey)}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
             </View>
 
-            {biometricMsgKey ? (
-              <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
-                <Text
-                  style={{
-                    fontFamily: THEME.typography.fontFamily.medium,
-                    fontSize: 12,
-                    textAlign,
-                    writingDirection,
-                    color: THEME.colors.primary,
-                  }}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
+                {t("cloud.sectionTitle")}
+              </Text>
+              <View style={styles.card}>
+                <View
+                  style={[
+                    styles.row,
+                    { flexDirection: rowDirection, justifyContent: "space-between" },
+                  ]}
                 >
-                  {t(biometricMsgKey)}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        </View>
+                  <View style={[styles.rowRight, { flexDirection: rowDirection }]}>
+                    <View style={[styles.iconBox, { backgroundColor: "#DFF0F6" }]}>
+                      <CloudUpload size={18} color="#1E5F74" />
+                    </View>
+                    <View style={[styles.rowTexts, { alignItems: alignStart }]}>
+                      <Text
+                        style={[styles.rowTitle, { textAlign, writingDirection }]}
+                      >
+                        {t("cloud.cardTitle")}
+                      </Text>
+                      <Text
+                        style={[styles.rowSubtitle, { textAlign, writingDirection }]}
+                        numberOfLines={2}
+                      >
+                        {t("cloud.cardSubtitle")}
+                      </Text>
+                    </View>
+                  </View>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
-            {t("cloud.sectionTitle")}
-          </Text>
-          <View style={styles.card}>
-            <View
-              style={[
-                styles.row,
-                { flexDirection: rowDirection, justifyContent: "space-between" },
-              ]}
-            >
-              <View style={[styles.rowRight, { flexDirection: rowDirection }]}>
-                <View style={[styles.iconBox, { backgroundColor: "#DFF0F6" }]}>
-                  <CloudUpload size={18} color="#1E5F74" />
-                </View>
-                <View style={[styles.rowTexts, { alignItems: alignStart }]}>
-                  <Text
-                    style={[styles.rowTitle, { textAlign, writingDirection }]}
-                  >
-                    {t("cloud.cardTitle")}
-                  </Text>
-                  <Text
-                    style={[styles.rowSubtitle, { textAlign, writingDirection }]}
-                    numberOfLines={2}
-                  >
-                    {t("cloud.cardSubtitle")}
-                  </Text>
-                </View>
-              </View>
-
-              <Pressable
-                onPress={() => void handleCloudSync()}
-                disabled={syncingCloud}
-                style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 7,
-                  borderRadius: 10,
-                  backgroundColor: THEME.colors.primary,
-                  opacity: syncingCloud ? 0.6 : 1,
-                }}
-              >
-                {syncingCloud ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text
+                  <Pressable
+                    onPress={() => void handleCloudSync()}
+                    disabled={syncingCloud}
                     style={{
-                      fontFamily: THEME.typography.fontFamily.bold,
-                      fontSize: 12,
-                      color: "#FFFFFF",
+                      paddingHorizontal: 12,
+                      paddingVertical: 7,
+                      borderRadius: 10,
+                      backgroundColor: THEME.colors.primary,
+                      opacity: syncingCloud ? 0.6 : 1,
                     }}
                   >
-                    {t("cloud.syncNow")}
-                  </Text>
-                )}
-              </Pressable>
-            </View>
+                    {syncingCloud ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <Text
+                        style={{
+                          fontFamily: THEME.typography.fontFamily.bold,
+                          fontSize: 12,
+                          color: "#FFFFFF",
+                        }}
+                      >
+                        {t("cloud.syncNow")}
+                      </Text>
+                    )}
+                  </Pressable>
+                </View>
 
-            {cloudMessageKey ? (
-              <View
-                style={{
-                  paddingHorizontal: 14,
-                  paddingBottom: 12,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: THEME.typography.fontFamily.medium,
-                    fontSize: 12,
-                    textAlign,
-                    writingDirection,
-                    color: cloudMessageError
-                      ? THEME.colors.errorText
-                      : THEME.colors.primary,
-                  }}
-                >
-                  {t(cloudMessageKey)}
-                </Text>
+                {cloudMessageKey ? (
+                  <View
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingBottom: 12,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: THEME.typography.fontFamily.medium,
+                        fontSize: 12,
+                        textAlign,
+                        writingDirection,
+                        color: cloudMessageError
+                          ? THEME.colors.errorText
+                          : THEME.colors.primary,
+                      }}
+                    >
+                      {t(cloudMessageKey)}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-            ) : null}
-          </View>
-        </View>
+            </View>
+          </>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
@@ -536,6 +558,98 @@ export default function MorePage() {
             </Pressable>
           </View>
         </View>
+
+        {isGuest ? (
+          <View style={styles.section}>
+            <View
+              style={[
+                styles.card,
+                {
+                  padding: 16,
+                  gap: 12,
+                  borderColor: "#CBE3DA",
+                  backgroundColor: "#F6FBF9",
+                },
+              ]}
+            >
+              <View style={[styles.rowRight, { flexDirection: rowDirection }]}>
+                <View style={[styles.iconBox, { backgroundColor: "#E3F2ED" }]}>
+                  <User size={18} color={THEME.colors.primary} />
+                </View>
+                <View style={[styles.rowTexts, { alignItems: alignStart }]}>
+                  <Text
+                    style={[styles.rowTitle, { textAlign, writingDirection }]}
+                  >
+                    {t("auth.guestBannerTitle")}
+                  </Text>
+                  <Text
+                    style={[styles.rowSubtitle, { textAlign, writingDirection }]}
+                  >
+                    {t("auth.guestBannerSubtitle")}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={{ flexDirection: rowDirection, gap: 10 }}>
+                <Pressable
+                  onPress={() => exitGuestMode("register")}
+                  style={{
+                    flex: 1,
+                    flexDirection: rowDirection,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    paddingVertical: 11,
+                    paddingHorizontal: 12,
+                    borderRadius: 10,
+                    backgroundColor: THEME.colors.primary,
+                  }}
+                >
+                  <UserPlus size={15} color="#FFFFFF" />
+                  <Text
+                    style={{
+                      fontFamily: THEME.typography.fontFamily.bold,
+                      fontSize: 12.5,
+                      lineHeight: 20,
+                      color: "#FFFFFF",
+                    }}
+                  >
+                    {t("auth.registerButton")}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => exitGuestMode("login")}
+                  style={{
+                    flex: 1,
+                    flexDirection: rowDirection,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    paddingVertical: 11,
+                    paddingHorizontal: 12,
+                    borderRadius: 10,
+                    backgroundColor: "#FFFFFF",
+                    borderWidth: 1,
+                    borderColor: "#CBE3DA",
+                  }}
+                >
+                  <LogIn size={15} color={THEME.colors.primary} />
+                  <Text
+                    style={{
+                      fontFamily: THEME.typography.fontFamily.bold,
+                      fontSize: 12.5,
+                      lineHeight: 20,
+                      color: THEME.colors.primary,
+                    }}
+                  >
+                    {t("auth.loginButton")}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        ) : null}
 
         {user ? (
           <View style={styles.section}>

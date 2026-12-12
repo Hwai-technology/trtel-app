@@ -18,17 +18,38 @@ import type {
   RegisterPayload,
 } from "@/interfaces/auth/auth.interface";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
-import { loginRequest, registerRequest } from "@/services/api/authApi";
-import { classifyErrorKey } from "@/services/networkErrors";
+import {
+  loginRequest,
+  refreshSessionRequest,
+  registerRequest,
+} from "@/services/api/authApi";
+import { authenticateWithBiometrics } from "@/services/biometricService";
+import { AppNetworkError, classifyErrorKey } from "@/services/networkErrors";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession, isLoaded] =
+  const [session, setSession, sessionLoaded] =
     usePersistedState<AuthSession | null>(STORAGE_KEYS.auth.session, null);
+  const [guestMode, setGuestMode, guestLoaded] = usePersistedState<boolean>(
+    STORAGE_KEYS.auth.guestMode,
+    false,
+  );
+  const [biometricEnabled, setBiometricEnabled, bioFlagLoaded] =
+    usePersistedState<boolean>(STORAGE_KEYS.auth.biometricEnabled, false);
+  const [biometricSession, setBiometricSession, bioSessionLoaded] =
+    usePersistedState<AuthSession | null>(
+      STORAGE_KEYS.auth.biometricSession,
+      null,
+    );
+  const [preferredAuthRoute, setPreferredAuthRoute] = useState<
+    "login" | "register"
+  >("login");
   const [authLoading, setAuthLoading] = useState(false);
   const [authErrorKey, setAuthErrorKey] = useState<TranslationKey | null>(null);
 
+  const isLoaded =
+    sessionLoaded && guestLoaded && bioFlagLoaded && bioSessionLoaded;
   const clearAuthError = useCallback(() => setAuthErrorKey(null), []);
 
   const login = useCallback(
@@ -38,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const nextSession = await loginRequest(payload);
         setSession(nextSession);
+        setGuestMode(false);
+        setPreferredAuthRoute("login");
+        if (biometricEnabled) {
+          setBiometricSession(nextSession);
+        }
         return true;
       } catch (err) {
         setAuthErrorKey(classifyErrorKey(err, "auth.invalidCredentials"));
@@ -46,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuthLoading(false);
       }
     },
-    [setSession],
+    [biometricEnabled, setBiometricSession, setGuestMode, setSession],
   );
 
   const register = useCallback(
@@ -56,6 +82,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const nextSession = await registerRequest(payload);
         setSession(nextSession);
+        setGuestMode(false);
+        setPreferredAuthRoute("login");
+        if (biometricEnabled) {
+          setBiometricSession(nextSession);
+        }
         return true;
       } catch (err) {
         setAuthErrorKey(classifyErrorKey(err, "auth.invalidInput"));
@@ -64,16 +95,93 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuthLoading(false);
       }
     },
-    [setSession],
+    [biometricEnabled, setBiometricSession, setGuestMode, setSession],
   );
 
   const logout = useCallback(async () => {
     setAuthErrorKey(null);
+    if (biometricEnabled && session) {
+      setBiometricSession(session);
+    }
+    setGuestMode(false);
+    setPreferredAuthRoute("login");
     setSession(null);
-  }, [setSession]);
+  }, [biometricEnabled, session, setBiometricSession, setGuestMode, setSession]);
+
+  const enterGuestMode = useCallback(() => {
+    setAuthErrorKey(null);
+    setGuestMode(true);
+  }, [setGuestMode]);
+
+  const exitGuestMode = useCallback(
+    (target: "login" | "register" = "login") => {
+      setAuthErrorKey(null);
+      setPreferredAuthRoute(target);
+      setGuestMode(false);
+    },
+    [setGuestMode],
+  );
+
+  const enableBiometrics = useCallback(() => {
+    setBiometricEnabled(true);
+    if (session) {
+      setBiometricSession(session);
+    }
+  }, [session, setBiometricEnabled, setBiometricSession]);
+
+  const disableBiometrics = useCallback(() => {
+    setBiometricEnabled(false);
+    setBiometricSession(null);
+  }, [setBiometricEnabled, setBiometricSession]);
+
+  const loginWithBiometric = useCallback(
+    async (promptTitle: string, cancelLabel?: string): Promise<boolean> => {
+      if (!biometricEnabled || !biometricSession?.token) {
+        setAuthErrorKey("biometric.sessionExpired");
+        return false;
+      }
+
+      setAuthErrorKey(null);
+      const verified = await authenticateWithBiometrics(promptTitle, cancelLabel);
+      if (!verified) {
+        setAuthErrorKey("biometric.failed");
+        return false;
+      }
+
+      setAuthLoading(true);
+      try {
+        const refreshed = await refreshSessionRequest(biometricSession.token);
+        setSession(refreshed);
+        setGuestMode(false);
+        setPreferredAuthRoute("login");
+        setBiometricSession(refreshed);
+        return true;
+      } catch (err) {
+        if (err instanceof AppNetworkError && err.status === 401) {
+          setBiometricSession(null);
+          setAuthErrorKey("biometric.sessionExpired");
+        } else {
+          setAuthErrorKey(classifyErrorKey(err, "biometric.failed"));
+        }
+        return false;
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [
+      biometricEnabled,
+      biometricSession,
+      setBiometricSession,
+      setGuestMode,
+      setSession,
+    ],
+  );
 
   const user = session?.user ?? null;
   const token = session?.token ?? null;
+  const isAuthenticated = Boolean(user && token);
+  const isGuest = !isAuthenticated && guestMode;
+  const canAccessApp = isAuthenticated || isGuest;
 
   useEffect(() => {
     if (token) {
@@ -86,26 +194,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       token,
       isLoaded,
-      isAuthenticated: Boolean(user && token),
+      isAuthenticated,
+      isGuest,
+      canAccessApp,
+      preferredAuthRoute,
       isAdmin: user?.role === "admin",
       isTeacher: user?.role === "teacher",
       authLoading,
       authErrorKey,
+      biometricEnabled,
+      biometricAccountEmail: biometricSession?.user?.email ?? null,
+      hasBiometricSession: Boolean(biometricSession?.token),
       clearAuthError,
       login,
       register,
       logout,
+      enterGuestMode,
+      exitGuestMode,
+      enableBiometrics,
+      disableBiometrics,
+      loginWithBiometric,
     }),
     [
       user,
       token,
       isLoaded,
+      isAuthenticated,
+      isGuest,
+      canAccessApp,
+      preferredAuthRoute,
       authLoading,
       authErrorKey,
+      biometricEnabled,
+      biometricSession,
       clearAuthError,
       login,
       register,
       logout,
+      enterGuestMode,
+      exitGuestMode,
+      enableBiometrics,
+      disableBiometrics,
+      loginWithBiometric,
     ],
   );
 

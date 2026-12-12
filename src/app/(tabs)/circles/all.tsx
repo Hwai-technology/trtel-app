@@ -21,6 +21,7 @@ import AppBar from "@/shared/ui/AppBar";
 import AppInput from "@/shared/ui/AppInput";
 import AppFilterTabs from "@/shared/ui/AppFilterTabs";
 import CircleCard from "@/features/circles/components/CircleCard";
+import MaqraaGuestGate from "@/features/circles/components/MaqraaGuestGate";
 
 const TAB_BAR_HEIGHT = 72;
 
@@ -35,11 +36,15 @@ const logo = (
 export default function AllCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { user, isTeacher, isAdmin } = useAuth();
+  const { user, isAuthenticated, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles: allCircles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  if (!isAuthenticated) {
+    return <MaqraaGuestGate />;
+  }
 
   const statusOptions = STATUS_FILTERS.map((opt) => ({
     label: t(opt.labelKey),

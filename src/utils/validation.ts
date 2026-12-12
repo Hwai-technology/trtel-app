@@ -9,6 +9,11 @@ export function hasInjectionAttempt(value: string): boolean {
   return INJECTION_REGEX.test(value);
 }
 
+export function isValidEmail(email: string): boolean {
+  const clean = email.trim();
+  return !hasInjectionAttempt(clean) && EMAIL_REGEX.test(clean);
+}
+
 export function validateLoginForm(
   email: string,
   password: string,

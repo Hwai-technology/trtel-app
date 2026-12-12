@@ -3,6 +3,11 @@ import Constants from "expo-constants";
 import { getApiBaseUrl } from "@/constants/api";
 import { fetchWithTimeout } from "@/services/networkErrors";
 
+const PUBLIC_DOWNLOAD_PAGE = "https://trtel.orivex.eu/download";
+const PUBLIC_RELEASE_MANIFEST = "https://trtel.orivex.eu/downloads/release.json";
+const GITHUB_RELEASE_MANIFEST =
+  "https://github.com/Hwai-technology/trtel-app/releases/download/latest/release.json";
+
 export interface AppVersionPolicy {
   minVersion: string;
   latestVersion: string;
@@ -42,21 +47,131 @@ export function compareSemver(a: string, b: string): number {
   return 0;
 }
 
+function isValidSemver(v: unknown): v is string {
+  return typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v.trim());
+}
+
+async function fetchPolicyFromHealth(base: string): Promise<AppVersionPolicy | null> {
+  try {
+    const res = await fetchWithTimeout(`${base}/health?ts=${Date.now()}`, undefined, 5000);
+    const json = (await res.json()) as {
+      ok?: boolean;
+      appVersion?: AppVersionPolicy;
+    };
+    if (json?.appVersion && isValidSemver(json.appVersion.latestVersion)) {
+      return json.appVersion;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPolicyFromVersionEndpoint(
+  base: string,
+): Promise<AppVersionPolicy | null> {
+  try {
+    const res = await fetchWithTimeout(
+      `${base}/app/version?ts=${Date.now()}`,
+      undefined,
+      5000,
+    );
+    const policy = (await res.json()) as AppVersionPolicy;
+    if (policy && isValidSemver(policy.latestVersion)) {
+      return policy;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPolicyFromPublicManifest(
+  url: string,
+): Promise<AppVersionPolicy | null> {
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetchWithTimeout(`${url}${sep}ts=${Date.now()}`, undefined, 5000);
+    const m = (await res.json()) as {
+      version?: string;
+      minVersion?: string;
+      forceUpdate?: boolean;
+      sizeMB?: string;
+      sha256?: string;
+      builtAt?: string;
+      releaseNotesAr?: string;
+      releaseNotesEn?: string;
+    };
+    if (!m || !isValidSemver(m.version)) return null;
+    return {
+      minVersion: isValidSemver(m.minVersion) ? m.minVersion : m.version,
+      latestVersion: m.version,
+      forceUpdate: true,
+      updateUrlAndroid: PUBLIC_DOWNLOAD_PAGE,
+      updateUrlIos: PUBLIC_DOWNLOAD_PAGE,
+      directApkUrl: "https://trtel.orivex.eu/downloads/tarteel-latest.apk",
+      apkSizeMB: m.sizeMB ?? null,
+      sha256: m.sha256 ?? null,
+      builtAt: m.builtAt ?? null,
+      releaseNotesAr: m.releaseNotesAr ?? null,
+      releaseNotesEn: m.releaseNotesEn ?? null,
+      releaseManifestVersion: m.version,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function pickNewestPolicy(
+  candidates: (AppVersionPolicy | null)[],
+): AppVersionPolicy | null {
+  let best: AppVersionPolicy | null = null;
+  for (const c of candidates) {
+    if (!c) continue;
+    if (!best || compareSemver(c.latestVersion, best.latestVersion) > 0) {
+      best = c;
+    }
+  }
+  return best;
+}
+
+/**
+ * Checks /health (which now includes live appVersion), /app/version, and public release manifests,
+ * picking the newest published release and strictly blocking older builds whenever a newer version exists.
+ */
 export async function checkAppVersion(): Promise<VersionCheckResult | null> {
   try {
     const base = getApiBaseUrl();
-    const res = await fetchWithTimeout(`${base}/app/version`, undefined, 6000);
-    const policy = (await res.json()) as AppVersionPolicy;
-    const currentVersion = getCurrentAppVersion();
+    const [healthPolicy, versionPolicy, siteManifest] = await Promise.all([
+      fetchPolicyFromHealth(base),
+      fetchPolicyFromVersionEndpoint(base),
+      fetchPolicyFromPublicManifest(PUBLIC_RELEASE_MANIFEST),
+    ]);
 
+    let policy = pickNewestPolicy([healthPolicy, versionPolicy, siteManifest]);
+
+    if (!policy) {
+      policy = await fetchPolicyFromPublicManifest(GITHUB_RELEASE_MANIFEST);
+    }
+
+    if (!policy) return null;
+
+    const currentVersion = getCurrentAppVersion();
     const belowMin = compareSemver(currentVersion, policy.minVersion) < 0;
     const belowLatest = compareSemver(currentVersion, policy.latestVersion) < 0;
 
+    // Strict mandatory enforcement: whenever ANY newer version is published online,
+    // outdated builds must update before continuing to use the app.
+    const requiresForceUpdate = belowMin || belowLatest;
+
     return {
       currentVersion,
-      policy,
-      requiresForceUpdate: belowMin || (policy.forceUpdate && belowLatest),
-      hasOptionalUpdate: !belowMin && !policy.forceUpdate && belowLatest,
+      policy: {
+        ...policy,
+        forceUpdate: requiresForceUpdate ? true : policy.forceUpdate,
+      },
+      requiresForceUpdate,
+      hasOptionalUpdate: false,
     };
   } catch {
     // Offline or server maintenance — never block offline Quran/Azkar usage

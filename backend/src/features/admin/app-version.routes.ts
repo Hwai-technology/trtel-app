@@ -10,8 +10,9 @@ import {
   requireRole,
 } from "../../core/middlewares/auth.middleware.js";
 
-interface ReleaseManifest {
+export interface ReleaseManifest {
   version?: string;
+  versionCode?: number;
   minVersion?: string;
   forceUpdate?: boolean;
   fileName?: string;
@@ -19,8 +20,24 @@ interface ReleaseManifest {
   sizeMB?: string;
   sha256?: string;
   builtAt?: string;
+  commit?: string;
   releaseNotesAr?: string;
   releaseNotesEn?: string;
+}
+
+export interface ResolvedAppVersionPolicy {
+  minVersion: string;
+  latestVersion: string;
+  forceUpdate: boolean;
+  updateUrlAndroid: string;
+  updateUrlIos: string;
+  directApkUrl: string;
+  apkSizeMB: string | null;
+  sha256: string | null;
+  builtAt: string | null;
+  releaseNotesAr: string | null;
+  releaseNotesEn: string | null;
+  releaseManifestVersion: string | null;
 }
 
 const DEFAULT_PUBLIC_SITE = (
@@ -31,9 +48,19 @@ const DEFAULT_ANDROID_DOWNLOAD_PAGE = `${DEFAULT_PUBLIC_SITE}/download`;
 const DEFAULT_ANDROID_DIRECT_APK = `${DEFAULT_PUBLIC_SITE}/downloads/tarteel-latest.apk`;
 const DEFAULT_IOS_URL = `${DEFAULT_PUBLIC_SITE}/download`;
 
+const REMOTE_RELEASE_MANIFEST_URL = (
+  process.env.REMOTE_RELEASE_MANIFEST_URL ||
+  "https://github.com/Hwai-technology/trtel-app/releases/download/latest/release.json"
+).trim();
+
+const REMOTE_CACHE_TTL_MS = 60_000;
+
 let cachedManifestPath = "";
 let cachedManifestMtime = -1;
 let cachedManifestData: ReleaseManifest | null = null;
+
+let cachedRemoteManifest: ReleaseManifest | null = null;
+let cachedRemoteFetchedAt = 0;
 
 function compareSemver(a: string, b: string): number {
   const pa = a.split(".").map((n) => Number(n) || 0);
@@ -66,7 +93,7 @@ function resolveManifestPath(): string {
   return candidates[0];
 }
 
-function readReleaseManifest(): ReleaseManifest | null {
+function readLocalReleaseManifest(): ReleaseManifest | null {
   try {
     const filePath = resolveManifestPath();
     const stat = fs.statSync(filePath);
@@ -87,6 +114,48 @@ function readReleaseManifest(): ReleaseManifest | null {
   }
 }
 
+async function fetchRemoteReleaseManifest(): Promise<ReleaseManifest | null> {
+  if (!REMOTE_RELEASE_MANIFEST_URL) return null;
+  const now = Date.now();
+  if (now - cachedRemoteFetchedAt < REMOTE_CACHE_TTL_MS && cachedRemoteManifest) {
+    return cachedRemoteManifest;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const sep = REMOTE_RELEASE_MANIFEST_URL.includes("?") ? "&" : "?";
+    const res = await fetch(`${REMOTE_RELEASE_MANIFEST_URL}${sep}ts=${now}`, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      cachedRemoteFetchedAt = now;
+      return cachedRemoteManifest;
+    }
+    const parsed = (await res.json()) as ReleaseManifest;
+    cachedRemoteManifest = parsed;
+    cachedRemoteFetchedAt = now;
+    return parsed;
+  } catch {
+    cachedRemoteFetchedAt = now;
+    return cachedRemoteManifest;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function pickNewestManifest(
+  local: ReleaseManifest | null,
+  remote: ReleaseManifest | null,
+): ReleaseManifest | null {
+  if (!local) return remote;
+  if (!remote) return local;
+  const lv = validateSemver(local.version) ?? "0.0.0";
+  const rv = validateSemver(remote.version) ?? "0.0.0";
+  return compareSemver(rv, lv) > 0 ? remote : local;
+}
+
 function isLegacyPlaceholderStoreUrl(url?: string): boolean {
   if (!url) return true;
   const trimmed = url.trim();
@@ -96,67 +165,79 @@ function isLegacyPlaceholderStoreUrl(url?: string): boolean {
   );
 }
 
+/**
+ * Shared live version policy resolver used by both GET /app/version and GET /health.
+ * Merges local mounted release.json, remote GitHub Release manifest, and MongoDB app_config,
+ * always selecting the newest published version and enforcing mandatory updates for outdated clients.
+ */
+export async function resolveAppVersionPolicy(): Promise<ResolvedAppVersionPolicy> {
+  const db = await getDb();
+  const [cfg, remoteManifest] = await Promise.all([
+    db
+      .collection<AppVersionConfigEntity>("app_config")
+      .findOne({ key: "version" }),
+    fetchRemoteReleaseManifest(),
+  ]);
+  const localManifest = readLocalReleaseManifest();
+  const manifest = pickNewestManifest(localManifest, remoteManifest);
+
+  const manifestVersion = validateSemver(manifest?.version) ?? null;
+  const manifestMinVersion = validateSemver(manifest?.minVersion) ?? null;
+  const dbLatest = validateSemver(cfg?.latestVersion) ?? null;
+  const dbMin = validateSemver(cfg?.minVersion) ?? null;
+
+  const latestVersion =
+    manifestVersion && dbLatest
+      ? maxSemver(manifestVersion, dbLatest)
+      : (manifestVersion ?? dbLatest ?? "1.0.0");
+
+  // Always enforce the latest published version as mandatory so older builds cannot run
+  const baseMinVersion =
+    manifestMinVersion && dbMin
+      ? maxSemver(manifestMinVersion, dbMin)
+      : (dbMin ?? manifestMinVersion ?? "1.0.0");
+  const minVersion = maxSemver(baseMinVersion, latestVersion);
+  const forceUpdate = true;
+
+  const updateUrlAndroid = !isLegacyPlaceholderStoreUrl(cfg?.updateUrlAndroid)
+    ? cfg!.updateUrlAndroid
+    : DEFAULT_ANDROID_DOWNLOAD_PAGE;
+
+  const updateUrlIos = !isLegacyPlaceholderStoreUrl(cfg?.updateUrlIos)
+    ? cfg!.updateUrlIos
+    : DEFAULT_IOS_URL;
+
+  const directApkUrl =
+    manifest?.downloadUrl && manifest.downloadUrl.startsWith("/")
+      ? `${DEFAULT_PUBLIC_SITE}${manifest.downloadUrl}`
+      : DEFAULT_ANDROID_DIRECT_APK;
+
+  return {
+    minVersion,
+    latestVersion,
+    forceUpdate,
+    updateUrlAndroid,
+    updateUrlIos,
+    directApkUrl,
+    apkSizeMB: manifest?.sizeMB ?? null,
+    sha256: manifest?.sha256 ?? null,
+    builtAt: manifest?.builtAt ?? null,
+    releaseNotesAr:
+      cfg?.releaseNotesAr?.trim() || manifest?.releaseNotesAr || null,
+    releaseNotesEn:
+      cfg?.releaseNotesEn?.trim() || manifest?.releaseNotesEn || null,
+    releaseManifestVersion: manifestVersion,
+  };
+}
+
 export function createAppVersionRouter(): Router {
   const router = Router();
 
   router.get("/app/version", async (_req, res) => {
     try {
-      const db = await getDb();
-      const cfg = await db
-        .collection<AppVersionConfigEntity>("app_config")
-        .findOne({ key: "version" });
-      const manifest = readReleaseManifest();
-
-      const manifestVersion = validateSemver(manifest?.version) ?? null;
-      const manifestMinVersion = validateSemver(manifest?.minVersion) ?? null;
-      const dbLatest = validateSemver(cfg?.latestVersion) ?? null;
-      const dbMin = validateSemver(cfg?.minVersion) ?? null;
-
-      const latestVersion =
-        manifestVersion && dbLatest
-          ? maxSemver(manifestVersion, dbLatest)
-          : (manifestVersion ?? dbLatest ?? "1.0.0");
-
-      const minVersion =
-        manifestMinVersion && dbMin
-          ? maxSemver(manifestMinVersion, dbMin)
-          : (dbMin ?? manifestMinVersion ?? "1.0.0");
-
-      const forceUpdate =
-        Boolean(cfg?.forceUpdate) || Boolean(manifest?.forceUpdate);
-
-      const updateUrlAndroid = !isLegacyPlaceholderStoreUrl(
-        cfg?.updateUrlAndroid,
-      )
-        ? cfg!.updateUrlAndroid
-        : DEFAULT_ANDROID_DOWNLOAD_PAGE;
-
-      const updateUrlIos = !isLegacyPlaceholderStoreUrl(cfg?.updateUrlIos)
-        ? cfg!.updateUrlIos
-        : DEFAULT_IOS_URL;
-
-      const directApkUrl =
-        manifest?.downloadUrl && manifest.downloadUrl.startsWith("/")
-          ? `${DEFAULT_PUBLIC_SITE}${manifest.downloadUrl}`
-          : DEFAULT_ANDROID_DIRECT_APK;
-
+      const policy = await resolveAppVersionPolicy();
       res.setHeader("Cache-Control", "no-store, max-age=0");
-      return res.json({
-        minVersion,
-        latestVersion,
-        forceUpdate,
-        updateUrlAndroid,
-        updateUrlIos,
-        directApkUrl,
-        apkSizeMB: manifest?.sizeMB ?? null,
-        sha256: manifest?.sha256 ?? null,
-        builtAt: manifest?.builtAt ?? null,
-        releaseNotesAr:
-          cfg?.releaseNotesAr?.trim() || manifest?.releaseNotesAr || null,
-        releaseNotesEn:
-          cfg?.releaseNotesEn?.trim() || manifest?.releaseNotesEn || null,
-        releaseManifestVersion: manifestVersion,
-      });
+      return res.json(policy);
     } catch {
       return res.status(500).json({ error: "errors.serverError" });
     }
@@ -173,7 +254,7 @@ export function createAppVersionRouter(): Router {
         if (!minVersion || !latestVersion) {
           return res.status(400).json({ error: "validation.invalidVersion" });
         }
-        const forceUpdate = Boolean(req.body?.forceUpdate);
+        const forceUpdate = req.body?.forceUpdate !== false;
         const releaseNotesAr =
           typeof req.body?.releaseNotesAr === "string"
             ? req.body.releaseNotesAr.trim().slice(0, 500)
@@ -193,7 +274,7 @@ export function createAppVersionRouter(): Router {
         if (releaseNotesEn !== undefined) $set.releaseNotesEn = releaseNotesEn;
 
         const db = await getDb();
-        const updated = await db
+        await db
           .collection<AppVersionConfigEntity>("app_config")
           .findOneAndUpdate(
             { key: "version" },
@@ -201,26 +282,8 @@ export function createAppVersionRouter(): Router {
             { upsert: true, returnDocument: "after" },
           );
 
-        const manifest = readReleaseManifest();
-        return res.json({
-          minVersion: updated?.minVersion ?? minVersion,
-          latestVersion: updated?.latestVersion ?? latestVersion,
-          forceUpdate: Boolean(updated?.forceUpdate),
-          updateUrlAndroid: !isLegacyPlaceholderStoreUrl(
-            updated?.updateUrlAndroid,
-          )
-            ? updated!.updateUrlAndroid
-            : DEFAULT_ANDROID_DOWNLOAD_PAGE,
-          updateUrlIos: !isLegacyPlaceholderStoreUrl(updated?.updateUrlIos)
-            ? updated!.updateUrlIos
-            : DEFAULT_IOS_URL,
-          directApkUrl: DEFAULT_ANDROID_DIRECT_APK,
-          releaseNotesAr:
-            updated?.releaseNotesAr ?? manifest?.releaseNotesAr ?? null,
-          releaseNotesEn:
-            updated?.releaseNotesEn ?? manifest?.releaseNotesEn ?? null,
-          releaseManifestVersion: validateSemver(manifest?.version) ?? null,
-        });
+        const policy = await resolveAppVersionPolicy();
+        return res.json(policy);
       } catch {
         return res.status(500).json({ error: "errors.serverError" });
       }

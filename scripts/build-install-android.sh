@@ -91,6 +91,7 @@ if [ "$MODE" = "release" ]; then
     const manifest = {
       appName: "Tarteel",
       version: app.version || "1.0.0",
+      versionCode: Number((app.android && app.android.versionCode) || 1),
       minVersion: policy.minVersion || "1.0.0",
       forceUpdate: Boolean(policy.forceUpdate),
       releaseNotesAr: policy.releaseNotesAr || "",

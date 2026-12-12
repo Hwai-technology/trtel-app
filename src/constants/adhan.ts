@@ -28,6 +28,10 @@ export const PRAYERS_ORDER: PrayerMeta[] = [
   { id: "Isha", arabicName: tAr("prayer.isha"), labelKey: "prayer.isha", notifiable: true },
 ];
 
+/**
+ * Verified authentic Adhan MP3 recordings (HTTP 200 audio/mpeg),
+ * each strictly matching its named mosque or muezzin.
+ */
 export const MUEZZINS: MuezzinOption[] = [
   {
     id: "makkah",
@@ -35,7 +39,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinMakkahName",
     subtitle: tAr("prayer.muezzinMakkahSubtitle"),
     subtitleKey: "prayer.muezzinMakkahSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan1.mp3",
+    audioUrl:
+      "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Makkah.mp3",
   },
   {
     id: "madinah",
@@ -43,7 +48,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinMadinahName",
     subtitle: tAr("prayer.muezzinMadinahSubtitle"),
     subtitleKey: "prayer.muezzinMadinahSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan2.mp3",
+    audioUrl:
+      "https://archive.org/download/full-madinah.mp3/full-madinah.mp3.mp3",
   },
   {
     id: "aqsa",
@@ -51,7 +57,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinAqsaName",
     subtitle: tAr("prayer.muezzinAqsaSubtitle"),
     subtitleKey: "prayer.muezzinAqsaSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan3.mp3",
+    audioUrl:
+      "https://archive.org/download/AzanMagribDomeOfRockFri11.4.14/Azan%20Magrib%20Dome%20of%20Rock%20Fri%2011.4.14.mp3",
   },
   {
     id: "afasy",
@@ -59,7 +66,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinAfasyName",
     subtitle: tAr("prayer.muezzinAfasySubtitle"),
     subtitleKey: "prayer.muezzinAfasySubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan15.mp3",
+    audioUrl:
+      "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mishary%20Alafasi.mp3",
   },
   {
     id: "abdulbasit",
@@ -67,7 +75,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinAbdulBasitName",
     subtitle: tAr("prayer.muezzinAbdulBasitSubtitle"),
     subtitleKey: "prayer.muezzinAbdulBasitSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan6.mp3",
+    audioUrl:
+      "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Abed%20Albase6.mp3",
   },
   {
     id: "qatami",
@@ -75,7 +84,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinQatamiName",
     subtitle: tAr("prayer.muezzinQatamiSubtitle"),
     subtitleKey: "prayer.muezzinQatamiSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan18.mp3",
+    audioUrl:
+      "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Nasser%20Alqatami.mp3",
   },
   {
     id: "egypt",
@@ -83,7 +93,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinEgyptName",
     subtitle: tAr("prayer.muezzinEgyptSubtitle"),
     subtitleKey: "prayer.muezzinEgyptSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan4.mp3",
+    audioUrl:
+      "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mohammad%20Ref3at.mp3",
   },
   {
     id: "fajr",
@@ -91,7 +102,8 @@ export const MUEZZINS: MuezzinOption[] = [
     nameKey: "prayer.muezzinFajrName",
     subtitle: tAr("prayer.muezzinFajrSubtitle"),
     subtitleKey: "prayer.muezzinFajrSubtitle",
-    audioUrl: "https://www.islamcan.com/audio/adhan/azan19.mp3",
+    audioUrl:
+      "https://archive.org/download/adhan.notifications/Mishary_Rashid_al_Afasy_Fajr_Adhan.mp3",
   },
 ];
 

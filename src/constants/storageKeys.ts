@@ -5,7 +5,9 @@
 export const STORAGE_KEYS = {
   auth: {
     session: "tarteel.auth.session",
+    guestMode: "tarteel.auth.guestMode",
     biometricEnabled: "tarteel.auth.biometricEnabled",
+    biometricSession: "tarteel.auth.biometricSession",
   },
   settings: {
     fontSize: "tarteel.fontSize",

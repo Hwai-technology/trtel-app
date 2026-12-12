@@ -19,6 +19,7 @@ import {
   Mail,
   Sparkles,
   User,
+  UserRound,
 } from "lucide-react-native";
 import { router, type Href } from "expo-router";
 
@@ -40,8 +41,15 @@ import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import { validateRegisterForm } from "@/utils/validation";
 
 export default function RegisterScreen() {
-  const { t, locale, setLocale, textAlign, writingDirection } = useTranslation();
-  const { register, authLoading, authErrorKey, clearAuthError } = useAuth();
+  const { t, locale, setLocale, textAlign, writingDirection, rowDirection } =
+    useTranslation();
+  const {
+    register,
+    enterGuestMode,
+    authLoading,
+    authErrorKey,
+    clearAuthError,
+  } = useAuth();
   const { authContainer } = useResponsive();
 
   const [name, setName] = useState("");
@@ -87,6 +95,7 @@ export default function RegisterScreen() {
       ...(e164Phone ? { phone: e164Phone } : {}),
       password,
       role,
+      locale,
     });
     if (ok) {
       router.replace("/" as Href);
@@ -240,6 +249,25 @@ export default function RegisterScreen() {
           </View>
 
           <Pressable
+            style={({ pressed }) => [
+              styles.guestCard,
+              pressed && styles.guestCardPressed,
+            ]}
+            onPress={() => {
+              clearAuthError();
+              setLocalErrorKey(null);
+              enterGuestMode();
+            }}
+            accessibilityRole="button"
+          >
+            <View style={[styles.guestTitleRow, { flexDirection: rowDirection }]}>
+              <UserRound size={17} color={THEME.colors.text} />
+              <Text style={styles.guestTitle}>{t("auth.continueAsGuest")}</Text>
+            </View>
+            <Text style={styles.guestHint}>{t("auth.continueAsGuestHint")}</Text>
+          </Pressable>
+
+          <Pressable
             style={styles.switchCard}
             onPress={() => {
               clearAuthError();
@@ -365,6 +393,39 @@ const styles = StyleSheet.create({
   },
   submitWrap: {
     marginTop: 6,
+  },
+  guestCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#DFDBD0",
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    gap: 4,
+    ...THEME.shadows.small,
+  },
+  guestCardPressed: {
+    opacity: 0.86,
+  },
+  guestTitleRow: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  guestTitle: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 13.5,
+    lineHeight: 22,
+    color: THEME.colors.text,
+  },
+  guestHint: {
+    width: "100%",
+    fontFamily: THEME.typography.fontFamily.regular,
+    fontSize: 11.5,
+    lineHeight: 19,
+    color: THEME.colors.textSecondary,
+    textAlign: "center",
   },
   switchCard: {
     backgroundColor: "#EEF8F4",

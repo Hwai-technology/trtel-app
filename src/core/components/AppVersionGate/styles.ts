@@ -9,7 +9,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: THEME.spacing.xxl,
-    zIndex: 999,
+    zIndex: 99999,
+    elevation: 999,
   },
   card: {
     width: "100%",

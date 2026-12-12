@@ -45,6 +45,15 @@ export function createApp(
   app.use(createRateLimiter(RATE_LIMIT_TIERS.PUBLIC_READ));
   app.use("/auth/login", createRateLimiter(RATE_LIMIT_TIERS.AUTH_STRICT));
   app.use("/auth/register", createRateLimiter(RATE_LIMIT_TIERS.AUTH_STRICT));
+  app.use(
+    "/auth/forgot-password",
+    createRateLimiter(RATE_LIMIT_TIERS.AUTH_STRICT),
+  );
+  app.use(
+    "/auth/reset-password",
+    createRateLimiter(RATE_LIMIT_TIERS.AUTH_STRICT),
+  );
+  app.use("/auth/refresh", createRateLimiter(RATE_LIMIT_TIERS.PRIVATE_STANDARD));
   app.use("/admin", createRateLimiter(RATE_LIMIT_TIERS.SENSITIVE_MUTATION));
   app.use("/sync", createRateLimiter(RATE_LIMIT_TIERS.PRIVATE_STANDARD));
   app.use(securityMiddleware);

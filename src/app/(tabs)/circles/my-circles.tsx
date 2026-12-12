@@ -17,6 +17,7 @@ import AppBar from "@/shared/ui/AppBar";
 import AppInput from "@/shared/ui/AppInput";
 import AppButton from "@/shared/ui/AppButton";
 import CircleCard from "@/features/circles/components/CircleCard";
+import MaqraaGuestGate from "@/features/circles/components/MaqraaGuestGate";
 
 const TAB_BAR_HEIGHT = 72;
 
@@ -31,10 +32,14 @@ const logo = (
 export default function MyCirclesScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { user, isTeacher, isAdmin } = useAuth();
+  const { user, isAuthenticated, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles, getStatus } = useCircleRequests();
   const [query, setQuery] = useState("");
+
+  if (!isAuthenticated) {
+    return <MaqraaGuestGate />;
+  }
 
   const needle = normalizeArabic(query.trim());
   const joinedCircles = circles.filter((c) => {

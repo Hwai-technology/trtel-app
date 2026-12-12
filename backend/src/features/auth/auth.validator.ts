@@ -20,6 +20,16 @@ export interface LoginDto {
   password: string;
 }
 
+export interface ForgotPasswordDto {
+  email: string;
+}
+
+export interface ResetPasswordDto {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
 export function validateRegisterInput(
   body: Record<string, unknown> | undefined,
 ): ValidationResult<RegisterDto> {
@@ -52,4 +62,33 @@ export function validateLoginInput(
     return { ok: false, error: "auth.invalidCredentials" };
   }
   return { ok: true, data: { email, password } };
+}
+
+export function validateForgotPasswordInput(
+  body: Record<string, unknown> | undefined,
+): ValidationResult<ForgotPasswordDto> {
+  const email = validateEmail(body?.email);
+  if (!email) {
+    return { ok: false, error: "auth.invalidEmail" };
+  }
+  return { ok: true, data: { email } };
+}
+
+export function validateResetPasswordInput(
+  body: Record<string, unknown> | undefined,
+): ValidationResult<ResetPasswordDto> {
+  const email = validateEmail(body?.email);
+  const rawCode = cleanSafeString(body?.code, 12).replace(/\D/g, "");
+  const newPassword = validatePassword(body?.newPassword);
+
+  if (!email) {
+    return { ok: false, error: "auth.invalidEmail" };
+  }
+  if (!/^\d{6}$/.test(rawCode)) {
+    return { ok: false, error: "auth.resetCodeInvalid" };
+  }
+  if (!newPassword) {
+    return { ok: false, error: "auth.passwordShort" };
+  }
+  return { ok: true, data: { email, code: rawCode, newPassword } };
 }

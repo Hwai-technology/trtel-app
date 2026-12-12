@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { AppState, Platform, Pressable, Text, View } from "react-native";
+import {
+  AppState,
+  BackHandler,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -90,11 +97,25 @@ export default function AppVersionGate() {
       void runCheck();
     });
 
+    const intervalId = setInterval(() => {
+      if (AppState.currentState === "active") {
+        void runCheck();
+      }
+    }, 120_000);
+
     return () => {
       appStateSub.remove();
       unsubRecovery();
+      clearInterval(intervalId);
     };
   }, [runCheck]);
+
+  // Block Android hardware Back button while a mandatory update is required
+  useEffect(() => {
+    if (!result?.requiresForceUpdate || Platform.OS !== "android") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => true);
+    return () => sub.remove();
+  }, [result?.requiresForceUpdate]);
 
   if (!result) return null;
 

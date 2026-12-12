@@ -21,11 +21,15 @@ export const ENV = {
   corsOrigins,
   tokenTtlSeconds: 7 * 24 * 60 * 60,
   smtp: {
-    host: process.env.SMTP_HOST || "",
+    host: process.env.SMTP_HOST || process.env.SMTP_SERVER || "",
     port: Number(process.env.SMTP_PORT || 587),
-    user: process.env.SMTP_USER || "",
-    pass: process.env.SMTP_PASS || "",
-    from: process.env.EMAIL_FROM || "Tarteel <no-reply@tarteel.app>",
+    user: process.env.SMTP_USER || process.env.SMTP_USERNAME || "",
+    pass: process.env.SMTP_PASS || process.env.SMTP_PASSWORD || "",
+    from:
+      process.env.EMAIL_FROM ||
+      (process.env.SMTP_SENDER_EMAIL
+        ? `${process.env.SMTP_SENDER_NAME || "Tarteel"} <${process.env.SMTP_SENDER_EMAIL}>`
+        : "Tarteel <no-reply@tarteel.app>"),
   },
   seedPasswords: {
     admin: (process.env.SEED_ADMIN_PASSWORD || "Admin123!").trim(),

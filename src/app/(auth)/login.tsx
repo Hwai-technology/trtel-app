@@ -12,13 +12,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ArrowLeft,
+  CheckCircle2,
   Eye,
   EyeOff,
+  Fingerprint,
   Globe,
   Lock,
   Mail,
+  UserRound,
 } from "lucide-react-native";
-import { router, type Href } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 
 import AppButton from "@/shared/ui/AppButton";
 import AppInput from "@/shared/ui/AppInput";
@@ -31,11 +34,26 @@ import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import { validateLoginForm } from "@/utils/validation";
 
 export default function LoginScreen() {
-  const { t, locale, setLocale, textAlign, writingDirection } = useTranslation();
-  const { login, authLoading, authErrorKey, clearAuthError } = useAuth();
+  const { reset, email: prefilledEmail } = useLocalSearchParams<{
+    reset?: string;
+    email?: string;
+  }>();
+  const { t, locale, setLocale, textAlign, writingDirection, rowDirection } =
+    useTranslation();
+  const {
+    login,
+    loginWithBiometric,
+    enterGuestMode,
+    biometricEnabled,
+    hasBiometricSession,
+    biometricAccountEmail,
+    authLoading,
+    authErrorKey,
+    clearAuthError,
+  } = useAuth();
   const { authContainer } = useResponsive();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => prefilledEmail ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [localErrorKey, setLocalErrorKey] = useState<TranslationKey | null>(
@@ -44,6 +62,8 @@ export default function LoginScreen() {
 
   const canSubmit =
     email.trim().length > 0 && password.length > 0 && !authLoading;
+  const showBiometricBtn =
+    Platform.OS !== "web" && biometricEnabled && hasBiometricSession;
 
   const handleLogin = async () => {
     const errKey = validateLoginForm(email, password);
@@ -53,6 +73,17 @@ export default function LoginScreen() {
     }
     setLocalErrorKey(null);
     const ok = await login({ email: email.trim(), password });
+    if (ok) {
+      router.replace("/" as Href);
+    }
+  };
+
+  const handleBiometricLogin = async () => {
+    setLocalErrorKey(null);
+    const ok = await loginWithBiometric(
+      t("biometric.promptTitle"),
+      t("common.cancel"),
+    );
     if (ok) {
       router.replace("/" as Href);
     }
@@ -99,9 +130,20 @@ export default function LoginScreen() {
 
           {/* Main Elevated Form Card */}
           <View style={styles.formCard}>
+            {reset === "1" ? (
+              <View style={[styles.successBox, { flexDirection: rowDirection }]}>
+                <CheckCircle2 size={18} color={THEME.colors.primary} />
+                <Text style={[styles.successText, { textAlign }]}>
+                  {t("auth.resetSuccessBanner")}
+                </Text>
+              </View>
+            ) : null}
+
             {activeErrorKey ? (
               <View style={styles.errorBox}>
-                <Text style={styles.errorText}>{t(activeErrorKey)}</Text>
+                <Text style={[styles.errorText, { textAlign }]}>
+                  {t(activeErrorKey)}
+                </Text>
               </View>
             ) : null}
 
@@ -149,6 +191,24 @@ export default function LoginScreen() {
                   </Pressable>
                 }
               />
+              <Pressable
+                style={styles.forgotLinkWrap}
+                onPress={() => {
+                  clearAuthError();
+                  setLocalErrorKey(null);
+                  const clean = email.trim();
+                  router.push(
+                    (clean
+                      ? `/forgot-password?email=${encodeURIComponent(clean)}`
+                      : "/forgot-password") as Href,
+                  );
+                }}
+                hitSlop={6}
+              >
+                <Text style={[styles.forgotLink, { textAlign }]}>
+                  {t("auth.forgotPasswordLink")}
+                </Text>
+              </Pressable>
             </View>
 
             <View style={styles.submitWrap}>
@@ -161,6 +221,38 @@ export default function LoginScreen() {
               />
             </View>
 
+            {showBiometricBtn ? (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.biometricBtn,
+                  { flexDirection: rowDirection },
+                  pressed && styles.biometricBtnPressed,
+                ]}
+                disabled={authLoading}
+                onPress={() => void handleBiometricLogin()}
+                accessibilityRole="button"
+              >
+                <View style={styles.biometricIconCircle}>
+                  <Fingerprint size={24} color={THEME.colors.primary} />
+                </View>
+                <View style={styles.biometricTextCol}>
+                  <Text style={[styles.biometricTitle, { textAlign }]}>
+                    {t("biometric.loginWithBiometric")}
+                  </Text>
+                  {biometricAccountEmail ? (
+                    <Text
+                      style={[styles.biometricSub, { textAlign }]}
+                      numberOfLines={1}
+                    >
+                      {t("biometric.loginWithBiometricSub", {
+                        email: biometricAccountEmail,
+                      })}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
+            ) : null}
+
             <DevQuickFillBar
               onSelect={(devEmail, devPassword) => {
                 clearAuthError();
@@ -170,6 +262,26 @@ export default function LoginScreen() {
               }}
             />
           </View>
+
+          {/* Continue as Guest */}
+          <Pressable
+            style={({ pressed }) => [
+              styles.guestCard,
+              pressed && styles.guestCardPressed,
+            ]}
+            onPress={() => {
+              clearAuthError();
+              setLocalErrorKey(null);
+              enterGuestMode();
+            }}
+            accessibilityRole="button"
+          >
+            <View style={[styles.guestTitleRow, { flexDirection: rowDirection }]}>
+              <UserRound size={17} color={THEME.colors.text} />
+              <Text style={styles.guestTitle}>{t("auth.continueAsGuest")}</Text>
+            </View>
+            <Text style={styles.guestHint}>{t("auth.continueAsGuestHint")}</Text>
+          </Pressable>
 
           {/* Switch to Register */}
           <Pressable
@@ -281,6 +393,22 @@ const styles = StyleSheet.create({
     gap: 14,
     ...THEME.shadows.medium,
   },
+  successBox: {
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#E7F5EF",
+    borderWidth: 1,
+    borderColor: "#B7DFD1",
+    borderRadius: THEME.radius.sm,
+    padding: 12,
+  },
+  successText: {
+    flex: 1,
+    fontFamily: THEME.typography.fontFamily.medium,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: "#035246",
+  },
   errorBox: {
     backgroundColor: THEME.colors.errorBackground,
     borderWidth: 1,
@@ -293,7 +421,6 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 20,
     color: THEME.colors.errorText,
-    textAlign: "right",
   },
   field: {
     gap: 8,
@@ -303,10 +430,91 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 22,
     color: THEME.colors.text,
-    textAlign: "right",
+  },
+  forgotLinkWrap: {
+    paddingVertical: 2,
+  },
+  forgotLink: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: THEME.colors.primary,
   },
   submitWrap: {
-    marginTop: 6,
+    marginTop: 4,
+  },
+  biometricBtn: {
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: "#EEF8F4",
+    borderWidth: 1.5,
+    borderColor: "#B5DFD1",
+  },
+  biometricBtnPressed: {
+    opacity: 0.86,
+    transform: [{ scale: 0.99 }],
+  },
+  biometricIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#CFE7DE",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  biometricTextCol: {
+    flex: 1,
+    gap: 2,
+  },
+  biometricTitle: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 14,
+    lineHeight: 22,
+    color: "#035246",
+  },
+  biometricSub: {
+    fontFamily: THEME.typography.fontFamily.regular,
+    fontSize: 12,
+    lineHeight: 19,
+    color: THEME.colors.textSecondary,
+  },
+  guestCard: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#DFDBD0",
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    gap: 4,
+    ...THEME.shadows.small,
+  },
+  guestCardPressed: {
+    opacity: 0.86,
+  },
+  guestTitleRow: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  guestTitle: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 13.5,
+    lineHeight: 22,
+    color: THEME.colors.text,
+  },
+  guestHint: {
+    width: "100%",
+    fontFamily: THEME.typography.fontFamily.regular,
+    fontSize: 11.5,
+    lineHeight: 19,
+    color: THEME.colors.textSecondary,
+    textAlign: "center",
   },
   switchCard: {
     backgroundColor: "#EEF8F4",

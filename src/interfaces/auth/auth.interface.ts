@@ -26,6 +26,7 @@ export interface RegisterPayload {
   phone?: string;
   password: string;
   role: Exclude<UserRole, "admin">;
+  locale?: "ar" | "en";
 }
 
 export interface AuthContextValue {
@@ -33,12 +34,26 @@ export interface AuthContextValue {
   token: string | null;
   isLoaded: boolean;
   isAuthenticated: boolean;
+  isGuest: boolean;
+  canAccessApp: boolean;
+  preferredAuthRoute: "login" | "register";
   isAdmin: boolean;
   isTeacher: boolean;
   authLoading: boolean;
   authErrorKey: TranslationKey | null;
+  biometricEnabled: boolean;
+  biometricAccountEmail: string | null;
+  hasBiometricSession: boolean;
   clearAuthError: () => void;
   login: (payload: LoginPayload) => Promise<boolean>;
   register: (payload: RegisterPayload) => Promise<boolean>;
   logout: () => Promise<void>;
+  enterGuestMode: () => void;
+  exitGuestMode: (target?: "login" | "register") => void;
+  enableBiometrics: () => void;
+  disableBiometrics: () => void;
+  loginWithBiometric: (
+    promptTitle: string,
+    cancelLabel?: string,
+  ) => Promise<boolean>;
 }

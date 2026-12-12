@@ -10,7 +10,10 @@ import {
   hasInjectionPattern,
 } from "../../core/validators/sanitize.validator.js";
 import { getDb } from "../../core/database/mongo.client.js";
-import { sendCircleStatusEmail } from "../../core/mail/email.service.js";
+import {
+  resolveEmailLocale,
+  sendCircleStatusEmail,
+} from "../../core/mail/email.service.js";
 import { requireAuth, requireRole } from "../../core/middlewares/auth.middleware.js";
 
 const VALID_STATUSES: CircleRequestStatus[] = [
@@ -146,11 +149,16 @@ export function createCircleRequestsRouter(): Router {
             { returnDocument: "after" },
           );
         if (updated?.userEmail) {
+          const emailLocale = resolveEmailLocale(
+            req.body?.locale,
+            req.headers["accept-language"],
+          );
           void sendCircleStatusEmail({
             to: updated.userEmail,
             name: updated.userName || "",
             status,
             reason,
+            locale: emailLocale,
           }).catch(() => {});
         }
         return res.json({ request: updated });

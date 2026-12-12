@@ -33,7 +33,7 @@ function RootNavigator({
   showSplash: boolean;
   onSplashFinish: () => void;
 }) {
-  const { isAuthenticated, isAdmin, isLoaded } = useAuth();
+  const { isAuthenticated, canAccessApp, isAdmin, isLoaded } = useAuth();
   const ready = fontsLoaded && isLoaded;
 
   useEffect(() => {
@@ -54,7 +54,7 @@ function RootNavigator({
           },
         }}
       >
-        <Stack.Protected guard={isAuthenticated}>
+        <Stack.Protected guard={canAccessApp}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="prayer-times" />
           <Stack.Screen name="reciters" />
@@ -62,19 +62,22 @@ function RootNavigator({
           <Stack.Screen name="bookmarks" />
           <Stack.Screen name="saved" />
           <Stack.Screen name="library" />
+          <Stack.Screen name="daily-question" />
+          <Stack.Screen name="sunnah" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={isAuthenticated}>
           <Stack.Screen name="circle-details/[id]" />
           <Stack.Screen name="circle-requests" />
           <Stack.Screen name="joined-circle/[id]" />
           <Stack.Screen name="lesson/[sessionId]" />
-          <Stack.Screen name="daily-question" />
-          <Stack.Screen name="sunnah" />
         </Stack.Protected>
 
         <Stack.Protected guard={isAuthenticated && isAdmin}>
           <Stack.Screen name="admin" />
         </Stack.Protected>
 
-        <Stack.Protected guard={!isAuthenticated}>
+        <Stack.Protected guard={!canAccessApp}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
 

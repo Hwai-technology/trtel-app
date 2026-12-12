@@ -31,13 +31,14 @@ import AppFilterTabs from "@/shared/ui/AppFilterTabs";
 import PortalCard from "@/features/circles/components/PortalCard";
 import SpaceCard from "@/features/circles/components/SpaceCard";
 import CircleCard from "@/features/circles/components/CircleCard";
+import MaqraaGuestGate from "@/features/circles/components/MaqraaGuestGate";
 
 const TAB_BAR_HEIGHT = 64;
 
 export default function CirclesHomeScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { user, isTeacher, isAdmin } = useAuth();
+  const { user, isAuthenticated, isTeacher, isAdmin } = useAuth();
   const { t, formatDigits } = useTranslation();
   const { circles: allCircles, getStatus, createCircle } = useCircleRequests();
   const [query, setQuery] = useState("");
@@ -49,6 +50,10 @@ export default function CirclesHomeScreen() {
   const [creating, setCreating] = useState(false);
 
   const canCreateCircle = isTeacher || isAdmin;
+
+  if (!isAuthenticated) {
+    return <MaqraaGuestGate />;
+  }
 
   const handleCreateCircle = async () => {
     if (!newTitle.trim() || creating) return;

@@ -243,6 +243,16 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
   const setMuezzin = useCallback(
     (muezzinId: string) => {
       setPrefs((prev) => ({ ...prev, muezzinId }));
+      // If a different muezzin preview was playing, stop it immediately so the old voice doesn't linger
+      if (playingMuezzinId && playingMuezzinId !== muezzinId) {
+        try {
+          playerRef.current?.pause();
+          playerRef.current?.remove();
+        } catch {}
+        playerRef.current = null;
+        setIsPlayingAdhan(false);
+        setPlayingMuezzinId(null);
+      }
       if (prayerData) {
         void scheduleAdhanNotifications(prayerData, prefs.notifications, muezzinId, {
           ramadanMode: Boolean(prefs.ramadanMode),
@@ -250,7 +260,14 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [locale, prayerData, prefs.notifications, prefs.ramadanMode, setPrefs],
+    [
+      locale,
+      playingMuezzinId,
+      prayerData,
+      prefs.notifications,
+      prefs.ramadanMode,
+      setPrefs,
+    ],
   );
 
   const toggleRamadanMode = useCallback(
@@ -366,9 +383,8 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
       void sendImmediatePrayerNotification(title, body);
 
       if (prefs.autoPlayAdhan !== false) {
-        const targetMuezzin =
-          prayerId === "Fajr" && prefs.ramadanMode ? "fajr" : prefs.muezzinId;
-        void playAdhan(targetMuezzin);
+        // Always honor the user's selected muezzin cleanly
+        void playAdhan(prefs.muezzinId);
       }
     },
     [playAdhan, prefs.autoPlayAdhan, prefs.muezzinId, prefs.ramadanMode, t],
