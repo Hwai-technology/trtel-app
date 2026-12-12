@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from "@/constants/api";
 import type {
   AuthSession,
   AuthUser,
@@ -5,15 +6,10 @@ import type {
   RegisterPayload,
 } from "@/interfaces/auth/auth.interface";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
-import { assertSecureGatewayUrl } from "@/services/cloud/security";
 import { AppNetworkError } from "@/services/networkErrors";
 
-function resolveApiBase(): string {
-  return assertSecureGatewayUrl(process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL);
-}
-
 async function postAuth<T>(path: string, body: unknown): Promise<T> {
-  const base = resolveApiBase();
+  const base = getApiBaseUrl();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
 
@@ -64,7 +60,7 @@ export async function registerRequest(
 
 export async function fetchCurrentUser(token: string): Promise<AuthUser | null> {
   try {
-    const base = resolveApiBase();
+    const base = getApiBaseUrl();
     const res = await fetch(`${base}/auth/me`, {
       headers: {
         Authorization: `Bearer ${token}`,

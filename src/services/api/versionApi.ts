@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 
-import { assertSecureGatewayUrl } from "@/services/cloud/security";
+import { getApiBaseUrl } from "@/constants/api";
 import { fetchWithTimeout } from "@/services/networkErrors";
 
 export interface AppVersionPolicy {
@@ -37,9 +37,7 @@ export function compareSemver(a: string, b: string): number {
 
 export async function checkAppVersion(): Promise<VersionCheckResult | null> {
   try {
-    const base = assertSecureGatewayUrl(
-      process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL,
-    );
+    const base = getApiBaseUrl();
     const res = await fetchWithTimeout(`${base}/app/version`, undefined, 6000);
     const policy = (await res.json()) as AppVersionPolicy;
     const currentVersion = getCurrentAppVersion();
@@ -63,9 +61,7 @@ export async function updateAppVersionPolicyApi(
   token: string,
   payload: { minVersion: string; latestVersion: string; forceUpdate: boolean },
 ): Promise<AppVersionPolicy> {
-  const base = assertSecureGatewayUrl(
-    process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL,
-  );
+  const base = getApiBaseUrl();
   const res = await fetchWithTimeout(`${base}/admin/app-version`, {
     method: "PATCH",
     headers: {

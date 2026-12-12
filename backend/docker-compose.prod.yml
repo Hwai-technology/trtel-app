@@ -1,34 +1,39 @@
-# Standalone Production Docker Compose for Tarteel Backend (trtel.orivex.eu)
-# - Uses dedicated uncommon internal port 18410 (no host ports bound -> zero conflict)
-# - MongoDB is completely isolated on tarteel_internal (never exposed on host or port 27017)
-# - Connects backend to shared external network caddy_proxy for Caddy reverse_proxy
+# Standalone Production Docker Compose for Tarteel Backend (https://trtel.orivex.eu/api)
+# - Dedicated Compose project name & unique service names (tarteel-backend, tarteel-mongodb)
+#   so zero generic DNS aliases ("backend", "mongodb") ever collide on shared caddy_proxy
+# - Dedicated uncommon internal port 18410 (no host ports bound -> zero conflict)
+# - MongoDB is strictly isolated on internal-only network tarteel_db_net (never exposed on host)
 #
 # Usage:
 #   cp .env.prod.example .env.prod   # set a strong >=32-char JWT_SECRET
 #   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 
+name: tarteel-backend-stack
+
 services:
-  mongodb:
+  tarteel-mongodb:
     image: mongo:7
     container_name: tarteel-mongodb
+    hostname: tarteel-mongodb
     restart: unless-stopped
     environment:
       MONGO_INITDB_DATABASE: "${MONGO_DB_NAME:-tarteel}"
     volumes:
       - tarteel_prod_mongo_data:/data/db
     networks:
-      - tarteel_internal
+      - tarteel_db_net
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  backend:
+  tarteel-backend:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: tarteel-backend
+    hostname: tarteel-backend
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -36,7 +41,7 @@ services:
     security_opt:
       - no-new-privileges:true
     depends_on:
-      mongodb:
+      tarteel-mongodb:
         condition: service_healthy
     expose:
       - "18410"
@@ -46,7 +51,7 @@ services:
     environment:
       NODE_ENV: "production"
       PORT: "18410"
-      MONGO_URI: "mongodb://mongodb:27017/${MONGO_DB_NAME:-tarteel}"
+      MONGO_URI: "mongodb://tarteel-mongodb:27017/${MONGO_DB_NAME:-tarteel}"
       MONGO_DB_NAME: "${MONGO_DB_NAME:-tarteel}"
       JWT_SECRET: "${JWT_SECRET:?JWT_SECRET must be set (>=32 chars) in .env.prod}"
       CORS_ORIGINS: "${CORS_ORIGINS:-https://trtel.orivex.eu}"
@@ -57,14 +62,16 @@ services:
       SMTP_PASS: "${SMTP_PASS:-}"
       EMAIL_FROM: "${EMAIL_FROM:-Tarteel <no-reply@orivex.eu>}"
     networks:
-      - tarteel_internal
+      - tarteel_db_net
       - caddy_proxy
 
 networks:
-  tarteel_internal:
+  tarteel_db_net:
+    name: tarteel_db_net
     internal: true
   caddy_proxy:
     external: true
 
 volumes:
   tarteel_prod_mongo_data:
+    name: tarteel_prod_mongo_data

@@ -1,26 +1,20 @@
+import { getApiBaseUrl, getWsBaseUrl } from "@/constants/api";
 import {
   LESSON_ROUTES,
   LessonErrorCode,
   type ApiErrorResponse,
   type ApiSuccessResponse,
 } from "@/features/live-lessons/contracts";
-import { assertSecureGatewayUrl } from "@/services/cloud/security";
 
 export function lessonApiBase(): string {
-  return assertSecureGatewayUrl(process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL);
+  return getApiBaseUrl();
 }
 
 export function buildLessonWebSocketUrl(
   sessionId: string,
   token: string,
 ): string {
-  const base = lessonApiBase().replace(/\/+$/, "");
-  const wsBase = base.startsWith("https://")
-    ? `wss://${base.slice("https://".length)}`
-    : base.startsWith("http://")
-      ? `ws://${base.slice("http://".length)}`
-      : base;
-  return `${wsBase}${LESSON_ROUTES.WS_PATH}?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}`;
+  return `${getWsBaseUrl()}${LESSON_ROUTES.WS_PATH}?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}`;
 }
 
 export async function lessonRequest<TData>(

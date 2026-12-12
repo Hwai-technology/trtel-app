@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 
+import { getApiBaseUrl } from "@/constants/api";
 import { CLOUD_SYNC_CONFIG } from "@/constants/cloud";
 import type {
   CloudCollectionName,
@@ -12,17 +13,12 @@ import { classifyErrorKey, fetchWithTimeout } from "@/services/networkErrors";
 import {
   assertAllowedCollection,
   assertPayloadWithinLimit,
-  assertSecureGatewayUrl,
   sanitizeCloudPayload,
 } from "./security";
 
-function getConfiguredGatewayUrl(): string | undefined {
-  return process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL;
-}
-
 export function isMongoAtlasConfigured(): boolean {
   try {
-    assertSecureGatewayUrl(getConfiguredGatewayUrl());
+    getApiBaseUrl();
     return true;
   } catch {
     return false;
@@ -52,7 +48,7 @@ export async function uploadCollectionToMongoAtlas<T>(
   items: T,
   authToken?: string,
 ): Promise<void> {
-  const baseUrl = assertSecureGatewayUrl(getConfiguredGatewayUrl());
+  const baseUrl = getApiBaseUrl();
   assertAllowedCollection(collection);
 
   const envelope: CloudSyncEnvelope<T> = {
@@ -83,7 +79,7 @@ export async function fetchCollectionFromMongoAtlas<T>(
   collection: CloudCollectionName,
   authToken?: string,
 ): Promise<T | null> {
-  const baseUrl = assertSecureGatewayUrl(getConfiguredGatewayUrl());
+  const baseUrl = getApiBaseUrl();
   assertAllowedCollection(collection);
 
   const response = await fetchWithTimeout(
@@ -119,7 +115,7 @@ export async function syncAllUserDataToMongoAtlas(
 
   try {
     // Validate gateway once up-front before initiating any uploads
-    assertSecureGatewayUrl(getConfiguredGatewayUrl());
+    getApiBaseUrl();
 
     for (const target of targets) {
       await uploadCollectionToMongoAtlas(target.name, target.data, authToken);

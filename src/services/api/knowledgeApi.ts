@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from "@/constants/api";
 import type {
   AdminQuestion,
   AnswerSubmissionResult,
@@ -5,12 +6,7 @@ import type {
   QuestionType,
   ReminderItem,
 } from "@/interfaces/shared/knowledge.interface";
-import { assertSecureGatewayUrl } from "@/services/cloud/security";
 import { fetchWithTimeout } from "@/services/networkErrors";
-
-function apiBase(): string {
-  return assertSecureGatewayUrl(process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL);
-}
 
 function authHeaders(token: string): Record<string, string> {
   return {
@@ -23,7 +19,7 @@ function authHeaders(token: string): Record<string, string> {
 /* ---- User / Public API ---- */
 
 export async function fetchPublishedQuestionsApi(): Promise<PublicQuestion[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/questions`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/questions`, {
     headers: { Accept: "application/json" },
   });
   const json = (await res.json()) as { questions?: PublicQuestion[] };
@@ -35,7 +31,7 @@ export async function submitQuestionAnswerApi(
   answer: string,
 ): Promise<AnswerSubmissionResult> {
   const res = await fetchWithTimeout(
-    `${apiBase()}/questions/${encodeURIComponent(questionId)}/answer`,
+    `${getApiBaseUrl()}/questions/${encodeURIComponent(questionId)}/answer`,
     {
       method: "POST",
       headers: {
@@ -49,7 +45,7 @@ export async function submitQuestionAnswerApi(
 }
 
 export async function fetchPublishedRemindersApi(): Promise<ReminderItem[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/reminders`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/reminders`, {
     headers: { Accept: "application/json" },
   });
   const json = (await res.json()) as { reminders?: ReminderItem[] };
@@ -61,7 +57,7 @@ export async function fetchPublishedRemindersApi(): Promise<ReminderItem[]> {
 export async function fetchAdminQuestionsApi(
   token: string,
 ): Promise<AdminQuestion[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/admin/questions`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/admin/questions`, {
     headers: authHeaders(token),
   });
   const json = (await res.json()) as { questions?: AdminQuestion[] };
@@ -80,7 +76,7 @@ export async function createAdminQuestionApi(
     isPublished: boolean;
   },
 ): Promise<AdminQuestion> {
-  const res = await fetchWithTimeout(`${apiBase()}/admin/questions`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/admin/questions`, {
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -95,7 +91,7 @@ export async function toggleQuestionPublishApi(
   isPublished: boolean,
 ): Promise<AdminQuestion> {
   const res = await fetchWithTimeout(
-    `${apiBase()}/admin/questions/${encodeURIComponent(id)}`,
+    `${getApiBaseUrl()}/admin/questions/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
       headers: authHeaders(token),
@@ -111,7 +107,7 @@ export async function deleteAdminQuestionApi(
   id: string,
 ): Promise<void> {
   await fetchWithTimeout(
-    `${apiBase()}/admin/questions/${encodeURIComponent(id)}`,
+    `${getApiBaseUrl()}/admin/questions/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
       headers: authHeaders(token),
@@ -122,7 +118,7 @@ export async function deleteAdminQuestionApi(
 export async function fetchAdminRemindersApi(
   token: string,
 ): Promise<ReminderItem[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/admin/reminders`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/admin/reminders`, {
     headers: authHeaders(token),
   });
   const json = (await res.json()) as { reminders?: ReminderItem[] };
@@ -138,7 +134,7 @@ export async function createAdminReminderApi(
     isPublished: boolean;
   },
 ): Promise<ReminderItem> {
-  const res = await fetchWithTimeout(`${apiBase()}/admin/reminders`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/admin/reminders`, {
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -153,7 +149,7 @@ export async function toggleReminderPublishApi(
   isPublished: boolean,
 ): Promise<ReminderItem> {
   const res = await fetchWithTimeout(
-    `${apiBase()}/admin/reminders/${encodeURIComponent(id)}`,
+    `${getApiBaseUrl()}/admin/reminders/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
       headers: authHeaders(token),
@@ -169,7 +165,7 @@ export async function deleteAdminReminderApi(
   id: string,
 ): Promise<void> {
   await fetchWithTimeout(
-    `${apiBase()}/admin/reminders/${encodeURIComponent(id)}`,
+    `${getApiBaseUrl()}/admin/reminders/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
       headers: authHeaders(token),

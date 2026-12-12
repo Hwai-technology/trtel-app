@@ -1,14 +1,10 @@
+import { getApiBaseUrl } from "@/constants/api";
 import type {
   Circle,
   CircleRequest,
   RequestStatus,
 } from "@/interfaces/circles/circle.interface";
-import { assertSecureGatewayUrl } from "@/services/cloud/security";
 import { fetchWithTimeout } from "@/services/networkErrors";
-
-function apiBase(): string {
-  return assertSecureGatewayUrl(process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL);
-}
 
 function authHeaders(token?: string | null): Record<string, string> {
   const headers: Record<string, string> = {
@@ -20,7 +16,7 @@ function authHeaders(token?: string | null): Record<string, string> {
 }
 
 export async function fetchCirclesApi(): Promise<Circle[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/circles`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/circles`, {
     headers: { Accept: "application/json" },
   });
   const json = (await res.json()) as { circles?: Circle[] };
@@ -31,7 +27,7 @@ export async function createCircleApi(
   token: string,
   payload: Partial<Circle> & { title: string },
 ): Promise<Circle> {
-  const res = await fetchWithTimeout(`${apiBase()}/circles`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/circles`, {
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -46,7 +42,7 @@ export async function updateCircleApi(
   updates: { isActive?: boolean; title?: string },
 ): Promise<Circle> {
   const res = await fetchWithTimeout(
-    `${apiBase()}/circles/${encodeURIComponent(circleId)}`,
+    `${getApiBaseUrl()}/circles/${encodeURIComponent(circleId)}`,
     {
       method: "PATCH",
       headers: authHeaders(token),
@@ -60,7 +56,7 @@ export async function updateCircleApi(
 export async function fetchCircleRequestsApi(
   token: string,
 ): Promise<CircleRequest[]> {
-  const res = await fetchWithTimeout(`${apiBase()}/circle-requests`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/circle-requests`, {
     headers: authHeaders(token),
   });
   const json = (await res.json()) as { requests?: CircleRequest[] };
@@ -71,7 +67,7 @@ export async function submitCircleRequestApi(
   token: string,
   circleId: string,
 ): Promise<CircleRequest> {
-  const res = await fetchWithTimeout(`${apiBase()}/circle-requests`, {
+  const res = await fetchWithTimeout(`${getApiBaseUrl()}/circle-requests`, {
     method: "POST",
     headers: authHeaders(token),
     body: JSON.stringify({ circleId }),
@@ -85,7 +81,7 @@ export async function cancelCircleRequestApi(
   circleId: string,
 ): Promise<void> {
   await fetchWithTimeout(
-    `${apiBase()}/circle-requests/${encodeURIComponent(circleId)}`,
+    `${getApiBaseUrl()}/circle-requests/${encodeURIComponent(circleId)}`,
     {
       method: "DELETE",
       headers: authHeaders(token),
@@ -100,7 +96,7 @@ export async function updateCircleRequestStatusApi(
   rejectionReason?: string,
 ): Promise<CircleRequest> {
   const res = await fetchWithTimeout(
-    `${apiBase()}/circle-requests/${encodeURIComponent(circleId)}`,
+    `${getApiBaseUrl()}/circle-requests/${encodeURIComponent(circleId)}`,
     {
       method: "PATCH",
       headers: authHeaders(token),
