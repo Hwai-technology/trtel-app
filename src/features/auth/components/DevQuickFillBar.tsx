@@ -86,6 +86,7 @@ export default function DevQuickFillBar({ onSelect }: DevQuickFillBarProps) {
               </View>
               <Text
                 style={styles.chipText}
+                numberOfLines={1}
                 maxFontSizeMultiplier={1.15}
                 textBreakStrategy="simple"
               >
@@ -120,14 +121,14 @@ const styles = StyleSheet.create({
   },
   chip: {
     flex: 1,
-    minWidth: 104,
-    minHeight: 40,
+    minWidth: 116,
+    minHeight: 44,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#CFE5DC",
     borderRadius: THEME.radius.sm,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
@@ -139,9 +140,10 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: THEME.typography.fontFamily.bold,
-    fontSize: 12.5,
-    lineHeight: 20,
-    paddingHorizontal: 6,
+    fontSize: 13,
+    lineHeight: 22,
+    paddingHorizontal: 8,
+    flexShrink: 0,
     color: THEME.colors.primary,
     textAlign: "center",
   },

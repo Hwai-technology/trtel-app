@@ -8,8 +8,8 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
-    paddingHorizontal: THEME.spacing.lg,
-    paddingVertical: 8,
+    paddingHorizontal: THEME.spacing.xl,
+    paddingVertical: 11,
     gap: 10,
   },
   pressed: {
@@ -18,17 +18,17 @@ export const styles = StyleSheet.create({
   },
   large: {
     width: "100%",
-    minHeight: 50,
+    minHeight: 52,
   },
   medium: {
     width: "100%",
-    minHeight: 42,
+    minHeight: 44,
   },
   small: {
-    minWidth: 120,
+    minWidth: 124,
     maxWidth: "100%",
     paddingHorizontal: THEME.spacing.lg,
-    minHeight: 38,
+    minHeight: 40,
   },
   primary: {
     backgroundColor: THEME.colors.primary,
@@ -56,9 +56,9 @@ export const styles = StyleSheet.create({
   text: {
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: THEME.typography.fontSize.md,
-    lineHeight: 24,
+    lineHeight: 26,
     textAlign: "center",
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     flexShrink: 1,
   },
   disabled: {

@@ -48,6 +48,10 @@ if [ -d "$ANDROID_HOME" ]; then
   echo "sdk.dir=$ANDROID_HOME" > "$ROOT_DIR/android/local.properties"
 fi
 
+# Ensure custom Arabic fonts are always bundled natively in Android assets
+mkdir -p "$ROOT_DIR/android/app/src/main/assets/fonts"
+cp -f "$ROOT_DIR/src/assets/fonts/"*.ttf "$ROOT_DIR/android/app/src/main/assets/fonts/"
+
 # 1. Regenerate all icon densities so the APK always carries the latest unified icon
 if command -v convert >/dev/null 2>&1; then
   bash "$ROOT_DIR/scripts/generate-icons.sh"

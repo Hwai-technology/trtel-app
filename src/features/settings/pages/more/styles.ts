@@ -27,21 +27,26 @@ export const styles = StyleSheet.create({
   },
   adhanTexts: {
     flex: 1,
-    alignItems: "flex-end",
+    minWidth: 0,
+    alignItems: "stretch",
     gap: 4,
   },
   adhanTag: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.medium,
     fontSize: 11,
     color: THEME.colors.gold,
+    textAlign: "right",
   },
   adhanNext: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 20,
     color: "#FFFFFF",
     textAlign: "right",
   },
   adhanCountdown: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 12,
     color: SOFT_TEXT,
@@ -103,16 +108,19 @@ export const styles = StyleSheet.create({
   },
   rowTexts: {
     flex: 1,
-    alignItems: "flex-end",
+    minWidth: 0,
+    alignItems: "stretch",
     gap: 2,
   },
   rowTitle: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 14,
     color: THEME.colors.text,
     textAlign: "right",
   },
   rowSubtitle: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 11,
     color: THEME.colors.textSecondary,

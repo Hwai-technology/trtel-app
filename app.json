@@ -53,6 +53,17 @@
       "expo-image",
       "expo-status-bar",
       [
+        "expo-font",
+        {
+          "fonts": [
+            "./src/assets/fonts/Tajawal-Regular.ttf",
+            "./src/assets/fonts/Tajawal-Medium.ttf",
+            "./src/assets/fonts/Tajawal-Bold.ttf",
+            "./src/assets/fonts/UthmanicHafs.ttf"
+          ]
+        }
+      ],
+      [
         "expo-audio",
         {
           "enableBackgroundPlayback": true

@@ -25,5 +25,8 @@
     "express": "^4.21.2",
     "mongodb": "^6.13.0",
     "nodemailer": "^10.6.6"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
   }
 }

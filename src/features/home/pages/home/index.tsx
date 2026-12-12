@@ -132,7 +132,7 @@ export default function HomePage() {
         ]}
       >
         <View style={[styles.header, { flexDirection: rowDirection }]}>
-          <View style={[styles.greetingBlock, { alignItems: alignStart }]}>
+          <View style={styles.greetingBlock}>
             <View style={[styles.greetingRow, { flexDirection: rowDirection }]}>
               <GreetingIcon size={16} color={GOLD} />
               <Text style={[styles.greetingLabel, { textAlign, writingDirection }]}>
@@ -160,7 +160,9 @@ export default function HomePage() {
           <View style={[styles.verseTopRow, { flexDirection: rowDirection }]}>
             <View style={[styles.verseBadge, { flexDirection: rowDirection }]}>
               <Sparkles size={14} color={GOLD} />
-              <Text style={styles.verseBadgeText}>{t("home.verseOfDay")}</Text>
+              <Text style={styles.verseBadgeText} numberOfLines={1}>
+                {t("home.verseOfDay")}
+              </Text>
             </View>
             <Pressable
               style={[styles.verseRefreshBtn, { flexDirection: rowDirection }]}
@@ -169,7 +171,9 @@ export default function HomePage() {
               hitSlop={8}
             >
               <RefreshCw size={13} color="#7C5E2D" />
-              <Text style={styles.verseRefreshText}>{t("home.refreshAyah")}</Text>
+              <Text style={styles.verseRefreshText} numberOfLines={1}>
+                {t("home.refreshAyah")}
+              </Text>
             </Pressable>
           </View>
           <Text style={styles.verseText}>{`«${dailyAyah.text}»`}</Text>
@@ -185,9 +189,11 @@ export default function HomePage() {
           <View style={[styles.heroTopRow, { flexDirection: rowDirection }]}>
             <View style={[styles.heroBadge, { flexDirection: rowDirection }]}>
               <BookOpen size={13} color="#D8EFE7" />
-              <Text style={styles.heroBadgeText}>{t("home.continueRecitation")}</Text>
+              <Text style={styles.heroBadgeText} numberOfLines={1}>
+                {t("home.continueRecitation")}
+              </Text>
             </View>
-            <Text style={styles.heroPageChip}>
+            <Text style={styles.heroPageChip} numberOfLines={1}>
               {t("home.pageLabel", { page: formatDigits(reading.page) })}
             </Text>
           </View>
@@ -210,7 +216,9 @@ export default function HomePage() {
             onPress={() => go(`/quran/${reading.page}`)}
           >
             <ForwardArrow size={16} color={HERO_BG} />
-            <Text style={styles.heroButtonText}>{t("home.continueReading")}</Text>
+            <Text style={styles.heroButtonText} numberOfLines={1}>
+              {t("home.continueReading")}
+            </Text>
           </Pressable>
         </View>
 
@@ -218,7 +226,7 @@ export default function HomePage() {
           style={[styles.prayerBanner, { flexDirection: rowDirection }]}
           onPress={() => go("/prayer-times")}
         >
-          <View style={[styles.prayerBannerRight, { alignItems: alignStart }]}>
+          <View style={styles.prayerBannerRight}>
             <Text
               style={[styles.prayerBannerLabel, { textAlign, writingDirection }]}
             >
@@ -231,7 +239,7 @@ export default function HomePage() {
             </Text>
             <Text
               style={[styles.prayerBannerSub, { textAlign, writingDirection }]}
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {nextPrayer
                 ? t("home.prayerBannerRemaining", {
@@ -250,7 +258,7 @@ export default function HomePage() {
             ]}
           >
             <ForwardArrow size={15} color={THEME.colors.primary} />
-            <Text style={styles.prayerBannerActionText}>
+            <Text style={styles.prayerBannerActionText} numberOfLines={1}>
               {t("home.prayerBannerAction")}
             </Text>
           </View>
@@ -268,7 +276,7 @@ export default function HomePage() {
             ]}
             onPress={() => go("/prayer-times")}
           >
-            <View style={[styles.prayerBannerRight, { alignItems: alignStart }]}>
+            <View style={styles.prayerBannerRight}>
               <Text
                 style={[
                   styles.prayerBannerLabel,
@@ -298,7 +306,7 @@ export default function HomePage() {
           style={[styles.prayerBanner, { flexDirection: rowDirection }]}
           onPress={() => go("/daily-question")}
         >
-          <View style={[styles.prayerBannerRight, { alignItems: alignStart }]}>
+          <View style={styles.prayerBannerRight}>
             <Text
               style={[styles.prayerBannerLabel, { textAlign, writingDirection }]}
             >
@@ -306,7 +314,7 @@ export default function HomePage() {
             </Text>
             <Text
               style={[styles.prayerBannerSub, { textAlign, writingDirection }]}
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {t("home.dailyQuestionSubtitle")}
             </Text>
@@ -318,7 +326,7 @@ export default function HomePage() {
             ]}
           >
             <HelpCircle size={15} color={THEME.colors.primary} />
-            <Text style={styles.prayerBannerActionText}>
+            <Text style={styles.prayerBannerActionText} numberOfLines={1}>
               {t("home.dailyQuestionAction")}
             </Text>
           </View>
@@ -328,7 +336,7 @@ export default function HomePage() {
           style={[styles.prayerBanner, { flexDirection: rowDirection, borderColor: "#D7C9A3" }]}
           onPress={() => go("/sunnah")}
         >
-          <View style={[styles.prayerBannerRight, { alignItems: alignStart }]}>
+          <View style={styles.prayerBannerRight}>
             <Text
               style={[styles.prayerBannerLabel, { textAlign, writingDirection }]}
             >
@@ -336,7 +344,7 @@ export default function HomePage() {
             </Text>
             <Text
               style={[styles.prayerBannerSub, { textAlign, writingDirection }]}
-              numberOfLines={1}
+              numberOfLines={2}
             >
               {t("home.sunnahBannerSubtitle")}
             </Text>
@@ -361,23 +369,25 @@ export default function HomePage() {
               return (
                 <Pressable
                   key={item.id}
-                  style={[styles.quickCard, { alignItems: alignStart }]}
+                  style={styles.quickCard}
                   onPress={() => go(item.href)}
                 >
                   <View
-                    style={[styles.quickIconBox, { backgroundColor: item.tint }]}
+                    style={[
+                      styles.quickIconBox,
+                      { backgroundColor: item.tint, alignSelf: alignStart },
+                    ]}
                   >
                     <Icon size={20} color={item.color} />
                   </View>
                   <Text
                     style={[styles.quickTitle, { textAlign, writingDirection }]}
-                    numberOfLines={1}
                   >
                     {t(item.titleKey)}
                   </Text>
                   <Text
                     style={[styles.quickSubtitle, { textAlign, writingDirection }]}
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
                     {t(item.subtitleKey)}
                   </Text>

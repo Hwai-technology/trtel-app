@@ -4,7 +4,7 @@ import { THEME } from "@/constants/theme";
 export const styles = StyleSheet.create({
   container: {
     width: "100%",
-    minHeight: 38,
+    minHeight: 42,
     flexDirection: "row-reverse",
     alignItems: "center",
     backgroundColor: THEME.colors.cardInner,
@@ -16,8 +16,9 @@ export const styles = StyleSheet.create({
 
   option: {
     flex: 1,
-    minHeight: 32,
-    paddingHorizontal: 6,
+    minHeight: 36,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 6,
@@ -31,7 +32,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     fontFamily: THEME.typography.fontFamily.medium,
     fontSize: 12,
-    lineHeight: 19,
+    lineHeight: 20,
     paddingHorizontal: 4,
     textAlign: "center",
     color: THEME.colors.textSecondary,

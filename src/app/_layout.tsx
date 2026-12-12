@@ -1,3 +1,5 @@
+import "@/core/utils/patchAndroidText";
+
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, I18nManager, Platform, View } from "react-native";
 import { Stack, useNavigationContainerRef, usePathname } from "expo-router";
@@ -145,11 +147,18 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <RootNavigator
-        fontsLoaded={loaded}
-        showSplash={showSplash}
-        onSplashFinish={handleSplashFinish}
-      />
+      {loaded ? (
+        <RootNavigator
+          fontsLoaded={loaded}
+          showSplash={showSplash}
+          onSplashFinish={handleSplashFinish}
+        />
+      ) : (
+        <View style={{ flex: 1, backgroundColor: THEME.colors.primary }}>
+          <StatusBar style="light" />
+          <AppSplashScreen ready={false} onFinish={handleSplashFinish} />
+        </View>
+      )}
     </AppProviders>
   );
 }

@@ -140,7 +140,7 @@ export default function RegisterScreen() {
               onPress={() => setLocale(locale === "ar" ? "en" : "ar")}
             >
               <Globe size={14} color={THEME.colors.primary} />
-              <Text style={styles.langText}>
+              <Text style={styles.langText} numberOfLines={1}>
                 {locale === "ar" ? "English" : "العربية"}
               </Text>
             </Pressable>
@@ -325,21 +325,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+    flexShrink: 0,
+    minHeight: 36,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: THEME.colors.stroke,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: THEME.radius.full,
     ...THEME.shadows.small,
   },
   langText: {
     fontFamily: THEME.typography.fontFamily.bold,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 12.5,
+    lineHeight: 20,
     color: THEME.colors.primary,
   },
   brandBlock: {
+    width: "100%",
     alignItems: "center",
     gap: 8,
     paddingHorizontal: 8,
@@ -414,6 +417,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   guestCard: {
+    width: "100%",
+    minHeight: 54,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#DFDBD0",
@@ -428,15 +433,19 @@ const styles = StyleSheet.create({
     opacity: 0.86,
   },
   guestTitleRow: {
+    width: "100%",
     alignItems: "center",
     justifyContent: "center",
+    flexWrap: "wrap",
     gap: 8,
   },
   guestTitle: {
+    flexShrink: 1,
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 13.5,
     lineHeight: 22,
     color: THEME.colors.text,
+    textAlign: "center",
   },
   guestHint: {
     width: "100%",
@@ -447,6 +456,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   switchCard: {
+    width: "100%",
+    minHeight: 50,
     backgroundColor: "#EEF8F4",
     borderWidth: 1,
     borderColor: "#CFE7DE",

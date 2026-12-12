@@ -333,6 +333,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   headerBlock: {
+    width: "100%",
     alignItems: "center",
     gap: 8,
   },
@@ -347,13 +348,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   title: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 22,
-    lineHeight: 34,
+    lineHeight: 35,
     color: THEME.colors.text,
     textAlign: "center",
   },
   subtitle: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.regular,
     fontSize: 13.5,
     lineHeight: 22,
@@ -444,13 +447,16 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   backBtn: {
+    width: "100%",
     alignItems: "center",
     paddingVertical: 10,
   },
   backLink: {
+    width: "100%",
     fontFamily: THEME.typography.fontFamily.bold,
     fontSize: 13.5,
     lineHeight: 22,
     color: THEME.colors.primary,
+    textAlign: "center",
   },
 });
