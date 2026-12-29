@@ -119,12 +119,11 @@ declare module "ws" {
   export interface WsConstructor {
     readonly OPEN: number;
     readonly Server?: new (options?: { noServer?: boolean; path?: string }) => WsServer;
+    readonly WebSocketServer?: new (options?: {
+      noServer?: boolean;
+      path?: string;
+    }) => WsServer;
   }
-
-  export const WebSocketServer: new (options?: {
-    noServer?: boolean;
-    path?: string;
-  }) => WsServer;
 
   const WebSocket: WsConstructor;
   export default WebSocket;

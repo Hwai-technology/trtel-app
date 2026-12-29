@@ -1617,26 +1617,20 @@
     const sameOriginEndpoints = [
       `/downloads/release.json?ts=${ts}`,
       `/api/app/version?ts=${ts}`,
+      `/downloads/github-release.json?ts=${ts}`,
     ];
 
     for (const url of sameOriginEndpoints) {
       try {
-        const data = await fetchJsonSafe(url, 5000);
-        if (hasValidReleaseVersion(data)) return data;
+        const data = await fetchJsonSafe(url, 6000);
+        const normalized =
+          data && Array.isArray(data.assets)
+            ? normalizeGitHubReleasePayload(data)
+            : data;
+        if (hasValidReleaseVersion(normalized)) return normalized;
       } catch {
-        // Try next resilient source
+        // Try next same-origin resilient source (keeps CSP connect-src 'self' clean)
       }
-    }
-
-    try {
-      const gh = await fetchJsonSafe(
-        "https://api.github.com/repos/Hwai-technology/trtel-app/releases/tags/latest",
-        7000
-      );
-      const normalized = normalizeGitHubReleasePayload(gh);
-      if (hasValidReleaseVersion(normalized)) return normalized;
-    } catch {
-      // Fall through to cached fallback
     }
 
     return null;

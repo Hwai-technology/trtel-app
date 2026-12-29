@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
-import WebSocket, { WebSocketServer, type WsServer, type WsSocket } from "ws";
+import WebSocket, { type WsServer, type WsSocket } from "ws";
 
 import { isUserAccountActive } from "../../core/middlewares/auth.middleware.js";
 import { verifyToken } from "../../core/security/token.service.js";
@@ -40,7 +40,11 @@ export class CirclesRealtimeGateway {
     | null = null;
 
   constructor() {
-    this.wss = new WebSocketServer({ noServer: true });
+    const WsServerCtor = WebSocket.WebSocketServer ?? WebSocket.Server;
+    if (!WsServerCtor) {
+      throw new Error("WebSocket server constructor is unavailable");
+    }
+    this.wss = new WsServerCtor({ noServer: true });
   }
 
   attach(server: HttpServer): void {
