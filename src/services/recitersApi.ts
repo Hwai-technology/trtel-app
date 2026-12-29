@@ -76,15 +76,16 @@ export function buildSurahAudioUrl(
 }
 
 /**
- * Verifies that a remote MP3 URL is reachable (HTTP 2xx) before committing playback.
- * Uses a fast HEAD request (falling back to a 1-byte Range GET if HEAD returns 405).
+ * Lightweight preflight check for remote MP3 availability.
+ * Only rejects when the server explicitly returns 404/410 (surah genuinely missing);
+ * otherwise lets native ExoPlayer/AVPlayer stream directly so CDN HEAD quirks never block playback.
  */
 export async function verifyAudioUrlReachable(
   url: string,
   signal?: AbortSignal,
 ): Promise<boolean> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 4500);
   const onParentAbort = () => controller.abort();
   signal?.addEventListener("abort", onParentAbort, { once: true });
 
@@ -93,22 +94,14 @@ export async function verifyAudioUrlReachable(
       method: "HEAD",
       signal: controller.signal,
     });
-    if (headRes.ok) return true;
-    if (headRes.status === 404 || headRes.status === 410 || headRes.status === 403) {
+    if (headRes.status === 404 || headRes.status === 410) {
       return false;
     }
-    if (headRes.status === 405 || headRes.status === 501) {
-      const rangeRes = await fetch(url, {
-        method: "GET",
-        headers: { Range: "bytes=0-1" },
-        signal: controller.signal,
-      });
-      return rangeRes.ok || rangeRes.status === 206;
-    }
-    return false;
+    return true;
   } catch (err) {
     if (signal?.aborted) throw err;
-    return false;
+    // Allow ExoPlayer/AVPlayer to attempt direct streaming if JS HEAD timed out or was blocked
+    return true;
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onParentAbort);

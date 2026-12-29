@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Platform, Vibration } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Asset } from "expo-asset";
 import * as Notifications from "expo-notifications";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
 
@@ -126,6 +127,7 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
   >(null);
 
   const playerRef = useRef<AudioPlayer | null>(null);
+  const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didInitialFetch = useRef(false);
   const triggeredAlertsRef = useRef<Set<string>>(new Set());
 
@@ -181,6 +183,10 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
     }
 
     return () => {
+      if (fallbackTimerRef.current) {
+        clearTimeout(fallbackTimerRef.current);
+        fallbackTimerRef.current = null;
+      }
       try {
         playerRef.current?.pause();
         playerRef.current?.remove();
@@ -362,6 +368,10 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
   );
 
   const stopAdhan = useCallback(() => {
+    if (fallbackTimerRef.current) {
+      clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
     try {
       playerRef.current?.pause();
       playerRef.current?.remove();
@@ -369,6 +379,22 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
     playerRef.current = null;
     setIsPlayingAdhan(false);
     setPlayingMuezzinId(null);
+  }, []);
+
+  const resolveBundledAdhanSource = useCallback(async (): Promise<
+    number | { uri: string }
+  > => {
+    try {
+      const asset = Asset.fromModule(BUNDLED_ADHAN_ASSET);
+      if (!asset.localUri) {
+        await asset.downloadAsync();
+      }
+      const uri = asset.localUri ?? asset.uri;
+      if (uri) return { uri };
+    } catch {
+      // Fall back to direct module reference
+    }
+    return BUNDLED_ADHAN_ASSET;
   }, []);
 
   const playAdhan = useCallback(
@@ -380,46 +406,74 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
         return;
       }
       stopAdhan();
+      setErrorKey(null);
+
+      const triggerBundledFallback = () => {
+        void resolveBundledAdhanSource().then((bundled) => {
+          startPlayer(bundled, false);
+        });
+      };
 
       const startPlayer = (
         source: number | { uri: string },
         allowFallback: boolean,
       ) => {
+        if (fallbackTimerRef.current) {
+          clearTimeout(fallbackTimerRef.current);
+          fallbackTimerRef.current = null;
+        }
+        try {
+          playerRef.current?.pause();
+          playerRef.current?.remove();
+        } catch {}
+
         const player = createAudioPlayer(source, {
-          updateInterval: 500,
-          keepAudioSessionActive: true,
-          preferredForwardBufferDuration: 20,
+          updateInterval: 250,
+          keepAudioSessionActive: false,
         });
         playerRef.current = player;
         let didStartPlaying = false;
-        let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
         if (allowFallback) {
-          fallbackTimer = setTimeout(() => {
+          fallbackTimerRef.current = setTimeout(() => {
             if (!didStartPlaying && playerRef.current === player) {
-              try {
-                player.pause();
-                player.remove();
-              } catch {}
-              startPlayer(BUNDLED_ADHAN_ASSET, false);
+              triggerBundledFallback();
             }
-          }, 4500);
+          }, 10_000);
         }
 
         player.addListener("playbackStatusUpdate", (s) => {
+          if (playerRef.current !== player) return;
+          if (s.error) {
+            if (fallbackTimerRef.current) {
+              clearTimeout(fallbackTimerRef.current);
+              fallbackTimerRef.current = null;
+            }
+            if (allowFallback) {
+              triggerBundledFallback();
+            } else {
+              setErrorKey("errors.adhanPlaybackFailed");
+              stopAdhan();
+            }
+            return;
+          }
           if (s.playing) {
             didStartPlaying = true;
-            if (fallbackTimer) {
-              clearTimeout(fallbackTimer);
-              fallbackTimer = null;
+            if (fallbackTimerRef.current) {
+              clearTimeout(fallbackTimerRef.current);
+              fallbackTimerRef.current = null;
             }
           }
           if (s.didJustFinish) {
-            if (fallbackTimer) clearTimeout(fallbackTimer);
+            if (fallbackTimerRef.current) {
+              clearTimeout(fallbackTimerRef.current);
+              fallbackTimerRef.current = null;
+            }
             setIsPlayingAdhan(false);
             setPlayingMuezzinId(null);
           }
         });
+
         player.play();
         setIsPlayingAdhan(true);
         setPlayingMuezzinId(muezzin.id);
@@ -428,27 +482,37 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
       try {
         await setAudioModeAsync({
           playsInSilentMode: true,
-          shouldPlayInBackground: true,
+          shouldPlayInBackground: !isExpoGoRuntime(),
           interruptionMode: "doNotMix",
         });
+      } catch {
+        // Non-fatal: continue playback with default audio mode
+      }
 
-        // For Makkah (default), play the bundled offline asset instantly with zero network latency.
-        // For other muezzins, stream remote MP3 with automatic 4.5s fallback to bundled offline Adhan.
+      try {
         if (muezzin.id === "makkah") {
-          startPlayer(BUNDLED_ADHAN_ASSET, false);
+          const bundled = await resolveBundledAdhanSource();
+          startPlayer(bundled, false);
         } else {
           startPlayer({ uri: muezzin.audioUrl }, true);
         }
       } catch (err) {
         try {
-          startPlayer(BUNDLED_ADHAN_ASSET, false);
+          const bundled = await resolveBundledAdhanSource();
+          startPlayer(bundled, false);
         } catch {
           setErrorKey(classifyErrorKey(err, "errors.adhanPlaybackFailed"));
           stopAdhan();
         }
       }
     },
-    [isPlayingAdhan, playingMuezzinId, prefs.muezzinId, stopAdhan],
+    [
+      isPlayingAdhan,
+      playingMuezzinId,
+      prefs.muezzinId,
+      resolveBundledAdhanSource,
+      stopAdhan,
+    ],
   );
 
   const firePrayerAlert = useCallback(

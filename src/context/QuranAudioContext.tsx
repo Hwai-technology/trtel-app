@@ -191,12 +191,16 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
 
   const ensureAudioMode = useCallback(async () => {
     if (audioModeConfiguredRef.current) return;
-    await setAudioModeAsync({
-      playsInSilentMode: true,
-      shouldPlayInBackground: !isExpoGoRuntime(),
-      interruptionMode: "doNotMixPersistent",
-    });
-    audioModeConfiguredRef.current = true;
+    try {
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        shouldPlayInBackground: !isExpoGoRuntime(),
+        interruptionMode: "doNotMixPersistent",
+      });
+      audioModeConfiguredRef.current = true;
+    } catch {
+      // Non-fatal: continue with default audio session so playback still starts
+    }
   }, []);
 
   /**
@@ -211,10 +215,9 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
       const player = createAudioPlayer(
         { uri },
         {
-          // 80ms polling interval keeps real-time word/ayah highlighting tightly synchronized
-          updateInterval: 80,
-          keepAudioSessionActive: true,
-          preferredForwardBufferDuration: 30,
+          // 120ms polling interval keeps real-time word/ayah highlighting tightly synchronized
+          updateInterval: 120,
+          keepAudioSessionActive: !isExpoGoRuntime(),
         },
       );
 
@@ -264,14 +267,19 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
           setDuration(status.duration);
         }
 
-        setIsBuffering(Boolean(status.isBuffering && !status.playing));
-        if (status.isLoaded) {
-          if (pendingSeekSecondsRef.current !== null) {
-            const targetSec = pendingSeekSecondsRef.current;
-            pendingSeekSecondsRef.current = null;
-            void player.seekTo(targetSec).catch(() => {});
+        if (status.isLoaded && pendingSeekSecondsRef.current !== null) {
+          const targetSec = pendingSeekSecondsRef.current;
+          pendingSeekSecondsRef.current = null;
+          void player.seekTo(targetSec).catch(() => {});
+        }
+        if (status.playing) {
+          setIsBuffering(false);
+          setIsPlaying(true);
+        } else {
+          setIsBuffering(Boolean(status.isBuffering));
+          if (status.isLoaded) {
+            setIsPlaying(false);
           }
-          setIsPlaying(Boolean(status.playing));
         }
       });
 

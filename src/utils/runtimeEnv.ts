@@ -5,8 +5,9 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
  * playback services (e.g. expo-audio MediaSession) are not registered in the host APK.
  */
 export function isExpoGoRuntime(): boolean {
-  return (
-    Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
-    Constants.appOwnership === "expo"
+  return Boolean(
+    Constants.expoGoConfig ||
+      Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+      Constants.appOwnership === "expo",
   );
 }
