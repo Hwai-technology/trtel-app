@@ -124,7 +124,7 @@ export default function LoginScreen() {
       >
         <ScrollView
           contentContainerStyle={[styles.scroll, authContainer]}
-          keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="always"
           showsVerticalScrollIndicator={false}
         >
           {/* Top language toggle */}

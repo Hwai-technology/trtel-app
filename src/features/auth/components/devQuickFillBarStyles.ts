@@ -6,7 +6,6 @@ export const devQuickFillStyles = StyleSheet.create({
   container: {
     backgroundColor: "#F6FAF8",
     borderWidth: 1,
-    borderStyle: "dashed",
     borderColor: "#B7D9CD",
     borderRadius: THEME.radius.md,
     padding: 12,

@@ -112,6 +112,18 @@ export default function AppSplashScreen({
   ]);
 
   useEffect(() => {
+    if (!ready) return;
+    // Hard safety fallback: guarantee splash NEVER lingers or blocks touches if an animation is interrupted
+    const safetyTimer = setTimeout(() => {
+      if (!fadingOut.current) {
+        fadingOut.current = true;
+      }
+      onFinish();
+    }, 2800);
+    return () => clearTimeout(safetyTimer);
+  }, [onFinish, ready]);
+
+  useEffect(() => {
     if (ready && introDone.current && !fadingOut.current) {
       fadingOut.current = true;
       Animated.timing(containerOpacity, {
@@ -119,8 +131,8 @@ export default function AppSplashScreen({
         duration: 350,
         easing: Easing.in(Easing.quad),
         useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) onFinish();
+      }).start(() => {
+        onFinish();
       });
     }
   }, [containerOpacity, onFinish, ready]);
@@ -128,7 +140,7 @@ export default function AppSplashScreen({
   return (
     <Animated.View
       style={[styles.overlay, { opacity: containerOpacity }]}
-      pointerEvents="auto"
+      pointerEvents="none"
     >
       {/* Top-left decorative organic oval */}
       <View style={styles.topLeftOval}>

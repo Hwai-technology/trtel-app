@@ -54,13 +54,16 @@ export default function DevQuickFillBar({
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} collapsable={false}>
       {presets.length > 0 ? (
         <>
           <Text style={[styles.title, { textAlign }]}>
             {t("auth.devQuickFillTitle")}
           </Text>
-          <View style={[styles.row, { flexDirection: rowDirection }]}>
+          <View
+            style={[styles.row, { flexDirection: rowDirection }]}
+            collapsable={false}
+          >
             {presets.map((preset) => {
               const Icon =
                 preset.id === "admin"
