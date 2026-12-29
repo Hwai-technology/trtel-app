@@ -64,9 +64,14 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   madinahLineSlot: {
-    flex: 1,
     width: "100%",
     justifyContent: "center",
+    paddingVertical: 1,
+  },
+  madinahHeaderSlot: {
+    paddingTop: 4,
+    paddingBottom: 2,
+    gap: 2,
   },
   madinahLineRow: {
     width: "100%",

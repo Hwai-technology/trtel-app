@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Platform, Vibration } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
 
@@ -38,10 +39,13 @@ import {
 } from "@/services/prayerTimes";
 import {
   detectDeviceLocation,
+  ensureNotificationChannel,
   resolveRegionalCalculationMethod,
   scheduleAdhanNotifications,
   sendImmediatePrayerNotification,
 } from "@/services/prayerNotifications";
+
+const BUNDLED_ADHAN_ASSET = require("../../assets/audio/adhan_makkah.mp3");
 
 export type { SavedLocation };
 
@@ -81,7 +85,7 @@ type PrayerTimesContextValue = {
   playingMuezzinId: string | null;
   activePrayerAlert: ActivePrayerAlert | null;
   approachingPrayer: NextPrayerInfo | null;
-  refreshLocationAndTimes: () => Promise<void>;
+  refreshLocationAndTimes: (interactive?: boolean) => Promise<void>;
   setCalculationMethod: (method: string) => void;
   setMuezzin: (muezzinId: string) => void;
   togglePrayerNotification: (prayerId: NotifiablePrayerId) => Promise<void>;
@@ -136,17 +140,43 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
       interruptionMode: "doNotMix",
     }).catch(() => {});
 
+    // Hydrate today's already-triggered prayer alerts so cold-restarting never double-triggers
+    void AsyncStorage.getItem(STORAGE_KEYS.prayer.triggeredAlerts)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as string[];
+        if (Array.isArray(parsed)) {
+          for (const key of parsed) triggeredAlertsRef.current.add(key);
+        }
+      })
+      .catch(() => {});
+
     if (Platform.OS !== "web") {
-      void Notifications.getPermissionsAsync()
-        .then(async (res) => {
-          if (res.status === "undetermined") {
+      void (async () => {
+        try {
+          await ensureNotificationChannel();
+          const res = await Notifications.getPermissionsAsync();
+          if (res.status === "granted") {
+            setNotificationsGranted(true);
+            return;
+          }
+          const alreadyPrompted = await AsyncStorage.getItem(
+            STORAGE_KEYS.prayer.permissionsPrompted,
+          ).catch(() => null);
+          if (res.status === "undetermined" && !alreadyPrompted) {
+            await AsyncStorage.setItem(
+              STORAGE_KEYS.prayer.permissionsPrompted,
+              "1",
+            ).catch(() => {});
             const asked = await Notifications.requestPermissionsAsync();
             setNotificationsGranted(asked.status === "granted");
           } else {
-            setNotificationsGranted(res.status === "granted");
+            setNotificationsGranted(false);
           }
-        })
-        .catch(() => {});
+        } catch {
+          // Ignore on unsupported runtimes
+        }
+      })();
     }
 
     return () => {
@@ -179,34 +209,37 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
     [locale, prefs.muezzinId, prefs.notifications, prefs.ramadanMode, setPrayerData],
   );
 
-  const refreshLocationAndTimes = useCallback(async () => {
-    setLoading(true);
-    const detected = await detectDeviceLocation(location);
-    let nextMethod = prefs.method;
-    if (!detected.isFallback) {
-      setLocation({
-        latitude: detected.latitude,
-        longitude: detected.longitude,
-        city: detected.city,
-        country: detected.country,
-        countryCode: detected.countryCode,
-        isFallback: false,
-      });
-      if (detected.countryCode) {
-        const autoMethod = resolveRegionalCalculationMethod(detected.countryCode);
-        const regionChanged =
-          location.isFallback ||
-          !location.countryCode ||
-          location.countryCode.toUpperCase() !==
-            detected.countryCode.toUpperCase();
-        if (regionChanged && autoMethod !== prefs.method) {
-          nextMethod = autoMethod;
-          setPrefs((prev) => ({ ...prev, method: autoMethod }));
+  const refreshLocationAndTimes = useCallback(
+    async (interactive = true) => {
+      setLoading(true);
+      const detected = await detectDeviceLocation(location, { interactive });
+      let nextMethod = prefs.method;
+      if (!detected.isFallback) {
+        setLocation({
+          latitude: detected.latitude,
+          longitude: detected.longitude,
+          city: detected.city,
+          country: detected.country,
+          countryCode: detected.countryCode,
+          isFallback: false,
+        });
+        if (detected.countryCode) {
+          const autoMethod = resolveRegionalCalculationMethod(detected.countryCode);
+          const regionChanged =
+            location.isFallback ||
+            !location.countryCode ||
+            location.countryCode.toUpperCase() !==
+              detected.countryCode.toUpperCase();
+          if (regionChanged && autoMethod !== prefs.method) {
+            nextMethod = autoMethod;
+            setPrefs((prev) => ({ ...prev, method: autoMethod }));
+          }
         }
       }
-    }
-    await loadTimesFor(detected, nextMethod);
-  }, [loadTimesFor, location, prefs.method, setLocation, setPrefs]);
+      await loadTimesFor(detected, nextMethod);
+    },
+    [loadTimesFor, location, prefs.method, setLocation, setPrefs],
+  );
 
   useEffect(() => {
     if (!locLoaded || !dataLoaded || !prefsLoaded || didInitialFetch.current) return;
@@ -214,14 +247,14 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
 
     const now = new Date();
     const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    // Auto-detect real location (e.g. Spain / Europe) if still on fallback, missing countryCode, OR today's timings aren't cached
+    // Auto-detect location silently (interactive=false) on startup without repeating permission popups
     if (
       location.isFallback ||
       !location.countryCode ||
       !prayerData ||
       prayerData.dateKey !== todayKey
     ) {
-      void refreshLocationAndTimes();
+      void refreshLocationAndTimes(false);
     } else {
       void scheduleAdhanNotifications(
         prayerData,
@@ -313,6 +346,7 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
         await scheduleAdhanNotifications(prayerData, nextMap, prefs.muezzinId, {
           ramadanMode: Boolean(prefs.ramadanMode),
           locale,
+          force: true,
         });
       }
     },
@@ -345,23 +379,42 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
         return;
       }
       stopAdhan();
-      try {
-        await setAudioModeAsync({
-          playsInSilentMode: true,
-          shouldPlayInBackground: true,
-          interruptionMode: "doNotMix",
+
+      const startPlayer = (
+        source: number | { uri: string },
+        allowFallback: boolean,
+      ) => {
+        const player = createAudioPlayer(source, {
+          updateInterval: 500,
+          keepAudioSessionActive: true,
+          preferredForwardBufferDuration: 20,
         });
-        const player = createAudioPlayer(
-          { uri: muezzin.audioUrl },
-          {
-            updateInterval: 500,
-            keepAudioSessionActive: true,
-            preferredForwardBufferDuration: 20,
-          },
-        );
         playerRef.current = player;
+        let didStartPlaying = false;
+        let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+        if (allowFallback) {
+          fallbackTimer = setTimeout(() => {
+            if (!didStartPlaying && playerRef.current === player) {
+              try {
+                player.pause();
+                player.remove();
+              } catch {}
+              startPlayer(BUNDLED_ADHAN_ASSET, false);
+            }
+          }, 4500);
+        }
+
         player.addListener("playbackStatusUpdate", (s) => {
+          if (s.playing) {
+            didStartPlaying = true;
+            if (fallbackTimer) {
+              clearTimeout(fallbackTimer);
+              fallbackTimer = null;
+            }
+          }
           if (s.didJustFinish) {
+            if (fallbackTimer) clearTimeout(fallbackTimer);
             setIsPlayingAdhan(false);
             setPlayingMuezzinId(null);
           }
@@ -369,38 +422,105 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
         player.play();
         setIsPlayingAdhan(true);
         setPlayingMuezzinId(muezzin.id);
+      };
+
+      try {
+        await setAudioModeAsync({
+          playsInSilentMode: true,
+          shouldPlayInBackground: true,
+          interruptionMode: "doNotMix",
+        });
+
+        // For Makkah (default), play the bundled offline asset instantly with zero network latency.
+        // For other muezzins, stream remote MP3 with automatic 4.5s fallback to bundled offline Adhan.
+        if (muezzin.id === "makkah") {
+          startPlayer(BUNDLED_ADHAN_ASSET, false);
+        } else {
+          startPlayer({ uri: muezzin.audioUrl }, true);
+        }
       } catch (err) {
-        setErrorKey(classifyErrorKey(err, "errors.adhanPlaybackFailed"));
-        stopAdhan();
+        try {
+          startPlayer(BUNDLED_ADHAN_ASSET, false);
+        } catch {
+          setErrorKey(classifyErrorKey(err, "errors.adhanPlaybackFailed"));
+          stopAdhan();
+        }
       }
     },
     [isPlayingAdhan, playingMuezzinId, prefs.muezzinId, stopAdhan],
   );
 
   const firePrayerAlert = useCallback(
-    (prayerId: NotifiablePrayerId, time12: string, isTest = false) => {
+    (
+      prayerId: NotifiablePrayerId,
+      time12: string,
+      isTest = false,
+      options: { sendSystemNotif?: boolean } = {},
+    ) => {
       setActivePrayerAlert({ prayerId, time12, isTest });
       if (Platform.OS !== "web") {
         Vibration.vibrate([0, 450, 250, 450]);
       }
-      const prayerName = t(`prayer.${prayerId.toLowerCase()}` as TranslationKey);
-      const title =
-        prefs.ramadanMode && prayerId === "Maghrib"
-          ? t("prayer.ramadanIftarNotifTitle")
-          : t("prayer.alertArrivedTitle", { name: prayerName });
-      const body =
-        prefs.ramadanMode && prayerId === "Maghrib"
-          ? t("prayer.ramadanIftarNotifBody")
-          : t("prayer.alertArrivedSub");
-      void sendImmediatePrayerNotification(title, body);
+
+      if (options.sendSystemNotif !== false) {
+        const prayerName = t(`prayer.${prayerId.toLowerCase()}` as TranslationKey);
+        const title =
+          prefs.ramadanMode && prayerId === "Maghrib"
+            ? t("prayer.ramadanIftarNotifTitle")
+            : t("prayer.alertArrivedTitle", { name: prayerName });
+        const body =
+          prefs.ramadanMode && prayerId === "Maghrib"
+            ? t("prayer.ramadanIftarNotifBody")
+            : t("prayer.alertArrivedSub");
+        // In-app audio player already plays the full Adhan; avoid double-audio from system channel
+        void sendImmediatePrayerNotification(title, body, {
+          playBundledAdhan: false,
+          prayerId,
+          time12,
+        });
+      }
 
       if (prefs.autoPlayAdhan !== false) {
-        // Always honor the user's selected muezzin cleanly
         void playAdhan(prefs.muezzinId);
       }
     },
     [playAdhan, prefs.autoPlayAdhan, prefs.muezzinId, prefs.ramadanMode, t],
   );
+
+  // Listen for scheduled Adhan notifications received while app is open OR tapped from lockscreen/shade
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const handleAdhanPayload = (rawData: Record<string, unknown> | undefined) => {
+      if (!rawData || rawData.type !== "adhan" || rawData.inAppTriggered) return;
+      const prayerId = rawData.prayerId as NotifiablePrayerId | undefined;
+      if (!prayerId) return;
+      const time12 =
+        typeof rawData.time12 === "string" && rawData.time12
+          ? rawData.time12
+          : formatTime12(prayerData?.timings[prayerId] ?? "12:00", locale);
+      firePrayerAlert(prayerId, time12, false, { sendSystemNotif: false });
+    };
+
+    const recvSub = Notifications.addNotificationReceivedListener((notif) => {
+      handleAdhanPayload(
+        notif.request.content.data as Record<string, unknown> | undefined,
+      );
+    });
+    const respSub = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        handleAdhanPayload(
+          response.notification.request.content.data as
+            | Record<string, unknown>
+            | undefined,
+        );
+      },
+    );
+
+    return () => {
+      recvSub.remove();
+      respSub.remove();
+    };
+  }, [firePrayerAlert, locale, prayerData]);
 
   // Real-time in-app Adhan arrival watcher (runs every second)
   useEffect(() => {
@@ -420,6 +540,11 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
       const elapsedSec = Math.floor((now.getTime() - target.getTime()) / 1000);
       if (elapsedSec >= 0 && elapsedSec <= 60) {
         triggeredAlertsRef.current.add(slotKey);
+        const recentKeys = Array.from(triggeredAlertsRef.current).slice(-15);
+        void AsyncStorage.setItem(
+          STORAGE_KEYS.prayer.triggeredAlerts,
+          JSON.stringify(recentKeys),
+        ).catch(() => {});
         firePrayerAlert(id, formatTime12(prayerData.timings[id], locale), false);
         break;
       }

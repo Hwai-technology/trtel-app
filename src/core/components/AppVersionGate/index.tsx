@@ -12,6 +12,13 @@ import * as Notifications from "expo-notifications";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Download, RefreshCw, Sparkles, X } from "lucide-react-native";
 
+import {
+  hydrateDevModeConfig,
+  isDevToolsEligible,
+  shouldBypassForceUpdate,
+  subscribeDevModeConfig,
+  updateDevModeConfig,
+} from "@/core/config/devMode";
 import { openSafeHttpsUrl } from "@/core/security/safeUrl";
 import AppButton from "@/shared/ui/AppButton";
 import { THEME } from "@/constants/theme";
@@ -64,20 +71,23 @@ export default function AppVersionGate() {
   const runCheck = useCallback(async () => {
     setChecking(true);
     try {
+      await hydrateDevModeConfig();
+      if (shouldBypassForceUpdate()) {
+        setResult(null);
+        return;
+      }
       const [res, dismissed] = await Promise.all([
         checkAppVersion(),
         AsyncStorage.getItem(DISMISSED_VERSION_KEY).catch(() => null),
       ]);
       if (dismissed) setDismissedVersion(dismissed);
-      if (res) {
-        setResult(res);
-        if (res.hasOptionalUpdate || res.requiresForceUpdate) {
-          void notifyNewVersionOnce(
-            res.policy.latestVersion,
-            t("version.notifTitle"),
-            t("version.notifBody", { latest: res.policy.latestVersion }),
-          );
-        }
+      setResult(res);
+      if (res && (res.hasOptionalUpdate || res.requiresForceUpdate)) {
+        void notifyNewVersionOnce(
+          res.policy.latestVersion,
+          t("version.notifTitle"),
+          t("version.notifBody", { latest: res.policy.latestVersion }),
+        );
       }
     } finally {
       setChecking(false);
@@ -86,6 +96,10 @@ export default function AppVersionGate() {
 
   useEffect(() => {
     void runCheck();
+
+    const unsubDev = subscribeDevModeConfig(() => {
+      void runCheck();
+    });
 
     const appStateSub = AppState.addEventListener("change", (next) => {
       if (next === "active") {
@@ -104,6 +118,7 @@ export default function AppVersionGate() {
     }, 120_000);
 
     return () => {
+      unsubDev();
       appStateSub.remove();
       unsubRecovery();
       clearInterval(intervalId);
@@ -169,6 +184,16 @@ export default function AppVersionGate() {
               loading={checking}
               onPress={() => void runCheck()}
             />
+            {isDevToolsEligible() ? (
+              <AppButton
+                title={t("devMode.continueInDevMode")}
+                variant="secondary-white"
+                size="medium"
+                onPress={() => {
+                  void updateDevModeConfig({ bypassForceUpdate: true });
+                }}
+              />
+            ) : null}
           </View>
         </View>
       </View>

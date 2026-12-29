@@ -190,13 +190,21 @@ export async function resolveAppVersionPolicy(): Promise<ResolvedAppVersionPolic
       ? maxSemver(manifestVersion, dbLatest)
       : (manifestVersion ?? dbLatest ?? "1.0.0");
 
-  // Always enforce the latest published version as mandatory so older builds cannot run
+  const isProd = process.env.NODE_ENV === "production";
+  const allowDevForceOverride = process.env.FORCE_UPDATE_ENABLED === "true";
+
+  // In production, enforce the latest published version as mandatory so older builds update.
+  // In local dev/testing backends, respect DB config (default non-blocking) so local USB builds work smoothly.
   const baseMinVersion =
     manifestMinVersion && dbMin
       ? maxSemver(manifestMinVersion, dbMin)
       : (dbMin ?? manifestMinVersion ?? "1.0.0");
-  const minVersion = maxSemver(baseMinVersion, latestVersion);
-  const forceUpdate = true;
+  const minVersion =
+    isProd || allowDevForceOverride
+      ? maxSemver(baseMinVersion, latestVersion)
+      : (dbMin ?? "1.0.0");
+  const forceUpdate =
+    isProd || allowDevForceOverride ? true : Boolean(cfg?.forceUpdate);
 
   const updateUrlAndroid = !isLegacyPlaceholderStoreUrl(cfg?.updateUrlAndroid)
     ? cfg!.updateUrlAndroid

@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
-import WebSocket, { type WsServer } from "ws";
+import { WebSocketServer, type WsServer } from "ws";
 
 import {
   ScopedRoomRegistry,
@@ -37,7 +37,7 @@ export class LessonWebSocketGateway implements LessonEventPublisher {
     private readonly authGuard: LessonWsAuthGuard,
     private readonly messageHandler: LessonWsMessageHandler,
   ) {
-    this.wss = new WebSocket.Server({ noServer: true });
+    this.wss = new WebSocketServer({ noServer: true });
     this.registry = new ScopedRoomRegistry(
       LESSON_ROUTES.CHANNEL_PREFIX,
       LESSON_LIMITS.WS_IDLE_TIMEOUT_MS,

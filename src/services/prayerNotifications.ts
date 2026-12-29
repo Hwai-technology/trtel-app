@@ -1,8 +1,10 @@
 import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 
 import { MUEZZINS, PRAYERS_ORDER } from "@/constants/adhan";
+import { STORAGE_KEYS } from "@/constants/storageKeys";
 import { translate, type Locale } from "@/i18n";
 import type { NotifiablePrayerId } from "@/interfaces/prayer/adhan.interface";
 import type {
@@ -10,20 +12,48 @@ import type {
   SavedLocation,
 } from "@/interfaces/prayer/prayer-times.interface";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
-import { prayerTimeToDate, shiftTime24 } from "@/services/prayerTimes";
+import { formatTime12, prayerTimeToDate, shiftTime24 } from "@/services/prayerTimes";
 
 export type { SavedLocation };
 
-export const ADHAN_CHANNEL_ID = "adhan-alerts";
+const LEGACY_ADHAN_CHANNEL_ID = "adhan-alerts";
+export const ADHAN_CHANNEL_ID = "adhan-alerts-v2";
+export const PRAYER_REMINDER_CHANNEL_ID = "prayer-reminders-v2";
+export const BUNDLED_ADHAN_SOUND_NAME = "adhan_makkah.mp3";
+
+let lastScheduledSignature = "";
 
 export async function ensureNotificationChannel() {
   if (Platform.OS === "android") {
+    // Delete legacy channel that was permanently cached with system default beep
+    await Notifications.deleteNotificationChannelAsync(
+      LEGACY_ADHAN_CHANNEL_ID,
+    ).catch(() => {});
+
     await Notifications.setNotificationChannelAsync(ADHAN_CHANNEL_ID, {
-      name: "Prayer Times & Adhan",
+      name: "Adhan Prayer Alerts",
       importance: Notifications.AndroidImportance.MAX,
-      sound: "default",
+      sound: BUNDLED_ADHAN_SOUND_NAME,
+      bypassDnd: true,
+      enableVibrate: true,
       vibrationPattern: [0, 400, 250, 400],
       lightColor: "#047464",
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      audioAttributes: {
+        usage: Notifications.AndroidAudioUsage.ALARM,
+        contentType: Notifications.AndroidAudioContentType.SONIFICATION,
+        flags: { enforceAudibility: true, requestHardwareAudioVideoSynchronization: false },
+      },
+    });
+
+    await Notifications.setNotificationChannelAsync(PRAYER_REMINDER_CHANNEL_ID, {
+      name: "Prayer Approaching Reminders",
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: "default",
+      enableVibrate: true,
+      vibrationPattern: [0, 250, 150, 250],
+      lightColor: "#047464",
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     });
   }
 }
@@ -31,18 +61,38 @@ export async function ensureNotificationChannel() {
 export async function sendImmediatePrayerNotification(
   title: string,
   body: string,
+  options: {
+    playBundledAdhan?: boolean;
+    prayerId?: NotifiablePrayerId;
+    time12?: string;
+  } = {},
 ) {
   if (Platform.OS === "web") return;
   try {
     const perms = await Notifications.getPermissionsAsync();
     if (perms.status !== "granted") return;
     await ensureNotificationChannel();
+    const useAdhanChannel = Boolean(options.playBundledAdhan);
     await Notifications.scheduleNotificationAsync({
       content: {
         title,
         body,
-        sound: "default",
-        ...(Platform.OS === "android" ? { channelId: ADHAN_CHANNEL_ID } : {}),
+        sound: useAdhanChannel ? BUNDLED_ADHAN_SOUND_NAME : "default",
+        data: options.prayerId
+          ? {
+              type: "adhan",
+              prayerId: options.prayerId,
+              time12: options.time12 ?? "",
+              inAppTriggered: true,
+            }
+          : { type: "prayer_reminder" },
+        ...(Platform.OS === "android"
+          ? {
+              channelId: useAdhanChannel
+                ? ADHAN_CHANNEL_ID
+                : PRAYER_REMINDER_CHANNEL_ID,
+            }
+          : {}),
       },
       trigger: null,
     });
@@ -55,21 +105,31 @@ export async function scheduleAdhanNotifications(
   data: PrayerDayData,
   enabledMap: Record<NotifiablePrayerId, boolean>,
   muezzinId: string,
-  options: { ramadanMode?: boolean; locale?: Locale } = {},
+  options: { ramadanMode?: boolean; locale?: Locale; force?: boolean } = {},
 ) {
   if (Platform.OS === "web") return;
 
   try {
-    let perms = await Notifications.getPermissionsAsync();
-    if (perms.status === "undetermined") {
-      perms = await Notifications.requestPermissionsAsync();
-    }
+    // Never trigger OS permission popup from background scheduling — check status only
+    const perms = await Notifications.getPermissionsAsync();
     if (perms.status !== "granted") return;
+
+    const locale: Locale = options.locale ?? "ar";
+    const signature = JSON.stringify({
+      dateKey: data.dateKey,
+      timings: data.timings,
+      enabledMap,
+      muezzinId,
+      ramadanMode: Boolean(options.ramadanMode),
+      locale,
+    });
+    if (!options.force && signature === lastScheduledSignature) {
+      return;
+    }
 
     await ensureNotificationChannel();
     await Notifications.cancelAllScheduledNotificationsAsync();
 
-    const locale: Locale = options.locale ?? "ar";
     const muezzin = MUEZZINS.find((m) => m.id === muezzinId) ?? MUEZZINS[0];
     const muezzinLabel = translate(locale, muezzin.nameKey);
     const now = new Date();
@@ -84,12 +144,13 @@ export async function scheduleAdhanNotifications(
         `prayer.${id.toLowerCase()}` as TranslationKey,
       );
       const time24 = data.timings[id];
+      const time12 = formatTime12(time24, locale);
       let triggerDate = prayerTimeToDate(time24, false);
       if (triggerDate.getTime() <= now.getTime() + 5000) {
         triggerDate = prayerTimeToDate(time24, true);
       }
 
-      // 1) Exact Adhan time notification
+      // 1) Exact Adhan time notification with bundled authentic Adhan audio
       await Notifications.scheduleNotificationAsync({
         content: {
           title:
@@ -102,7 +163,14 @@ export async function scheduleAdhanNotifications(
             options.ramadanMode && id === "Maghrib"
               ? translate(locale, "prayer.ramadanIftarNotifBody")
               : `${translate(locale, "prayer.alertArrivedSub")} · ${muezzinLabel}`,
-          sound: "default",
+          sound: BUNDLED_ADHAN_SOUND_NAME,
+          priority: Notifications.AndroidNotificationPriority.MAX,
+          data: {
+            type: "adhan",
+            prayerId: id,
+            time12,
+            muezzinId,
+          },
           ...(Platform.OS === "android" ? { channelId: ADHAN_CHANNEL_ID } : {}),
         },
         trigger: {
@@ -111,7 +179,7 @@ export async function scheduleAdhanNotifications(
         },
       });
 
-      // 2) Pre-prayer approaching reminder (10 minutes before)
+      // 2) Pre-prayer approaching reminder (10 minutes before — standard gentle chime)
       const preDate = new Date(triggerDate.getTime() - 10 * 60 * 1000);
       if (preDate.getTime() > now.getTime() + 5000) {
         await Notifications.scheduleNotificationAsync({
@@ -121,8 +189,9 @@ export async function scheduleAdhanNotifications(
             }),
             body: translate(locale, "prayer.preReminderBody"),
             sound: "default",
+            data: { type: "prayer_reminder", prayerId: id },
             ...(Platform.OS === "android"
-              ? { channelId: ADHAN_CHANNEL_ID }
+              ? { channelId: PRAYER_REMINDER_CHANNEL_ID }
               : {}),
           },
           trigger: {
@@ -145,7 +214,10 @@ export async function scheduleAdhanNotifications(
           title: translate(locale, "prayer.ramadanImsakNotifTitle"),
           body: translate(locale, "prayer.ramadanImsakNotifBody"),
           sound: "default",
-          ...(Platform.OS === "android" ? { channelId: ADHAN_CHANNEL_ID } : {}),
+          data: { type: "prayer_reminder", prayerId: "Fajr" },
+          ...(Platform.OS === "android"
+            ? { channelId: PRAYER_REMINDER_CHANNEL_ID }
+            : {}),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -153,6 +225,8 @@ export async function scheduleAdhanNotifications(
         },
       });
     }
+
+    lastScheduledSignature = signature;
   } catch {
     // Ignore on unsupported platforms
   }
@@ -223,10 +297,23 @@ async function detectLocationByIp(): Promise<DetectedLocationResult | null> {
 
 export async function detectDeviceLocation(
   fallback: SavedLocation,
+  options: { interactive?: boolean } = {},
 ): Promise<DetectedLocationResult> {
   try {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status === "granted") {
+    let perm = await Location.getForegroundPermissionsAsync();
+    if (perm.status !== "granted") {
+      const alreadyPrompted = await AsyncStorage.getItem(
+        STORAGE_KEYS.prayer.permissionsPrompted,
+      ).catch(() => null);
+      if (options.interactive || !alreadyPrompted) {
+        await AsyncStorage.setItem(
+          STORAGE_KEYS.prayer.permissionsPrompted,
+          "1",
+        ).catch(() => {});
+        perm = await Location.requestForegroundPermissionsAsync();
+      }
+    }
+    if (perm.status === "granted") {
       const pos = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
       });

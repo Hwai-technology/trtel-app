@@ -36,6 +36,7 @@ import {
 import { syncAllUserDataToMongoAtlas } from "@/services/cloud";
 import { useResponsive } from "@/hooks/useResponsive";
 import AppBar from "@/shared/ui/AppBar";
+import DevModeCard from "@/features/settings/components/DevModeCard";
 
 import {
   buildMoreMenuGroups,
@@ -523,6 +524,8 @@ export default function MorePage() {
         {renderGroup(t("more.worshipGroup"), worshipItems)}
         {renderGroup(t("more.libraryGroup"), libraryItems)}
         {isAdmin ? renderGroup(t("more.adminGroup"), adminItems) : null}
+
+        <DevModeCard />
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>

@@ -14,11 +14,13 @@ import {
 import { router, useLocalSearchParams, type Href } from "expo-router";
 
 import { useSavedVerses } from "@/context/SavedVersesContext";
+import { STORAGE_KEYS } from "@/constants/storageKeys";
 import { THEME } from "@/constants/theme";
 import { SURAHS } from "@/constants/surahs";
 import { type Ayah } from "@/constants/mushaf";
+import { usePersistedState } from "@/hooks/usePersistedState";
 import { fetchAyahTafsir } from "@/services/tafsirApi";
-import { toArabicDigits, versesLabel } from "@/utils/arabic";
+import { versesLabel } from "@/utils/arabic";
 import { useNotes } from "@/context/NotesContext";
 import { useBookmarks } from "@/context/BookmarksContext";
 import { useSettings } from "@/context/SettingsContext";
@@ -33,7 +35,9 @@ import ReciterPickerSheet from "@/features/quran/components/ReciterPickerSheet";
 import MiniPlayer from "@/features/quran/pages/reciters/MiniPlayer";
 
 import MushafBody, { MushafPager } from "./MushafBody";
+import MushafImageView from "./MushafImageView";
 import MushafModals from "./MushafModals";
+import MushafPageAyahsModal from "./MushafPageAyahsModal";
 
 import {
   ayahKey,
@@ -43,6 +47,7 @@ import {
   resolveSurahForPage,
   TAB_BAR_HEIGHT,
   useMushafLoader,
+  type MushafViewMode,
   type Panel,
 } from "./helpers";
 import { styles } from "./styles";
@@ -95,6 +100,11 @@ export default function MushafPageView() {
   const [pickerSurahId, setPickerSurahId] = useState<number | null>(null);
   const [pickerStartAyah, setPickerStartAyah] = useState<number | null>(null);
   const [showChrome, setShowChrome] = useState(false);
+  const [showPageAyahs, setShowPageAyahs] = useState(false);
+  const [viewMode, setViewMode] = usePersistedState<MushafViewMode>(
+    STORAGE_KEYS.settings.mushafViewMode,
+    "image",
+  );
 
   const toggleChrome = useCallback(() => {
     setShowChrome((prev) => !prev);
@@ -318,14 +328,16 @@ export default function MushafPageView() {
   };
 
   const handleTabChange = (value: string) => {
-    if (value === "font") {
-      setPreviewFontSize(fontSize);
-      setPanel("font");
+    if (value === "image" || value === "text") {
+      setViewMode(value);
+      setShowChrome(false);
+    } else if (value === "ayahs") {
+      setShowChrome(false);
+      setShowPageAyahs(true);
     } else if (value === "audio") {
+      setShowChrome(false);
       setPickerSurahId(pageStartAyah?.surahId ?? surah.id);
       setPickerStartAyah(pageStartAyah?.number ?? 1);
-    } else if (value === "library") {
-      router.push("/library" as Href);
     }
   };
 
@@ -403,7 +415,13 @@ export default function MushafPageView() {
           onPressListenFromHere={handleListenFromCurrentPage}
         />
 
-        {loadingPage && !mushafPage ? (
+        {viewMode === "image" ? (
+          <MushafImageView
+            pageNumber={pageNumber}
+            onToggleChrome={toggleChrome}
+            onLongPressPage={() => setShowPageAyahs(true)}
+          />
+        ) : loadingPage && !mushafPage ? (
           <View style={styles.emptyWrap}>
             <ActivityIndicator size="large" color={THEME.colors.primary} />
             <Text style={styles.empty}>{t("quran.loadingPage")}</Text>
@@ -472,7 +490,7 @@ export default function MushafPageView() {
           <View style={[styles.tabs, contentContainer]}>
             <AppFilterTabs
               options={readingTabs}
-              value="reading"
+              value={viewMode}
               onChange={handleTabChange}
             />
           </View>
@@ -569,6 +587,14 @@ export default function MushafPageView() {
           }}
         />
       ) : null}
+
+      <MushafPageAyahsModal
+        visible={showPageAyahs}
+        pageNumber={pageNumber}
+        ayahs={mushafPage?.ayahs ?? []}
+        onClose={() => setShowPageAyahs(false)}
+        onSelectAyah={handleAyahPress}
+      />
 
       <ReciterPickerSheet
         visible={pickerSurahId !== null}

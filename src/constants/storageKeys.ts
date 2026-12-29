@@ -12,6 +12,8 @@ export const STORAGE_KEYS = {
   settings: {
     fontSize: "tarteel.fontSize",
     locale: "tarteel.locale",
+    devModeConfig: "tarteel.devModeConfig",
+    mushafViewMode: "tarteel.mushafViewMode",
   },
   quran: {
     bookmarks: "tarteel.bookmarks",
@@ -28,6 +30,8 @@ export const STORAGE_KEYS = {
     location: "tarteel:prayer-location",
     data: "tarteel:prayer-data",
     prefs: "tarteel:prayer-prefs",
+    permissionsPrompted: "tarteel:prayer-permissions-prompted:v1",
+    triggeredAlerts: "tarteel:prayer-triggered-alerts:v1",
   },
   azkar: {
     customAzkar: "tarteel.customAzkar",

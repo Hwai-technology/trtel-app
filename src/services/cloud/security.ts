@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 
 import { CLOUD_SYNC_CONFIG } from "@/constants/cloud";
+import { isDevToolsEligible } from "@/core/config/devMode";
 import type { CloudCollectionName } from "@/interfaces/shared/cloud-sync.interface";
 import { AppNetworkError } from "@/services/networkErrors";
 
@@ -61,7 +62,7 @@ export function assertSecureGatewayUrl(rawUrl?: string): string {
   try {
     const parsed = new URL(trimmed);
     const isAllowedDevLocal =
-      __DEV__ &&
+      (__DEV__ || isDevToolsEligible()) &&
       parsed.protocol === "http:" &&
       isPrivateLanHost(parsed.hostname);
 

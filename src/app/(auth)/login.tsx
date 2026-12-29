@@ -25,7 +25,9 @@ import { router, useLocalSearchParams, type Href } from "expo-router";
 
 import AppButton from "@/shared/ui/AppButton";
 import AppInput from "@/shared/ui/AppInput";
-import DevQuickFillBar from "@/features/auth/components/DevQuickFillBar";
+import DevQuickFillBar, {
+  type DevAccountRole,
+} from "@/features/auth/components/DevQuickFillBar";
 import { THEME } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslation } from "@/context/SettingsContext";
@@ -56,6 +58,8 @@ export default function LoginScreen() {
   const [email, setEmail] = useState(() => prefilledEmail ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [quickLoadingRole, setQuickLoadingRole] =
+    useState<DevAccountRole | null>(null);
   const [localErrorKey, setLocalErrorKey] = useState<TranslationKey | null>(
     null,
   );
@@ -86,6 +90,27 @@ export default function LoginScreen() {
     );
     if (ok) {
       router.replace("/" as Href);
+    }
+  };
+
+  const handleQuickLogin = async (
+    devEmail: string,
+    devPassword: string,
+    role: DevAccountRole,
+  ) => {
+    if (authLoading) return;
+    clearAuthError();
+    setLocalErrorKey(null);
+    setEmail(devEmail);
+    setPassword(devPassword);
+    setQuickLoadingRole(role);
+    try {
+      const ok = await login({ email: devEmail.trim(), password: devPassword });
+      if (ok) {
+        router.replace("/" as Href);
+      }
+    } finally {
+      setQuickLoadingRole(null);
     }
   };
 
@@ -254,11 +279,10 @@ export default function LoginScreen() {
             ) : null}
 
             <DevQuickFillBar
-              onSelect={(devEmail, devPassword) => {
-                clearAuthError();
-                setLocalErrorKey(null);
-                setEmail(devEmail);
-                setPassword(devPassword);
+              disabled={authLoading}
+              loadingRole={quickLoadingRole}
+              onSelect={(devEmail, devPassword, role) => {
+                void handleQuickLogin(devEmail, devPassword, role);
               }}
             />
           </View>

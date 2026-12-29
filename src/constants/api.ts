@@ -1,3 +1,8 @@
+import {
+  getDevModeConfig,
+  getLocalUsbBackendUrl,
+  isDevToolsEligible,
+} from "@/core/config/devMode";
 import { assertSecureGatewayUrl } from "@/services/cloud/security";
 
 /**
@@ -17,10 +22,19 @@ export const API_CONFIG = {
 
 /**
  * Resolves and validates the active Tarteel Backend API base URL.
- * Allows explicit override via `EXPO_PUBLIC_MONGO_GATEWAY_URL` (e.g. `.env` / `.env.local`),
- * defaulting to `PRODUCTION_API_BASE_URL` (`https://trtel.orivex.eu/api`).
+ * Supports runtime switching to Local USB (`http://127.0.0.1:4100` via `adb reverse`)
+ * or custom LAN URL in Dev / QA builds, defaulting to `PRODUCTION_API_BASE_URL`.
  */
 export function getApiBaseUrl(): string {
+  if (isDevToolsEligible()) {
+    const devCfg = getDevModeConfig();
+    if (devCfg.apiTarget === "local_usb") {
+      return assertSecureGatewayUrl(getLocalUsbBackendUrl());
+    }
+    if (devCfg.apiTarget === "custom" && devCfg.customApiUrl) {
+      return assertSecureGatewayUrl(devCfg.customApiUrl);
+    }
+  }
   const configured = process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL?.trim();
   return assertSecureGatewayUrl(configured || PRODUCTION_API_BASE_URL);
 }

@@ -51,12 +51,13 @@ export function computeAutoFitFontSize(params: {
 }
 
 export type Panel = "none" | "sheet" | "note" | "tafsir" | "font";
+export type MushafViewMode = "image" | "text";
 
 export const READING_TAB_KEYS: { labelKey: TranslationKey; value: string }[] = [
-  { labelKey: "quran.modeReading", value: "reading" },
-  { labelKey: "quran.modeFont", value: "font" },
+  { labelKey: "quran.modeMushafImage", value: "image" },
+  { labelKey: "quran.modeTextReading", value: "text" },
+  { labelKey: "quran.modePageAyahs", value: "ayahs" },
   { labelKey: "quran.modeAudio", value: "audio" },
-  { labelKey: "quran.modeLibrary", value: "library" },
 ];
 
 export const ayahKey = (ayah: Ayah) => `${ayah.surahId}-${ayah.number}`;

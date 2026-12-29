@@ -23,10 +23,8 @@ async function ensureLessonNotificationChannel(): Promise<void> {
 export async function registerDevicePushToken(authToken: string): Promise<void> {
   if (Platform.OS === "web" || !authToken) return;
   try {
-    let perms = await Notifications.getPermissionsAsync();
-    if (perms.status === "undetermined") {
-      perms = await Notifications.requestPermissionsAsync();
-    }
+    // Never re-prompt OS permissions silently on every login/launch; only register if already granted
+    const perms = await Notifications.getPermissionsAsync();
     if (perms.status !== "granted") return;
 
     await ensureLessonNotificationChannel();

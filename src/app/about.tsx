@@ -8,6 +8,7 @@ import { Code2, Heart, Lightbulb, Palette, Sparkles } from "lucide-react-native"
 import AppBar from "@/shared/ui/AppBar";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
+import AboutPartnersSection from "@/features/settings/components/AboutPartnersSection";
 import { useResponsive } from "@/hooks/useResponsive";
 import { getCurrentAppVersion } from "@/services/api/versionApi";
 
@@ -22,7 +23,8 @@ const logo = (
 export default function AboutScreen() {
   const insets = useSafeAreaInsets();
   const { contentContainer } = useResponsive();
-  const { t } = useTranslation();
+  const { t, rowDirection, alignStart, textAlign, writingDirection } =
+    useTranslation();
 
   const team = [
     {
@@ -91,27 +93,46 @@ export default function AboutScreen() {
 
         {/* Credits Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("about.creditsTitle")}</Text>
-          <Text style={styles.sectionIntro}>{t("about.creditsIntro")}</Text>
+          <Text style={[styles.sectionTitle, { textAlign, writingDirection }]}>
+            {t("about.creditsTitle")}
+          </Text>
+          <Text style={[styles.sectionIntro, { textAlign, writingDirection }]}>
+            {t("about.creditsIntro")}
+          </Text>
 
           {team.map((member) => {
             const Icon = member.icon;
             return (
-              <View key={member.id} style={styles.memberCard}>
+              <View
+                key={member.id}
+                style={[styles.memberCard, { flexDirection: rowDirection }]}
+              >
                 <View style={[styles.memberIcon, { backgroundColor: member.tint }]}>
                   <Icon size={22} color={member.color} />
                 </View>
-                <View style={styles.memberTexts}>
-                  <Text style={styles.memberName}>{member.name}</Text>
-                  <Text style={[styles.memberRole, { color: member.color }]}>
+                <View style={[styles.memberTexts, { alignItems: alignStart }]}>
+                  <Text style={[styles.memberName, { textAlign, writingDirection }]}>
+                    {member.name}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.memberRole,
+                      { color: member.color, textAlign, writingDirection },
+                    ]}
+                  >
                     {member.role}
                   </Text>
-                  <Text style={styles.memberBio}>{member.bio}</Text>
+                  <Text style={[styles.memberBio, { textAlign, writingDirection }]}>
+                    {member.bio}
+                  </Text>
                 </View>
               </View>
             );
           })}
         </View>
+
+        {/* Islamic Content Partners & API Sources */}
+        <AboutPartnersSection />
 
         {/* Closing Dua Card */}
         <View style={styles.duaCard}>

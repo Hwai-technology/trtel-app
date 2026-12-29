@@ -45,6 +45,30 @@ is_port_open() {
   " 2>/dev/null
 }
 
+free_port() {
+  local port="$1"
+  if ! is_port_open "$port"; then
+    return 0
+  fi
+  echo "[tarteel] Freeing port ${port} from previous process..."
+  if command -v fuser >/dev/null 2>&1; then
+    fuser -k "${port}/tcp" >/dev/null 2>&1 || true
+  elif command -v lsof >/dev/null 2>&1; then
+    local pids
+    pids="$(lsof -ti "tcp:${port}" 2>/dev/null || true)"
+    if [ -n "$pids" ]; then
+      kill -TERM $pids >/dev/null 2>&1 || true
+    fi
+  else
+    local pids
+    pids="$(ss -tlnp 2>/dev/null | awk -v p=":${port}" '$4 ~ p {print $6}' | sed -nE 's/.*pid=([0-9]+).*/\1/p' | sort -u)"
+    if [ -n "$pids" ]; then
+      kill -TERM $pids >/dev/null 2>&1 || true
+    fi
+  fi
+  sleep 1
+}
+
 # 1) Ensure MongoDB is running (via Docker Compose if not listening on 27017)
 if is_port_open 27017; then
   echo "[tarteel] MongoDB is already running on 127.0.0.1:27017."
@@ -64,7 +88,7 @@ else
   echo "[tarteel] Building TypeScript backend..."
   npm run build --prefix "$ROOT_DIR/backend"
   echo "[tarteel] Starting backend on http://0.0.0.0:${BACKEND_PORT}..."
-  node "$ROOT_DIR/backend/dist/main.js" &
+  (cd "$ROOT_DIR/backend" && AUTO_SEED_ON_EMPTY=true node "$ROOT_DIR/backend/dist/main.js") &
   BACKEND_PID=$!
   STARTED_BACKEND=1
 
@@ -100,16 +124,21 @@ case "$MODE" in
 
     adb reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
     adb reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || true
+    free_port 8081
     rm -rf /tmp/metro-* /tmp/haste-map-* "$ROOT_DIR/node_modules/.cache" >/dev/null 2>&1 || true
-    npx expo start --android --clear "$@"
+    npx expo start --android --port 8081 --clear "$@"
     ;;
   web)
-    npx expo start --web --clear "$@"
+    free_port 8081
+    npx expo start --web --port 8081 --clear "$@"
     ;;
   ios)
+    free_port 8081
     npx expo run:ios "$@"
     ;;
   start|*)
-    npx expo start --clear "$@"
+    free_port 8081
+    rm -rf /tmp/metro-* /tmp/haste-map-* >/dev/null 2>&1 || true
+    npx expo start --port 8081 --clear "$@"
     ;;
 esac

@@ -191,7 +191,15 @@ export default function MushafBody({
               return (
                 <View
                   key={line.lineNumber}
-                  style={isSpecialOpeningPage ? styles.madinahOpeningGroup : styles.madinahLineSlot}
+                  style={
+                    isSpecialOpeningPage
+                      ? styles.madinahOpeningGroup
+                      : [
+                          styles.madinahLineSlot,
+                          (headerSurah || line.showBasmala) &&
+                            styles.madinahHeaderSlot,
+                        ]
+                  }
                 >
                   {headerSurah ? (
                     <View style={styles.madinahSurahCartouche}>

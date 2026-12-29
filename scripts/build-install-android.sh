@@ -56,6 +56,12 @@ fi
 mkdir -p "$ROOT_DIR/android/app/src/main/assets/fonts"
 cp -f "$ROOT_DIR/src/assets/fonts/"*.ttf "$ROOT_DIR/android/app/src/main/assets/fonts/"
 
+# Ensure bundled Adhan audio is copied to Android raw resources for background notifications
+if [ -f "$ROOT_DIR/assets/audio/adhan_makkah.mp3" ]; then
+  mkdir -p "$ROOT_DIR/android/app/src/main/res/raw"
+  cp -f "$ROOT_DIR/assets/audio/adhan_makkah.mp3" "$ROOT_DIR/android/app/src/main/res/raw/adhan_makkah.mp3"
+fi
+
 # 1. Regenerate all icon densities so the APK always carries the latest unified icon
 if command -v convert >/dev/null 2>&1; then
   bash "$ROOT_DIR/scripts/generate-icons.sh"
@@ -142,9 +148,10 @@ fi
 for serial in $DEVICES; do
   echo "[tarteel] Installing Tarteel onto $serial..."
   adb -s "$serial" install -r "$OUTPUT_APK"
+  # Always reverse local backend port over USB so Local USB testing works in both debug & QA builds
+  adb -s "$serial" reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || true
   if [ "$MODE" != "release" ]; then
     adb -s "$serial" reverse tcp:8081 tcp:8081 >/dev/null 2>&1 || true
-    adb -s "$serial" reverse "tcp:${BACKEND_PORT}" "tcp:${BACKEND_PORT}" >/dev/null 2>&1 || true
   fi
   echo "[tarteel] Launching $PACKAGE_NAME on $serial..."
   adb -s "$serial" shell monkey -p "$PACKAGE_NAME" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true

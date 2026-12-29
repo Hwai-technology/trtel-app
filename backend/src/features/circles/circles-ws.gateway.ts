@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { Duplex } from "node:stream";
-import WebSocket, { type WsServer, type WsSocket } from "ws";
+import WebSocket, { WebSocketServer, type WsServer, type WsSocket } from "ws";
 
 import { isUserAccountActive } from "../../core/middlewares/auth.middleware.js";
 import { verifyToken } from "../../core/security/token.service.js";
@@ -40,7 +40,7 @@ export class CirclesRealtimeGateway {
     | null = null;
 
   constructor() {
-    this.wss = new WebSocket.Server({ noServer: true });
+    this.wss = new WebSocketServer({ noServer: true });
   }
 
   attach(server: HttpServer): void {

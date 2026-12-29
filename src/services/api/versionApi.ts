@@ -1,6 +1,11 @@
 import Constants from "expo-constants";
 
 import { getApiBaseUrl } from "@/constants/api";
+import {
+  getDevModeConfig,
+  isDevToolsEligible,
+  shouldBypassForceUpdate,
+} from "@/core/config/devMode";
 import { fetchWithTimeout } from "@/services/networkErrors";
 
 const PUBLIC_DOWNLOAD_PAGE = "https://trtel.orivex.eu/download";
@@ -138,16 +143,26 @@ function pickNewestPolicy(
  */
 export async function checkAppVersion(): Promise<VersionCheckResult | null> {
   try {
+    // In local dev / QA builds with Dev Bypass enabled, never block testing with a force-update wall
+    if (shouldBypassForceUpdate()) {
+      return null;
+    }
+
     const base = getApiBaseUrl();
+    const isLocalBackend =
+      isDevToolsEligible() && getDevModeConfig().apiTarget !== "production";
+
     const [healthPolicy, versionPolicy, siteManifest] = await Promise.all([
       fetchPolicyFromHealth(base),
       fetchPolicyFromVersionEndpoint(base),
-      fetchPolicyFromPublicManifest(PUBLIC_RELEASE_MANIFEST),
+      isLocalBackend
+        ? Promise.resolve(null)
+        : fetchPolicyFromPublicManifest(PUBLIC_RELEASE_MANIFEST),
     ]);
 
     let policy = pickNewestPolicy([healthPolicy, versionPolicy, siteManifest]);
 
-    if (!policy) {
+    if (!policy && !isLocalBackend) {
       policy = await fetchPolicyFromPublicManifest(GITHUB_RELEASE_MANIFEST);
     }
 
@@ -157,9 +172,10 @@ export async function checkAppVersion(): Promise<VersionCheckResult | null> {
     const belowMin = compareSemver(currentVersion, policy.minVersion) < 0;
     const belowLatest = compareSemver(currentVersion, policy.latestVersion) < 0;
 
-    // Strict mandatory enforcement: whenever ANY newer version is published online,
-    // outdated builds must update before continuing to use the app.
-    const requiresForceUpdate = belowMin || belowLatest;
+    // Strict mandatory enforcement in production builds; local backends respect policy.forceUpdate
+    const requiresForceUpdate = isLocalBackend
+      ? belowMin && Boolean(policy.forceUpdate)
+      : belowMin || belowLatest;
 
     return {
       currentVersion,
@@ -168,7 +184,7 @@ export async function checkAppVersion(): Promise<VersionCheckResult | null> {
         forceUpdate: requiresForceUpdate ? true : policy.forceUpdate,
       },
       requiresForceUpdate,
-      hasOptionalUpdate: false,
+      hasOptionalUpdate: !requiresForceUpdate && belowLatest,
     };
   } catch {
     // Offline or server maintenance — never block offline Quran/Azkar usage
