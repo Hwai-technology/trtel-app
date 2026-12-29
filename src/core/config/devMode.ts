@@ -36,7 +36,18 @@ export function getLocalUsbBackendUrl(): string {
   return "http://127.0.0.1:4100";
 }
 
+function isForcedLocalBackend(): boolean {
+  return process.env.EXPO_PUBLIC_FORCE_LOCAL_BACKEND === "true";
+}
+
 function createDefaultDevModeConfig(): DevModeConfig {
+  if (isForcedLocalBackend()) {
+    return {
+      apiTarget: "local_usb",
+      customApiUrl: "",
+      bypassForceUpdate: true,
+    };
+  }
   const configured = (process.env.EXPO_PUBLIC_MONGO_GATEWAY_URL || "").trim();
   const isLocalConfigured =
     configured.startsWith("http://127.0.0.1") ||
@@ -63,8 +74,16 @@ function notifyListeners(): void {
 }
 
 export async function hydrateDevModeConfig(): Promise<DevModeConfig> {
-  if (!isDevToolsEligible()) {
+  if (!isDevToolsEligible() || isForcedLocalBackend()) {
+    if (isForcedLocalBackend()) {
+      currentConfig = {
+        apiTarget: "local_usb",
+        customApiUrl: "",
+        bypassForceUpdate: true,
+      };
+    }
     hydrated = true;
+    notifyListeners();
     return currentConfig;
   }
   try {

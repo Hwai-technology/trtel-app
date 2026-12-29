@@ -47,6 +47,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "dev": "bash ./scripts/dev.sh",
     "start": "bash ./scripts/run-two-emulators.sh",
     "start:metro": "bash ./scripts/dev-all.sh start",
     "reset-project": "node ./scripts/reset-project.js",
