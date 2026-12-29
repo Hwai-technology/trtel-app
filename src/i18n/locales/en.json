@@ -928,7 +928,17 @@
     "partnerGithubDesc": "Multilingual Quran, Hadith, and Islamic content database API hub for developers.",
     "partnerCoreApisName": "Supporting Quranic & Sunnah Sources",
     "partnerCoreApisRole": "Hisn al-Muslim API · King Fahd Complex / Quran.com · AlAdhan · Dorar.net",
-    "partnerCoreApisDesc": "Madani Mushaf pages, Quran recitations, Hisn al-Muslim Adhkar, prayer timings, and Hadith references."
+    "partnerCoreApisDesc": "Madani Mushaf pages, Quran recitations, Hisn al-Muslim Adhkar, prayer timings, and Hadith references.",
+    "partnerCharterTitle": "Official Permission & Scientific Attribution Charter",
+    "partnerCharterBody": "With direct free permission (no contract or fees) from the Islamic Content Service Association in Languages (Brother Abdullah Radman), Tarteel attributes every text inline: QuranEnc.com with verses/tafsir, HadeethEnc.com with Hadiths, and IslamHouse.com links with books/articles — preserving text verbatim, 100% free for every visitor, and reporting any errors to admin@islamhouse.com."
+  },
+  "sources": {
+    "sourceLabel": "Source:",
+    "tafsirInlineNote": "Al-Tafsir Al-Muyassar · Displayed verbatim and 100% free · Report issues: admin@islamhouse.com",
+    "hadithInlineNote": "Displayed verbatim without alteration and 100% free · Authorized by IslamHouse.com & HadeethEnc.com",
+    "dorarInlineNote": "Live Hadith verification and search powered by Dorar Al-Saniyyah (dorar.net)",
+    "booksInlineLabel": "Islamic Books & Articles Library:",
+    "booksInlineNote": "Authentic multilingual Islamic content 100% free · Developer hub: dev.islamiccontent.org"
   },
   "devMode": {
     "sectionTitle": "Developer & Testing Mode (DEV / QA)",

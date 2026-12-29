@@ -5,6 +5,11 @@ import {
   type ApiErrorResponse,
   type ApiSuccessResponse,
 } from "@/features/live-lessons/contracts";
+import {
+  reportServiceMaintenance,
+  reportServiceOffline,
+  reportServiceOnline,
+} from "@/services/serviceStatusBus";
 
 export function lessonApiBase(): string {
   return getApiBaseUrl();
@@ -38,12 +43,18 @@ export async function lessonRequest<TData>(
       signal: controller.signal,
     });
 
+    if (res.status === 502 || res.status === 503 || res.status === 504) {
+      reportServiceMaintenance();
+      throw new Error("errors.maintenance");
+    }
+
     const json = (await res.json().catch(() => null)) as
       | ApiSuccessResponse<TData>
       | ApiErrorResponse
       | null;
 
     if (!res.ok || !json || !json.success) {
+      if (res.status < 500) reportServiceOnline();
       const code =
         json && !json.success && json.error?.code
           ? json.error.code
@@ -51,10 +62,18 @@ export async function lessonRequest<TData>(
       throw new Error(code);
     }
 
+    reportServiceOnline();
     return json.data;
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
       throw new Error("errors.timeout");
+    }
+    if (
+      err instanceof TypeError ||
+      (err instanceof Error && /network|failed to fetch/i.test(err.message))
+    ) {
+      reportServiceOffline();
+      throw new Error("errors.networkOffline");
     }
     throw err;
   } finally {

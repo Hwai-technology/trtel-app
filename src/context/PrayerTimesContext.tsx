@@ -30,6 +30,7 @@ import type {
 } from "@/interfaces/prayer/prayer-times.interface";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import { classifyErrorKey } from "@/services/networkErrors";
+import { isExpoGoRuntime } from "@/utils/runtimeEnv";
 import {
   fetchPrayerTimes,
   formatTime12,
@@ -136,7 +137,7 @@ export function PrayerTimesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void setAudioModeAsync({
       playsInSilentMode: true,
-      shouldPlayInBackground: true,
+      shouldPlayInBackground: !isExpoGoRuntime(),
       interruptionMode: "doNotMix",
     }).catch(() => {});
 

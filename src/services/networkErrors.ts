@@ -36,11 +36,15 @@ export async function fetchWithTimeout(
     });
 
     if (!response.ok) {
-      if (response.status === 503) {
+      if (
+        response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504
+      ) {
         reportServiceMaintenance();
         throw new AppNetworkError(
           "errors.maintenance",
-          "HTTP 503",
+          `HTTP ${response.status}`,
           response.status,
         );
       }

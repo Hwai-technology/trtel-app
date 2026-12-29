@@ -3,6 +3,11 @@ import {
   ScopedWebSocketService,
   type ScopedWsConnectionState,
 } from "@/core/realtime/ScopedWebSocketService";
+import {
+  getServiceStatus,
+  subscribeServiceStatus,
+} from "@/services/serviceStatusBus";
+import { isJwtExpired } from "@/utils/jwt";
 
 import {
   CIRCLES_WS_PATH,
@@ -15,27 +20,35 @@ export interface CirclesWsClientCallbacks {
 }
 
 const CLIENT_PING_INTERVAL_MS = 45_000;
+const MAX_RECONNECT_ATTEMPTS = 5;
 
 /**
  * Authenticated realtime WebSocket client for Maqraa circle membership & catalog events.
- * Uses ScopedWebSocketService with automatic backoff reconnection and full cleanup on dispose().
+ * Uses ScopedWebSocketService with bounded exponential backoff, automatic recovery when
+ * the backend returns online, and full cleanup on dispose().
  */
 export class CirclesRealtimeClient {
   private readonly service: ScopedWebSocketService<
     CircleEventEnvelope,
     { event: "ping" }
   >;
+  private readonly token: string;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  private unsubStatus: (() => void) | null = null;
 
   constructor(token: string, callbacks: CirclesWsClientCallbacks) {
+    this.token = token;
     const url = `${getWsBaseUrl()}${CIRCLES_WS_PATH}?token=${encodeURIComponent(token)}`;
     this.service = new ScopedWebSocketService<
       CircleEventEnvelope,
       { event: "ping" }
     >({
       url,
-      baseReconnectDelayMs: 1500,
-      maxReconnectDelayMs: 20_000,
+      baseReconnectDelayMs: 2000,
+      maxReconnectDelayMs: 30_000,
+      maxReconnectAttempts: MAX_RECONNECT_ATTEMPTS,
+      shouldReconnect: async () =>
+        !isJwtExpired(this.token) && getServiceStatus() === "online",
       onOpen: () => {
         this.startPing();
       },
@@ -50,7 +63,15 @@ export class CirclesRealtimeClient {
   }
 
   connect(): void {
-    this.service.connect();
+    if (isJwtExpired(this.token)) return;
+    if (getServiceStatus() === "online") {
+      this.service.connect();
+    }
+    this.unsubStatus = subscribeServiceStatus((next) => {
+      if (next === "online" && !isJwtExpired(this.token)) {
+        this.service.reconnectNow();
+      }
+    });
   }
 
   private startPing(): void {
@@ -68,6 +89,8 @@ export class CirclesRealtimeClient {
   }
 
   dispose(): void {
+    this.unsubStatus?.();
+    this.unsubStatus = null;
     this.stopPing();
     this.service.dispose();
   }

@@ -18,6 +18,7 @@
       "nav.download": "التحميل",
       "nav.guide": "دليل الاستخدام",
       "nav.faq": "الأسئلة",
+      "nav.sources": "المصادر والفكرة",
       "nav.about": "من نحن",
       "nav.privacy": "الخصوصية والأمان",
       "nav.cta": "تحميل التطبيق",
@@ -426,6 +427,39 @@
       "about.v1Desc": "نؤمن بأن التطبيقات الإسلامية يجب أن ترتقي بأعلى معايير جودة البرمجيات المعاصرة من حيث سرعة الاستجابة، وضوح الخطوط، نظافة الواجهة، وموثوقية البنية التقنية. لذلك يعتمد ترتيل على بنية منظّمة وإصدارات رسمية موقّعة رقمياً يمكن التحقق منها في كل تحديث.",
       "about.v2Title": "خارطة الطريق والإطلاق القادم",
       "about.v2Desc": "يتوفر تطبيق ترتيل حالياً للتحميل المباشر كحزمة أندرويد موقّعة رسمياً، مع استمرار التجهيز للنشر الرسمي على متجري Apple App Store و Google Play لتسهيل الوصول والتحديث التلقائي لجميع المستخدمين حول العالم.",
+      "about.sourcesCta": "اطّلع على صفحة المصادر العلمية وفكرة التطبيق →",
+
+      "src.tag": "الأمانة العلمية والرؤية",
+      "src.title": "فكرة تطبيق ترتيل ومصادره الشرعية الموثّقة",
+      "src.subtitle": "يجمع ترتيل بين رؤية هندسية روحانية هادئة وبين اعتماد كامل على مصادر إسلامية موثوقة بإذن رسمي مباشر وميثاق واضح لذكر المصدر عند كل نص.",
+      "src.idea1Title": "فكرة ترتيل: بيئة إيمانية متكاملة بلا تشويش",
+      "src.idea1Desc": "انطلقت فكرة ترتيل لتوحيد عبادات المسلم اليومية — قراءة المصحف المدني، التفسير الميسّر، الاستماع للقرّاء، الأذكار، مواقيت الصلاة، والسنن النبوية — في تطبيق واحد مجاني وخالٍ تماماً من الإعلانات.",
+      "src.idea2Title": "المقرأة التفاعلية وطابور التلاوة الذكي",
+      "src.idea2Desc": "ابتكرنا نظام حلقات تحفيظ مباشر يمكّن المعلم من بدء الدرس وتنظيم دور الطلاب تلقائياً بنظام أسبقية الدخول (FIFO) مع إشعارات فورية واتصال لحظي محصور في جلسة الدرس فقط لحماية البطارية والذاكرة.",
+      "src.idea3Title": "مجانية دائمة وأمانة علمية راسخة",
+      "src.idea3Desc": "نؤمن بأن خدمة كتاب الله وسنة نبيه ﷺ يجب أن تبقى مجانية بالكامل ومبنية على نصوص علمية مُراجعة تُعرض كما نُشرت دون تعديل أو تحريف، مع نسبة الفضل دائماً لأهله.",
+      "src.permTitle": "الإذن الرسمي من جمعية خدمة المحتوى الإسلامي باللغات (IslamHouse.com)",
+      "src.permBody": "نعتزّ بالحصول على إذنٍ رسمي صريح ومجاني بلا عقد ولا رسوم من الأخ عبدالله ردمان وفريق جمعية خدمة المحتوى الإسلامي باللغات (IslamHouse.com · QuranEnc.com · HadeethEnc.com) لاستخدام محتواهم الإسلامي الموثوق في تطبيق وموقع ترتيل، مع التزامنا الكامل بكافة ضوابطهم العلمية:",
+      "src.attrTitle": "ميثاق ذكر المصدر عند المحتوى نفسه",
+      "src.rule1": "مع الآية والترجمة والتفسير: إظهار اسم الترجمة أو التفسير ورقم إصدارها و«المصدر: QuranEnc.com» مباشرة عند النص.",
+      "src.rule2": "مع الحديث النبوي: إظهار «المصدر: HadeethEnc.com» مباشرة إلى جوار متن الحديث ليعرف القارئ مصدره أثناء القراءة.",
+      "src.rule3": "مع الكتاب أو المقال الإسلامي: إرفاق رابط صفحته المباشر على موقع IslamHouse.com.",
+      "src.rule4": "عرض النصّ كما نُشر تماماً بلا تغيير أو اختصار مخلّ.",
+      "src.rule5": "بقاء المحتوى مجّانيًّا بالكامل لكل زائر ومستخدم دون قيود أو اشتراكات.",
+      "src.rule6": "التواصل الفوري مع الفريق عبر البريد الرسمي admin@islamhouse.com للإبلاغ عن أي خطأ يُلاحظ في أي نص.",
+      "src.devNoteLabel": "بوابة المطورين والملفات الرسمية:",
+      "src.p1Title": "IslamHouse.com",
+      "src.p1Desc": "جمعية خدمة المحتوى الإسلامي باللغات — مكتبة عالمية مجانية للكتب والمقالات والصوتيات والمرئيات الإسلامية بعشرات اللغات.",
+      "src.p2Title": "QuranEnc.com",
+      "src.p2Desc": "موسوعة القرآن الكريم — تراجم معاني القرآن الكريم وتفاسيره الموثوقة والمُراجعة علمياً بلغات العالم.",
+      "src.p3Title": "HadeethEnc.com",
+      "src.p3Desc": "موسوعة الأحاديث النبوية — الأحاديث الصحيحة مشروحة ومترجمة بدقة ومنهجية علمية موثوقة.",
+      "src.p4Title": "IslamHouse API Hub",
+      "src.p4Desc": "مستودع المطورين المفتوح وواجهات dev.islamiccontent.org التي تتيح التكامل الموثوق مع قواعد بيانات القرآن والحديث والمحتوى الإسلامي.",
+      "src.p5Title": "المصحف المدني والقرّاء",
+      "src.p5Desc": "صفحات المصحف الشريف بالرسم العثماني (مجمع الملك فهد / Quran.com) وتلاوات أكثر من 245 قارئاً بروايات متعددة (MP3Quran).",
+      "src.p6Title": "حصن المسلم، الدرر السنية والأذان",
+      "src.p6Desc": "أذكار حصن المسلم الموثوقة، البحث وتخريج الأحاديث عبر الموسوعة الحديثية في الدرر السنية (dorar.net)، ومواقيت الصلاة الدقيقة عبر AlAdhan.",
 
       "pp.tag": "الخصوصية والأمان",
       "pp.title": "سياسة الخصوصية وحماية البيانات في تطبيق ترتيل",
@@ -481,6 +515,7 @@
       "nav.download": "Download",
       "nav.guide": "User Guide",
       "nav.faq": "FAQ",
+      "nav.sources": "Sources & Vision",
       "nav.about": "About Us",
       "nav.privacy": "Privacy & Security",
       "nav.cta": "Download App",
@@ -889,6 +924,39 @@
       "about.v1Desc": "We believe Islamic applications deserve top-tier modern engineering: responsive speed, crisp typography, clean architecture, and cryptographically verifiable releases.",
       "about.v2Title": "Roadmap & Upcoming Store Launches",
       "about.v2Desc": "Tarteel is available now via official signed Android APK at trtel.orivex.eu, while Apple App Store and Google Play listings are in final launch preparation.",
+      "about.sourcesCta": "Explore Our Verified Sources & Vision →",
+
+      "src.tag": "Scientific Trust & Vision",
+      "src.title": "Tarteel's Vision & Verified Islamic Sources",
+      "src.subtitle": "Tarteel unites a serene spiritual product vision with scholar-reviewed Islamic sources backed by direct written permission and strict inline attribution.",
+      "src.idea1Title": "The Idea Behind Tarteel: One Calm Sanctuary",
+      "src.idea1Desc": "Tarteel was conceived to unite daily Islamic worship — the Madani Mushaf, accessible Tafsir, Quran reciters, Azkar, prayer times, and Prophetic Sunnah — inside one 100% free, ad-free app.",
+      "src.idea2Title": "Interactive Maqraa & Smart FIFO Turn Queue",
+      "src.idea2Desc": "We engineered live memorization circles where teachers launch a lesson and organize students automatically in a fair FIFO queue with instant notifications and strictly lesson-scoped WebSockets.",
+      "src.idea3Title": "Always Free, Unaltered, Properly Attributed",
+      "src.idea3Desc": "Serving the Book of Allah and the Prophetic Sunnah must remain completely free, preserving authentic scholarly texts verbatim and crediting every source transparently.",
+      "src.permTitle": "Official Permission from the Islamic Content Service Association in Languages (IslamHouse.com)",
+      "src.permBody": "We are honored to hold direct, written permission — completely free without contract or fees — from Brother Abdullah Radman and the IslamHouse.com / QuranEnc.com / HadeethEnc.com team to integrate their verified multilingual content across Tarteel, upholding all their scholarly guidelines:",
+      "src.attrTitle": "Inline Content Attribution Charter",
+      "src.rule1": "With Quran verses, translations, and Tafsir: display the translation/Tafsir title, edition version, and 'Source: QuranEnc.com' directly alongside the text.",
+      "src.rule2": "With Prophetic Hadiths: display 'Source: HadeethEnc.com' directly next to the Hadith so every reader knows its verified origin while reading.",
+      "src.rule3": "With Islamic books or articles: provide a direct link to the item's official page on IslamHouse.com.",
+      "src.rule4": "Present every text verbatim as published without alteration.",
+      "src.rule5": "Keep all content 100% free for every visitor and user forever.",
+      "src.rule6": "Report any discovered typo or issue immediately to admin@islamhouse.com.",
+      "src.devNoteLabel": "Official developer APIs & portal:",
+      "src.p1Title": "IslamHouse.com",
+      "src.p1Desc": "Islamic Content Service Association in Languages — global free library of verified Islamic books, articles, audios, and videos in dozens of languages.",
+      "src.p2Title": "QuranEnc.com",
+      "src.p2Desc": "Noble Quran Encyclopedia — scholar-reviewed translations of the meanings of the Holy Quran and Tafsir worldwide.",
+      "src.p3Title": "HadeethEnc.com",
+      "src.p3Desc": "Encyclopedia of Translated Prophetic Hadiths — authentic Hadiths with clear explanations across world languages.",
+      "src.p4Title": "IslamHouse API Hub",
+      "src.p4Desc": "Open developer repository and dev.islamiccontent.org endpoints enabling reliable integration with multilingual Quran and Hadith datasets.",
+      "src.p5Title": "Madani Mushaf & Reciters",
+      "src.p5Desc": "Authentic Uthmanic Mushaf pages (King Fahd Complex / Quran.com) and 245+ verified Quran reciters across Riwayat (MP3Quran).",
+      "src.p6Title": "Hisn al-Muslim, Dorar.net & AlAdhan",
+      "src.p6Desc": "Authentic Hisn al-Muslim remembrances, live Hadith verification via Dorar Al-Saniyyah (dorar.net), and regional prayer timings via AlAdhan.",
 
       "pp.tag": "Privacy & Security",
       "pp.title": "Privacy Policy & Data Protection",
@@ -931,19 +999,23 @@
   };
 
   let cachedReleaseMeta = null;
+  const RELEASE_CACHE_KEY = "tarteel_web_release_meta_v1";
 
   function formatReleaseTimestamp(isoString, lang) {
     if (!isoString) return "—";
     const d = new Date(isoString);
     if (Number.isNaN(d.getTime())) return isoString;
     try {
-      return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "ar-EG", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(d);
+      return new Intl.DateTimeFormat(
+        lang === "en" ? "en-US" : "ar-EG-u-nu-latn",
+        {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }
+      ).format(d);
     } catch {
       return d.toISOString().slice(0, 16).replace("T", " ");
     }
@@ -1007,6 +1079,7 @@
     }
 
     if (downloadHref) {
+      const isCrossOrigin = /^https?:\/\//i.test(downloadHref);
       const cacheTag = encodeURIComponent(
         `${rawVersion}-${meta.commit || meta.versionCode || Date.now()}`
       );
@@ -1014,7 +1087,12 @@
       const freshUrl = `${downloadHref}${sep}v=${cacheTag}`;
       dlLinks.forEach((a) => {
         a.setAttribute("href", freshUrl);
-        a.setAttribute("download", meta.fileName || "tarteel-latest.apk");
+        if (isCrossOrigin) {
+          a.removeAttribute("download");
+          a.setAttribute("rel", "noopener noreferrer");
+        } else {
+          a.setAttribute("download", meta.fileName || "tarteel-latest.apk");
+        }
       });
     }
   }
@@ -1475,6 +1553,95 @@
     });
   }
 
+  function createTimeoutSignal(timeoutMs) {
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+      return AbortSignal.timeout(timeoutMs);
+    }
+    const controller = new AbortController();
+    window.setTimeout(() => controller.abort(), timeoutMs);
+    return controller.signal;
+  }
+
+  async function fetchJsonSafe(url, timeoutMs = 6000) {
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: createTimeoutSignal(timeoutMs),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  }
+
+  function normalizeGitHubReleasePayload(gh) {
+    if (!gh || typeof gh !== "object") return null;
+    const assets = Array.isArray(gh.assets) ? gh.assets : [];
+    const apkAsset =
+      assets.find((a) => a && a.name === "tarteel-latest.apk") ||
+      assets.find((a) => a && typeof a.name === "string" && a.name.endsWith(".apk"));
+
+    const titleMatch = String(gh.name || "").match(/v?(\d+\.\d+\.\d+)/i);
+    const bodyMatch = String(gh.body || "").match(/v?(\d+\.\d+\.\d+)/i);
+    const version = (titleMatch && titleMatch[1]) || (bodyMatch && bodyMatch[1]) || null;
+    if (!version) return null;
+
+    const commitMatch = String(gh.body || "").match(/`([0-9a-f]{7,12})`/i);
+    const patch = Number.parseInt(version.split(".")[2] || "", 10);
+    const sizeMB =
+      apkAsset && typeof apkAsset.size === "number" && apkAsset.size > 0
+        ? `${(apkAsset.size / 1048576).toFixed(1)} MB`
+        : null;
+
+    return {
+      appName: "Tarteel",
+      version,
+      versionCode: Number.isFinite(patch) && patch > 0 ? patch : undefined,
+      commit: commitMatch ? commitMatch[1] : undefined,
+      sizeMB,
+      builtAt: (apkAsset && apkAsset.updated_at) || gh.published_at || null,
+      signedBy: "Orivex Technology",
+      fileName: "tarteel-latest.apk",
+      downloadUrl:
+        (apkAsset && apkAsset.browser_download_url) ||
+        "https://github.com/Hwai-technology/trtel-app/releases/download/latest/tarteel-latest.apk",
+    };
+  }
+
+  function hasValidReleaseVersion(meta) {
+    if (!meta || typeof meta !== "object") return false;
+    const v = String(meta.version || meta.latestVersion || meta.releaseManifestVersion || "").trim();
+    return /^\d+\.\d+\.\d+$/.test(v);
+  }
+
+  async function fetchLiveReleaseMeta() {
+    const ts = Date.now();
+    const sameOriginEndpoints = [
+      `/downloads/release.json?ts=${ts}`,
+      `/api/app/version?ts=${ts}`,
+    ];
+
+    for (const url of sameOriginEndpoints) {
+      try {
+        const data = await fetchJsonSafe(url, 5000);
+        if (hasValidReleaseVersion(data)) return data;
+      } catch {
+        // Try next resilient source
+      }
+    }
+
+    try {
+      const gh = await fetchJsonSafe(
+        "https://api.github.com/repos/Hwai-technology/trtel-app/releases/tags/latest",
+        7000
+      );
+      const normalized = normalizeGitHubReleasePayload(gh);
+      if (hasValidReleaseVersion(normalized)) return normalized;
+    } catch {
+      // Fall through to cached fallback
+    }
+
+    return null;
+  }
+
   async function loadReleaseMeta() {
     const versionEl = document.getElementById("release-version");
     const lastCheckedEl = document.getElementById("release-last-checked");
@@ -1485,6 +1652,22 @@
 
     if (!versionEl && dlLinks.length === 0) return;
 
+    // Immediately hydrate last known valid release from localStorage so users never see v1.0.0 placeholders
+    if (!cachedReleaseMeta) {
+      try {
+        const savedRaw = localStorage.getItem(RELEASE_CACHE_KEY);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          if (hasValidReleaseVersion(saved)) {
+            cachedReleaseMeta = saved;
+            renderReleaseMeta(saved);
+          }
+        }
+      } catch {
+        // Ignore storage read errors
+      }
+    }
+
     const lang = document.documentElement.lang === "en" ? "en" : "ar";
     const dict = I18N[lang] || I18N.ar;
     if (refreshBtn) {
@@ -1493,29 +1676,36 @@
     }
 
     try {
-      const res = await fetch(`/downloads/release.json?ts=${Date.now()}`, {
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        dlLinks.forEach((a) => {
-          a.setAttribute("href", FALLBACK_APK_URL);
-          a.removeAttribute("download");
-        });
+      const meta = await fetchLiveReleaseMeta();
+      if (!meta) {
+        if (!cachedReleaseMeta) {
+          dlLinks.forEach((a) => {
+            a.setAttribute("href", FALLBACK_APK_URL);
+            a.removeAttribute("download");
+          });
+        }
         return;
       }
-      const meta = await res.json();
+
       cachedReleaseMeta = meta;
       renderReleaseMeta(meta);
+      try {
+        localStorage.setItem(RELEASE_CACHE_KEY, JSON.stringify(meta));
+      } catch {
+        // Ignore storage quota errors
+      }
 
       if (lastCheckedEl) {
         const now = new Date();
         lastCheckedEl.textContent = now.toTimeString().slice(0, 8);
       }
     } catch {
-      dlLinks.forEach((a) => {
-        a.setAttribute("href", FALLBACK_APK_URL);
-        a.removeAttribute("download");
-      });
+      if (!cachedReleaseMeta) {
+        dlLinks.forEach((a) => {
+          a.setAttribute("href", FALLBACK_APK_URL);
+          a.removeAttribute("download");
+        });
+      }
     } finally {
       if (refreshBtn) {
         refreshBtn.classList.remove("loading");

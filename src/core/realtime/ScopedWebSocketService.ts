@@ -9,6 +9,7 @@ export interface ScopedWsConfig<TServerEvent> {
   url: string;
   baseReconnectDelayMs?: number;
   maxReconnectDelayMs?: number;
+  maxReconnectAttempts?: number;
   normalCloseCodes?: readonly number[];
   onOpen?: (sendRaw: (payload: string) => void) => void;
   onStateChange?: (state: ScopedWsConnectionState) => void;
@@ -70,9 +71,9 @@ export class ScopedWebSocketService<TServerEvent, TClientEvent = unknown> {
       }
     };
 
-    ws.onerror = (ev) => {
-      if (__DEV__) {
-        console.warn("[ScopedWebSocketService] error:", ev);
+    ws.onerror = () => {
+      if (__DEV__ && this.attempt === 0) {
+        console.warn("[ScopedWebSocketService] WebSocket connection unavailable");
       }
     };
 
@@ -102,6 +103,11 @@ export class ScopedWebSocketService<TServerEvent, TClientEvent = unknown> {
   }
 
   private scheduleReconnect(): void {
+    const maxAttempts = this.config.maxReconnectAttempts;
+    if (typeof maxAttempts === "number" && this.attempt >= maxAttempts) {
+      this.config.onStateChange?.("disconnected");
+      return;
+    }
     this.config.onStateChange?.("reconnecting");
     const base = this.config.baseReconnectDelayMs ?? 1000;
     const max = this.config.maxReconnectDelayMs ?? 15_000;
@@ -113,9 +119,20 @@ export class ScopedWebSocketService<TServerEvent, TClientEvent = unknown> {
         ? this.config.shouldReconnect()
         : Promise.resolve(true);
       void check.then((ok) => {
-        if (!this.disposed && ok) this.connect();
+        if (!this.disposed && ok) {
+          this.connect();
+        } else if (!this.disposed) {
+          this.config.onStateChange?.("disconnected");
+        }
       });
     }, delay);
+  }
+
+  reconnectNow(): void {
+    if (this.disposed) return;
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) return;
+    this.attempt = 0;
+    this.connect();
   }
 
   private clearSocketOnly(): void {

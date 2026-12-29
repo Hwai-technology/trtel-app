@@ -34,7 +34,7 @@ export default function ServiceStatusBanner() {
         headers: { Accept: "application/json" },
         signal: controller.signal,
       });
-      if (res.status === 503) {
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
         reportServiceMaintenance();
       } else if (res.ok) {
         reportServiceOnline();

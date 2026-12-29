@@ -4,6 +4,7 @@ import { X, BookOpen } from "lucide-react-native";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
 import AppModal from "@/shared/ui/AppModal";
+import ContentSourceBadge from "@/shared/ui/ContentSourceBadge";
 
 import { styles } from "./styles";
 
@@ -59,6 +60,15 @@ export default function TafsirModal({
           ) : (
             <Text style={styles.empty}>{t("quran.tafsirUnavailable")}</Text>
           )}
+        </View>
+
+        <View style={{ marginTop: 12 }}>
+          <ContentSourceBadge
+            label={`${sourceName} · ${t("sources.sourceLabel")}`}
+            sourceName="QuranEnc.com"
+            url="https://quranenc.com"
+            note={t("sources.tafsirInlineNote")}
+          />
         </View>
       </ScrollView>
     </AppModal>

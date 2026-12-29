@@ -21,6 +21,7 @@ import { useTranslation } from "@/context/SettingsContext";
 import { usePersistedState } from "@/hooks/usePersistedState";
 import type { TranslationKey } from "@/interfaces/shared/i18n.interface";
 import { classifyErrorKey } from "@/services/networkErrors";
+import { isExpoGoRuntime } from "@/utils/runtimeEnv";
 import {
   buildSurahAudioUrl,
   fetchReciters,
@@ -192,7 +193,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
     if (audioModeConfiguredRef.current) return;
     await setAudioModeAsync({
       playsInSilentMode: true,
-      shouldPlayInBackground: true,
+      shouldPlayInBackground: !isExpoGoRuntime(),
       interruptionMode: "doNotMixPersistent",
     });
     audioModeConfiguredRef.current = true;
@@ -624,7 +625,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
         // Update displayed metadata atomically from the exact validated record
         setCurrentTrack(validation.track);
 
-        if (Platform.OS !== "web") {
+        if (Platform.OS !== "web" && !isExpoGoRuntime()) {
           try {
             player.setActiveForLockScreen(true, {
               title: validation.track.surahName,
@@ -878,7 +879,7 @@ export function QuranAudioProvider({ children }: { children: ReactNode }) {
           isOffline: false,
         });
 
-        if (Platform.OS !== "web") {
+        if (Platform.OS !== "web" && !isExpoGoRuntime()) {
           try {
             player.setActiveForLockScreen(true, {
               title: `${surahName} · الآية ${ayahNumber}`,

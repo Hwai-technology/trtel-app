@@ -14,7 +14,7 @@
 - Apple App Store (iOS): Coming Soon
 - Google Play Store (Android): Coming Soon
 
-## Public Pages Directory (14 Pages)
+## Public Pages Directory (15 Pages)
 - [Home](https://trtel.orivex.eu/): Complete overview of the Tarteel ecosystem, feature matrix, interactive feature previews, and download hub.
 - [Features](https://trtel.orivex.eu/features): Detailed catalog of all core modules including Guest Mode, Biometric Login, 6-digit Email Password Reset, real-time ayah/word highlighting, offline resilience, and engineering principles.
 - [App Screens Guide](https://trtel.orivex.eu/screens): Walkthrough of all 12 real application screens (Home, Mushaf, Reciters, Library, Azkar, Tasbeeh, Circle Explorer, Joined Circle, Live Recitation Room, Prayer Times & Muezzin, Daily Sunnah, Settings & Roles).
@@ -27,5 +27,6 @@
 - [Download](https://trtel.orivex.eu/download): Official signed Android APK live rolling download, installation steps, and upcoming App Store / Google Play status.
 - [User Guide](https://trtel.orivex.eu/guide): Step-by-step guide to getting started with daily reading, reciters, Maqraa circles, and Azkar.
 - [FAQ](https://trtel.orivex.eu/faq): Twelve frequently asked questions covering pricing, ad-free guarantee, Guest Mode, Biometric Login, live ayah highlighting, 8 authentic Muezzins, signed APK safety, Maqraa circles, and bilingual support.
+- [Sources & Vision](https://trtel.orivex.eu/sources): Tarteel's core vision, official free permission from IslamHouse.com / QuranEnc.com / HadeethEnc.com (Islamic Content Service Association in Languages), inline attribution charter, and supporting Islamic APIs (Hisn al-Muslim, Quran.com, Dorar.net, AlAdhan).
 - [About](https://trtel.orivex.eu/about): Mission, roadmap, and engineering vision of Tarteel and Orivex Technology.
 - [Privacy & Security](https://trtel.orivex.eu/privacy): Zero ads, zero tracking, encrypted transport, minimal functional data, biometric session security, and digitally signed releases.

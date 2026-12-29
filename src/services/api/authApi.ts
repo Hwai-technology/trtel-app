@@ -34,9 +34,13 @@ async function postAuth<T>(path: string, body: unknown): Promise<T> {
     } & T;
 
     if (!res.ok) {
-      if (res.status === 503) {
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
         reportServiceMaintenance();
-        throw new AppNetworkError("errors.maintenance", "HTTP 503", 503);
+        throw new AppNetworkError(
+          "errors.maintenance",
+          `HTTP ${res.status}`,
+          res.status,
+        );
       }
       if (res.status < 500) {
         reportServiceOnline();
@@ -95,9 +99,13 @@ export async function refreshSessionRequest(
     } & AuthSession;
 
     if (!res.ok) {
-      if (res.status === 503) {
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
         reportServiceMaintenance();
-        throw new AppNetworkError("errors.maintenance", "HTTP 503", 503);
+        throw new AppNetworkError(
+          "errors.maintenance",
+          `HTTP ${res.status}`,
+          res.status,
+        );
       }
       if (res.status < 500) {
         reportServiceOnline();
@@ -163,7 +171,7 @@ export async function verifyCurrentSession(
       },
       signal: controller.signal,
     });
-    if (res.status === 503) {
+    if (res.status === 502 || res.status === 503 || res.status === 504) {
       reportServiceMaintenance();
       return { status: "offline" };
     }

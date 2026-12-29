@@ -15,6 +15,7 @@ import { BookMarked, ChevronLeft, ChevronRight, Search } from "lucide-react-nati
 import AppBar from "@/shared/ui/AppBar";
 import AppButton from "@/shared/ui/AppButton";
 import AppInput from "@/shared/ui/AppInput";
+import ContentSourceBadge from "@/shared/ui/ContentSourceBadge";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -116,6 +117,12 @@ export default function SunnahBooksScreen() {
                   <Text style={styles.resultText}>{item.text}</Text>
                 </View>
               ))}
+              <ContentSourceBadge
+                label={t("sources.sourceLabel")}
+                sourceName="Dorar.net · HadeethEnc.com"
+                url="https://hadeethenc.com"
+                note={t("sources.dorarInlineNote")}
+              />
             </View>
           ) : null}
         </View>
@@ -155,6 +162,19 @@ export default function SunnahBooksScreen() {
               </Pressable>
             ))}
           </View>
+
+          <ContentSourceBadge
+            label={t("sources.sourceLabel")}
+            sourceName="HadeethEnc.com"
+            url="https://hadeethenc.com"
+            note={t("sources.hadithInlineNote")}
+          />
+          <ContentSourceBadge
+            label={t("sources.booksInlineLabel")}
+            sourceName="IslamHouse.com"
+            url="https://islamhouse.com"
+            note={t("sources.booksInlineNote")}
+          />
         </View>
       </ScrollView>
     </SafeAreaView>

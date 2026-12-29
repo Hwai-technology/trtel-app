@@ -14,6 +14,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react-native";
 
 import AppBar from "@/shared/ui/AppBar";
 import AppButton from "@/shared/ui/AppButton";
+import ContentSourceBadge from "@/shared/ui/ContentSourceBadge";
 import { THEME } from "@/constants/theme";
 import { useTranslation } from "@/context/SettingsContext";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -147,6 +148,16 @@ export default function HadithBookReaderScreen() {
               </Text>
             </View>
           )}
+          ListFooterComponent={
+            <View style={{ marginTop: 14 }}>
+              <ContentSourceBadge
+                label={t("sources.sourceLabel")}
+                sourceName="HadeethEnc.com"
+                url="https://hadeethenc.com"
+                note={t("sources.hadithInlineNote")}
+              />
+            </View>
+          }
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[

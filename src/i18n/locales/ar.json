@@ -928,7 +928,17 @@
     "partnerGithubDesc": "مركز موحّد لـ APIs القرآن والحديث والمحتوى الإسلامي متعدد اللغات.",
     "partnerCoreApisName": "المصادر القرآنية والشرعية المساندة",
     "partnerCoreApisRole": "حصن المسلم · مجمع الملك فهد / Quran.com · AlAdhan · الدرر السنية",
-    "partnerCoreApisDesc": "صفحات المصحف المدني، تلاوات القرّاء، أذكار حصن المسلم، مواقيت الصلاة، وتخريج الأحاديث."
+    "partnerCoreApisDesc": "صفحات المصحف المدني، تلاوات القرّاء، أذكار حصن المسلم، مواقيت الصلاة، وتخريج الأحاديث.",
+    "partnerCharterTitle": "إذن رسمي وميثاق الأمانة العلمية",
+    "partnerCharterBody": "بإذنٍ مباشر ومجاني بلا عقد ولا رسوم من جمعية خدمة المحتوى الإسلامي باللغات (الأخ عبدالله ردمان)، يلتزم ترتيل بذكر المصدر عند كل محتوى: مع الآية والتفسير (QuranEnc.com)، مع الحديث (HadeethEnc.com)، ومع الكتب والمقالات رابطها في IslamHouse.com، وعرض النص بلا تغيير ومجاناً لكل زائر مع إبلاغ admin@islamhouse.com بأي خطأ."
+  },
+  "sources": {
+    "sourceLabel": "المصدر:",
+    "tafsirInlineNote": "التفسير الميسّر · يُعرض النص كما نُشر بلا تغيير ومجاناً للجميع · للإبلاغ عن خطأ: admin@islamhouse.com",
+    "hadithInlineNote": "يُعرض متن الحديث كما نُشر بلا تغيير ومجاناً لكل زائر · بإذن فريق IslamHouse.com و HadeethEnc.com",
+    "dorarInlineNote": "تخريج وبحث مباشر من الموسوعة الحديثية في الدرر السنية (dorar.net)",
+    "booksInlineLabel": "مكتبة الكتب والمقالات الإسلامية:",
+    "booksInlineNote": "محتوى موثوق ومتعدد اللغات مجاناً بالكامل · بوابة المطورين: dev.islamiccontent.org"
   },
   "devMode": {
     "sectionTitle": "وضع التطوير والتجربة (DEV / QA)",

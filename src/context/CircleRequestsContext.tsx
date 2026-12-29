@@ -34,6 +34,7 @@ import {
   updateCircleApi,
   updateCircleRequestStatusApi,
 } from "@/services/api/circlesApi";
+import { isJwtExpired } from "@/utils/jwt";
 
 type CircleRequestsValue = {
   circles: Circle[];
@@ -113,7 +114,7 @@ export function CircleRequestsProvider({ children }: { children: ReactNode }) {
 
   // Live WebSocket synchronization for all circle join / approve / reject / remove / catalog events
   useEffect(() => {
-    if (!isAuthenticated || !token) return;
+    if (!isAuthenticated || !token || isJwtExpired(token)) return;
 
     const handleRealtimeEvent = (envelope: CircleEventEnvelope) => {
       switch (envelope.event) {

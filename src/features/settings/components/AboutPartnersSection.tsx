@@ -31,6 +31,15 @@ export default function AboutPartnersSection() {
         </Text>
       </View>
 
+      <View style={styles.charterBanner}>
+        <Text style={[styles.charterTitle, { textAlign, writingDirection }]}>
+          {t("about.partnerCharterTitle")}
+        </Text>
+        <Text style={[styles.charterBody, { textAlign, writingDirection }]}>
+          {t("about.partnerCharterBody")}
+        </Text>
+      </View>
+
       {ISLAMIC_CONTENT_PARTNERS.map((partner) => {
         const Icon = partner.id === "islamhouse-github" ? Globe : BookOpen;
         return (
@@ -106,6 +115,25 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 20,
     color: "#5C4720",
+  },
+  charterBanner: {
+    backgroundColor: "#EEF6F3",
+    borderWidth: 1,
+    borderColor: "#CBE3DA",
+    borderRadius: 16,
+    padding: 14,
+    gap: 6,
+  },
+  charterTitle: {
+    fontFamily: THEME.typography.fontFamily.bold,
+    fontSize: 13,
+    color: "#045C4E",
+  },
+  charterBody: {
+    fontFamily: THEME.typography.fontFamily.regular,
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: "#2C4C44",
   },
   card: {
     alignItems: "flex-start",
